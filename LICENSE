@@ -1,0 +1,73 @@
+MIT License
+
+Copyright (c) 2026 Code contributors
+Copyright (c) 2022 neetcode-gh (the solutions and hints in data/challenges/)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+
+NOTICES
+
+1. Purpose
+
+This is a personal project for private study and practice. It is free to use. It
+is not a business: it sells nothing, shows no advertisements, takes no donations
+and earns no income.
+
+All of its code and text was generated with AI tools, not written by hand. AI
+output can be wrong or resemble existing work without anyone intending it.
+
+2. What the MIT License covers
+
+The MIT License above covers this project's own code and documentation, and the
+solutions and hints listed in section 3. It does not cover the other material in
+section 3, which remains the property of its owners. Nothing here grants any
+right to that material; anyone who wants to reuse it must ask its owner.
+
+3. Credits
+
+- Solutions and hints in data/challenges/: NeetCode,
+  https://github.com/neetcode-gh/leetcode, Copyright (c) 2022 neetcode-gh, used
+  under the MIT License. Some were adapted to run here.
+- The list of problems, their order and categories, and the linked videos and
+  pages: NeetCode, https://neetcode.io.
+- The problems on which the statements are based, and the images in
+  data/challenges/images/ except those named next: LeetCode, https://leetcode.com.
+- Images of Graph Valid Tree and Number of Connected Components in an Undirected
+  Graph: NeetCode, https://neetcode.io.
+- Image of Valid Sudoku: Wikimedia Commons, https://commons.wikimedia.org.
+- Pyodide, https://pyodide.org, and CodeMirror 5, https://codemirror.net, are
+  loaded from public networks under their own licenses.
+- Videos belong to their authors and are subject to YouTube's terms.
+
+4. No affiliation
+
+This project is independent. It is not affiliated with, sponsored by or endorsed
+by LeetCode, NeetCode, Google, YouTube or anyone else named here. Their names and
+trademarks belong to them and are used only to identify them.
+
+5. No warranty and no liability
+
+Everything here, including all AI-generated content, statements, tests,
+solutions and hints, is provided "as is", without warranty of any kind, and may
+contain errors. To the fullest extent permitted by law, the authors and
+contributors are not liable for any claim, loss or damage arising from this
+project or its use. You use it at your own risk and are responsible for
+following the terms of the sites it links to.
