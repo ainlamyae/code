@@ -58,6 +58,7 @@ Everything is static files. Python runs in the candidate's browser through [Pyod
 - **Problem lists:** a category opens its problems with the columns: #, Problem, Difficulty, Duration (the length of its video) and the links 🎥 YouTube video, 📄 NeetCode page and 🔗 LeetCode problem.
 - **Practice coding:** a problem opens in the same coding view as the assessment, with its links, a count-up timer, and copy and paste allowed. All 250 problems have a statement, tests and solutions.
 - **Solutions menu:** 874 solutions, usually two to five per problem. In practice, a menu at the right of the editor's bar opens any of the problem's solutions (Brute Force, Depth First Search, Dynamic Programming and so on) in the editor, to read, change and run. Hover for its time and space complexity; a note marks the ones that may exceed a limit on the largest tests. Your own code is kept: **My code** brings it back. Changes made to a solution are not saved, and Reset restores its original text. The menu is not shown in an assessment.
+- **Hints:** in practice, the hints for the problem (two to five) are under its description, each closed until it is clicked. They are not shown in an assessment.
 - **Ask AI:** in practice, a menu beside Submit opens ChatGPT, Claude, Gemini, Perplexity, Grok, Copilot or DeepSeek in a new tab with a question made of the problem and the code in the editor. No API key is needed; you use your own account on that site. The question is also copied, because some sites (marked **paste**) cannot take it from a link: paste it there with Ctrl+V. The menu is not shown in an assessment.
 - **Cheat sheet:** in practice, 📘 beside the marker shows a Python cheat sheet over the problem text: syntax, built-ins, data structures, common patterns, pitfalls and Big-O. The editor stays usable. Click 📘 again, Description, or press Esc to close it. The button is not shown in an assessment.
 - **Marker board:** 🖍️ in the coding page's top bar, at the right end after the other buttons, in both modes, lays a transparent sheet over the page to draw on the problem. Its tools open beside it: four marker colors, Eraser, Undo (Ctrl+Z), Clear and Done (or Esc). Marks on the problem text scroll with it. Each problem keeps its marks until the page is reloaded; they are not saved.
@@ -220,6 +221,7 @@ The solutions shown in practice are separate from those: 874 in all, stored in t
   "params": ["intervals"],              // parameter names, used to label inputs
   "starterCode": "class Solution:\n    def canAttendMeetings(self, intervals):\n        pass\n",
   "timeLimitMs": 5000,                  // limit per test case
+  "hints": ["Sort by `start` first."],  // optional: the practice page's hints
   "solutions": [                        // optional: the practice page's solutions menu
     { "name": "Sorting", "time": "O(n log n)", "space": "O(n)", "code": "class Solution:\n    ..." }
   ],
@@ -238,6 +240,7 @@ The solutions shown in practice are separate from those: 874 in all, stored in t
 | `starterCode` | yes | Initial editor content |
 | `testcases` | yes | `args` is the list of arguments, `expected` the answer, `hidden` marks cases that run only on Submit |
 | `timeLimitMs` | no | Limit per test case. Default 5000 |
+| `hints` | no | The hints under the description in practice, in order. Backticks are supported. `python -I tools/hints.py` adds them to every file |
 | `solutions` | no | The solutions menu in practice, in order: `name` (unique), `time`, `space`, `code`, and an optional `note` shown after the name, e.g. `may exceed the time limit` |
 | `followUp` | no | Extra note under the constraints |
 
@@ -307,11 +310,12 @@ The harness has these in scope for the candidate's code: `typing`, `collections`
 │   ├── assessment.json         the assessment wheel's challenge slugs
 │   ├── cheatsheet.json         the Python cheat sheet
 │   └── challenges/
-│       ├── <slug>.json         one file per challenge: statement, tests and solutions
+│       ├── <slug>.json         one file per challenge: statement, tests, hints and solutions
 │       └── images/             the statements' images (<slug>-<n>)
 ├── tools/
 │   ├── validate.py             checks a challenge file against reference and wrong solutions,
 │   │                           and with --data the lists, images, solutions and sitemap
+│   ├── hints.py                adds the hints to the challenge files
 │   └── offline.py              downloads the editor, Python and videos, and serves the app offline
 ├── tests/browser.mjs           drives the site in headless Chrome
 ├── offline/                    made by offline.py, ignored by git: videos/<slug>.mp4, vendor/, venv/
