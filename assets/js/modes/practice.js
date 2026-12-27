@@ -21,15 +21,17 @@ export function drawPractice() {
 }
 
 let shownList = null;
+// one category's problems, or all of them when c is null
 function showCategory(c, difficulty) {
-  showGate("code-category", { category: c.slug, difficulty }, c.name);
-  const key = c.slug + "\n" + (difficulty || "");
+  const category = c && c.slug, name = c ? c.name : "Problems";
+  showGate("code-category", { category, difficulty }, name);
+  const key = (category || "") + "\n" + (difficulty || "");
   if (shownList === key) return;   // coming back to it keeps its scroll position
   shownList = key;
-  const list = problemsIn(c);
-  $("categoryTitle").textContent = c.name;
+  const list = c ? problemsIn(c) : PRACTICE.problems;
+  $("categoryTitle").textContent = name;
   $("categorySummary").textContent = countBy(list);
-  drawFilter($("categoryFilter"), difficulty, (d) => href("code-category", { category: c.slug, difficulty: d }));
+  drawFilter($("categoryFilter"), category, difficulty, (chosen) => href("code-category", chosen));
   drawList($("problemList"), withDifficulty(list, difficulty));
 }
 
@@ -58,14 +60,15 @@ async function showPracticeProblem(p) {
 }
 
 addRoutes({
-  "code-practice"({ search, difficulty }) {
+  "code-practice"({ search, category, difficulty }) {
+    category = search && categoryBySlug(category) ? category : null;
     difficulty = search ? knownDifficulty(difficulty) : null;
-    showGate("code-practice", { search, difficulty });
-    showSearch(search, difficulty);
+    showGate("code-practice", { search, category, difficulty });
+    showSearch(search, category, difficulty);
   },
   "code-category"({ category, difficulty }) {
     const c = categoryBySlug(category);
-    return c ? showCategory(c, knownDifficulty(difficulty)) : go(href("code-practice"), true);
+    return c || !category ? showCategory(c || null, knownDifficulty(difficulty)) : go(href("code-practice"), true);
   },
   "code-problem"({ problem }) {
     const p = problemByKey(problem);

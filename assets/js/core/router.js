@@ -5,7 +5,8 @@
      code assessment  ?page=mode  ->  ?page=code-rules     ->  ?page=code-selection                ->  ?page=code-assessment&challenge=<id>  ->  ?page=code-report&challenge=<id>&report=<time>
      code practice    ?page=mode  ->  ?page=code-practice  ->  ?page=code-category&category=<slug>  ->  ?page=code-problem&problem=<id>
 
-   The roadmap also takes &search=<text>, and it and a category &difficulty=<name>: what they show.
+   The roadmap also takes &search=<text> with &category=<slug>, and it and a category
+   &difficulty=<name>: what they show. ?page=code-category alone lists every problem.
    Every page of a mode starts with the mode's name, so another mode can add its own pages.
 
    Each step is a new history entry, so the browser's Back and Forward, the ‹ Back at the top left

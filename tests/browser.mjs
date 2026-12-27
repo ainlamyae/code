@@ -115,6 +115,7 @@ async function openTab(check) {
       const text = key === "Enter" && !modifiers ? "\r" : undefined;
       for (const type of ["keyDown", "keyUp"]) await cdp("Input.dispatchKeyEvent", { type, key, modifiers, text: type === "keyDown" ? text : undefined, windowsVirtualKeyCode: code });
     },
+    filter: (bar, menu, value) => t.eval(`(() => { const s = $(${JSON.stringify(`${bar} [aria-label="${menu}"]`)}); s.focus(); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change")); return true; })()`),
     choose: (value) => t.eval(`(() => { const s = $("#solutionSelect"); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change")); return true; })()`),
     code: () => t.eval("cm.getValue()"),
     type: (code) => t.eval(`(cm.setValue(${JSON.stringify(code)}), true)`),
@@ -374,10 +375,14 @@ const GROUPS = {
     await t.eval(`($("#searchBox").value = "tree", $("#searchBox").dispatchEvent(new Event("input")), true)`);
     await t.until(`$$("#searchList .row-name").length > 5 && $$("#searchList .row-name").every((a) => /tree/i.test(a.textContent))`);
     const all = (await names()).length;
-    await t.click(`#searchFilter [data-difficulty="Hard"]`);
-    t.check("a difficulty button narrows the results", await t.eval(`$$("#searchList .diff").length > 0 && $$("#searchList td.diff").every((e) => e.textContent === "Hard")`) && (await names()).length < all);
+    await t.filter("#searchFilter", "Difficulty", "Hard");
+    t.check("the Difficulty menu narrows the results", await t.eval(`$$("#searchList .diff").length > 0 && $$("#searchList td.diff").every((e) => e.textContent === "Hard")`) && (await names()).length < all);
     t.check("the search is in the address", await t.eval(`location.search`) === "?page=code-practice&search=tree&difficulty=Hard");
     await t.shot("search");
+    await t.filter("#searchFilter", "Type", "trees");
+    t.check("the Type menu narrows the results and keeps the focus", await t.eval(`$$("#searchList td.category").length > 0 && $$("#searchList td.category").every((e) => e.textContent === "Trees") && document.activeElement.getAttribute("aria-label") === "Type"`));
+    t.check("a narrowed search keeps the roadmap's canonical address", await t.eval(`$("link[rel=canonical]").href.endsWith("?page=code-practice")`));
+    await t.filter("#searchFilter", "Type", "");
     const list = await names();
     await t.click("#searchList tbody tr:nth-child(1) td.diff");
     await t.until(`!shown("#gate") && $("#desc h1")?.textContent === ${JSON.stringify(list[0])}`);
@@ -401,11 +406,17 @@ const GROUPS = {
     t.check("opening a problem while typing stays on it", await t.page() === "code-problem");
     await t.open("?page=code-category&category=graphs");
     await t.until(`shown("#categoryBox")`);
-    await t.click(`#categoryFilter [data-difficulty="Easy"]`);
+    await t.filter("#categoryFilter", "Difficulty", "Easy");
     t.check("a category list can be filtered", await t.eval(`$$("#problemList td.diff").length > 0 && $$("#problemList td.diff").every((e) => e.textContent === "Easy")`));
-    await t.click(`#categoryFilter [data-difficulty=""]`);
-    t.check("All shows every problem again", await t.eval(`$$("#problemList tbody tr").length === parseInt($("#categorySummary").textContent)`));
-    t.check("a filtered page keeps its canonical address", await (async () => { await t.click(`#categoryFilter [data-difficulty="Hard"]`); return t.eval(`$("link[rel=canonical]").href.endsWith("?page=code-category&category=graphs")`); })());
+    await t.filter("#categoryFilter", "Difficulty", "");
+    t.check("All Difficulties shows every problem again", await t.eval(`$$("#problemList tbody tr").length === parseInt($("#categorySummary").textContent)`));
+    t.check("a filtered page keeps its canonical address", await (async () => { await t.filter("#categoryFilter", "Difficulty", "Hard"); return t.eval(`$("link[rel=canonical]").href.endsWith("?page=code-category&category=graphs")`); })());
+    await t.filter("#categoryFilter", "Difficulty", "");
+    await t.filter("#categoryFilter", "Type", "");
+    t.check("All Types lists all 250 problems, with a line at each of the 17 changes of category", await t.eval(`location.search === "?page=code-category" && $("#categoryTitle").textContent === "Problems" && $$("#problemList tbody tr").length === 250 && $$("#problemList .category-start").length === 17`));
+    await t.shot("all-problems");
+    await t.filter("#categoryFilter", "Type", "trees");
+    t.check("one type has no lines", await t.eval(`location.search === "?page=code-category&category=trees" && $("#categoryTitle").textContent === "Trees" && $$("#problemList .category-start").length === 0`));
   },
 
   async phone(t) {
@@ -422,6 +433,7 @@ const GROUPS = {
     await t.click("#roadmapList a:nth-child(11)");
     await t.until(`shown("#problemList")`); await fits("a problem list", "list");
     t.check("a problem shows its difficulty and links", await t.eval(`(() => { const r = $("#problemList tbody tr").getBoundingClientRect(); return $$("#problemList tbody tr:first-child .diff, #problemList tbody tr:first-child .row-link").every((e) => e.getBoundingClientRect().right <= r.right); })()`));
+    await t.open("?page=code-category"); await t.until(`shown("#problemList")`); await fits("the list of all problems", "all");
     await t.open("?page=code-practice&search=two"); await t.until(`shown("#searchList")`); await fits("the search", "search");
     await t.open("?page=code-rules"); await t.until(`shown("#rules")`); await fits("the rules", "rules");
 

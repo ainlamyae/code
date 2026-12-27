@@ -3,7 +3,7 @@
 | Item | Value |
 | --- | --- |
 | Document ID | CIS-VM-001 |
-| Version | 2.0 |
+| Version | 2.1 |
 | Date | 2026-12-26 |
 | Status | Draft for review |
 | Product | Coding Interview Sandbox |
@@ -171,7 +171,7 @@ Priority: M = must, S = should.
 | FR-18 | The System shall name every page in the address (section 4.4.1), add a browser history entry for each page the user opens, and show the page an address names when it is opened, reloaded, or reached with Back or Forward. An address that names an unknown page, category or problem shall be replaced by the nearest valid page. An assessment address shall always start at the rules page, never at the wheel or the coding page. | SN-04, SN-06, SN-11 | M |
 | FR-19 | When the address names no page, the System shall open on a rotary mode selector with the positions Off, Assessment and Practice, operable by pointer (click a label, click or drag the knob) and keyboard (arrow keys, Home, End, Enter). Continue shall be disabled at Off, and shall open the rules page at Assessment and the roadmap at Practice. | SN-04, SN-10 | S |
 | FR-20 | The roadmap page shall show one box per category with its name and number of problems, curves from each category to the ones that follow it, and the number of problems by difficulty. A box shall open its category's problem list. No progress shall be kept. | SN-10 | S |
-| FR-21 | The problem-list page shall show the category's problems in study order, with number, title, difficulty, video length and buttons for the video, NeetCode page and LeetCode page. A click on a row or its title shall open the problem's coding page; the buttons shall open their page in a new tab. | SN-10 | S |
+| FR-21 | The problem-list page shall show the problems of one category, or of all with a line where the category changes, in study order, with number, title, type (category), difficulty, video length and buttons for the video, NeetCode page and LeetCode page. A click on a row or its title shall open the problem's coding page; the buttons shall open their page in a new tab. | SN-10 | S |
 | FR-22 | The practice coding page shall show the problem's statement with its video, NeetCode and LeetCode buttons, its editor, timer, Run and Submit. A problem without a challenge file shall show its title, buttons and an editor, with Run and Submit disabled. | SN-10 | S |
 | FR-23 | Every page except the mode selector shall show **‹ Back** at the top left, opening the page one step up (coding to list, list to roadmap, roadmap and rules to the mode selector, the assessment's coding page to the wheel, or to the rules for a challenge named in the link, reloading the page). When that page is the one before in the browser's history, ‹ Back shall act as the browser's Back, so both lead to the same place. All pages shall share the coding page's header bar: ‹ Back and the title at the top left, the page's main button at the top right. | SN-11 | S |
 | FR-24 | All practice data (difficulty order, link buttons, categories with their map positions, and problems with their category, difficulty, video length and video) shall be read from `data/manifest.json` and `data/categories.json`, so that a category, problem or link type is added by editing those files alone. | SN-07, SN-10 | M |
@@ -180,7 +180,7 @@ Priority: M = must, S = should.
 | FR-27 | The practice coding page shall offer a menu of the problem's solutions, by name with time and space complexity. Choosing one shall show its code in the editor, where it can be changed and run; the user's own code shall be kept and shall return on choosing My Code. An assessment shall not show the menu. | SN-10 | S |
 | FR-28 | The practice coding page shall offer a menu of AI sites. Choosing one shall open that site in a new tab with a question made of the problem and the code in the editor, and copy the question to the clipboard. It shall need no API key, and an assessment shall not show the menu. | SN-10 | S |
 | FR-29 | The practice coding page shall show a Python cheat sheet over the problem text while a button is on, with the editor still usable. An assessment shall not show the button. | SN-10 | S |
-| FR-30 | The roadmap page shall find problems of every category by name or LeetCode number, and the results and each category list shall be narrowed by difficulty. Back and a reload shall return to the same results. | SN-10 | S |
+| FR-30 | The roadmap page shall find problems of every category by name or LeetCode number, and the results and each problem list shall be narrowed by type (category) and difficulty. Back and a reload shall return to the same results. | SN-10 | S |
 | FR-31 | On a phone the coding page shall show one pane at a time with Run and Submit always in reach, and every page shall fit the screen's width. | SN-10 | S |
 | FR-32 | An assessment shall offer Finish, which tests the final code, ends the assessment and shows a report to download: problem, result, time used, submissions, cheat count, and code. The report shall state that it is made in the browser and can be changed. | SN-10 | S |
 | FR-33 | An assessment shall count every time the window is left and every try to copy, cut or paste, show the total while coding, and list each with its time in the report. The copied or pasted text shall not be kept. | SN-10 | S |
@@ -604,7 +604,7 @@ The scripts are standard ES modules in three folders: `core/` (used by every pag
 | M-11 Tools | `tools/validate.py`, `tools/offline.py`, `tests/browser.mjs` | 287, 356, 591 | Check challenge files and the lists before release; download the dependencies and serve the app offline; test the site in headless Chrome |
 | M-12 Board | `assets/js/coding/board.js` | 160 | Marker board: draw, erase, undo, clear, scroll with the text |
 | M-13 Cheat sheet | `assets/js/coding/cheat-sheet.js`, `data/cheatsheet.json` | 41, n/a | Python cheat sheet over the problem text, in practice only |
-| M-14 Search and lists | `assets/js/modes/search.js`, `assets/js/modes/problem-list.js` | 48, 41 | Search by name or number; problem tables; difficulty buttons |
+| M-14 Search and lists | `assets/js/modes/search.js`, `assets/js/modes/problem-list.js` | 48, 41 | Search by name or number; problem tables; Type and Difficulty menus |
 | M-15 Report | `assets/js/modes/report.js` | 101 | Finish, the log of submissions, the report page and its file |
 
 #### Module dependencies
@@ -662,7 +662,7 @@ flowchart LR
 | `popstate` listener | Back or Forward: `render()`, or reload the page during an assessment | FR-18 |
 | `initDial` callback, `chooseMode()` | Enable Continue except at Off; open the rules or the roadmap | FR-19 |
 | `drawPractice()`, `countBy(list)` | Draw the roadmap with links to the categories; summarise problems by the manifest's difficulties | FR-20, FR-24 |
-| `showCategory(c)` | Show a category's problem list with its columns and link buttons; keep its scroll when it is shown again | FR-21, FR-24 |
+| `showCategory(c)` | Show the problem list of a category, or of all when `c` is null, with its columns and link buttons; keep its scroll when it is shown again | FR-21, FR-24 |
 | `problemLinks(p)` | Build a problem's link buttons from the manifest's `links` | FR-21, FR-22, FR-24 |
 | `showPracticeProblem(p)` | Show a practice coding page: address, title, ‹ Back to its list, timer; load its challenge file or a stub; keep results when the same problem is shown again | FR-11, FR-22, FR-23 |
 
@@ -1184,6 +1184,7 @@ Defect severity: **High** (a requirement cannot be met or data is wrongly judged
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 2.1 | 2026-12-26 | Problem lists and search results share one table: Type column, Type and Difficulty menus in place of the difficulty buttons, a list of all problems with a line where the category changes (FR-21, FR-30, IT-42) |
 | 2.0 | 2026-12-26 | Hints in practice (FR-34, IT-46): 816 hints added to the 250 challenge files by `tools/hints.py`, checked by `tools/validate.py` |
 | 1.9 | 2026-12-26 | Copy, cut and paste tries added to leaving the window as one cheat count (FR-33, IT-45), `focus-watch.js` renamed `cheat-watch.js`; every report has its own address |
 | 1.8 | 2026-12-26 | Search and difficulty filters (FR-30, M-14, IT-42); phone layout (FR-31, DD-22, IT-43); assessment report (FR-32, DD-23, M-15, IT-44) |

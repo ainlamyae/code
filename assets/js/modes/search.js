@@ -22,17 +22,17 @@ function find(query) {
 }
 
 let shown = null;
-export function showSearch(search, difficulty) {
+export function showSearch(search, category, difficulty) {
   const query = search || "";
   if (box.value !== query) box.value = query;
   const searching = !!query.trim();
   $("roadmapView").hidden = searching;
   $("searchView").hidden = !searching;
-  const key = query + "\n" + (difficulty || "");
+  const key = [query, category || "", difficulty || ""].join("\n");
   if (!searching || shown === key) { if (!searching) shown = null; return; }   // coming back keeps the scroll position
   shown = key;
-  const found = find(query);
-  drawFilter($("searchFilter"), difficulty, (d) => href("code-practice", { search: query, difficulty: d }));
+  const found = find(query).filter((p) => !category || p.category === category);
+  drawFilter($("searchFilter"), category, difficulty, (chosen) => href("code-practice", { search: query, ...chosen }));
   $("searchSummary").textContent = countBy(found);
   drawList($("searchList"), withDifficulty(found, difficulty), true);
 }
@@ -40,9 +40,9 @@ export function showSearch(search, difficulty) {
 let wait = null;
 function search() {
   clearTimeout(wait);
-  const { page, difficulty } = readAddress();
+  const { page, category, difficulty } = readAddress();
   if (page !== "code-practice") return;   // a problem was opened before the wait was over
-  go(href("code-practice", { search: box.value, difficulty: box.value.trim() ? difficulty : null }), true);
+  go(href("code-practice", { search: box.value, ...(box.value.trim() ? { category, difficulty } : {}) }), true);
 }
 box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(search, WAIT); });
 box.addEventListener("keydown", (e) => { if (e.key === "Enter") search(); });

@@ -22,6 +22,7 @@ const SITE = document.querySelector('link[rel="canonical"]').href;
 const ROBOTS = document.querySelector('meta[name="robots"]').content;
 export function setCanonical(indexed, hidden) {
   const q = new URLSearchParams(location.search);
+  if (q.get("page") === "code-practice") q.delete("category");   // the search's Type
   q.delete("search"); q.delete("difficulty");   // the same page, showing less of it
   const url = indexed && !hidden ? SITE + "?" + q : SITE;
   document.querySelector('link[rel="canonical"]').href = url;
@@ -38,10 +39,10 @@ export function showGate(page, params, titleArg) {
   $("gate").hidden = false;
   for (const k in PAGES) $(PAGES[k].box).hidden = k !== page;
   document.title = PAGES[page].title(titleArg);
-  setCanonical(page === "code-practice" || page === "code-category");
+  setCanonical(page === "code-practice" || (page === "code-category" && !!params.category));   // the list of all is not in sitemap.xml
   const back = box.querySelector(".back");
   if (back) back.setAttribute("href", PAGES[page].up());
-  const name = page + ((params && params.category) || "");   // not the search, so typing keeps the focus
+  const name = page + ((page === "code-category" && params.category) || "");   // not the search, so typing keeps the focus
   if (shownPage !== null && shownPage !== name) {
     const h = box.querySelector("h2");
     h.tabIndex = -1;
