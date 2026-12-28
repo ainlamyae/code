@@ -163,25 +163,29 @@
       </div>
     </section>
   </div>
-  <div id="rules" class="gatebox" hidden>
-    <div class="box-head"><a class="btn back" href="?page=mode">Back</a><h2>Code Assessment Rules and Agreement</h2><span class="spacer"></span><button class="btn primary" id="confirmBtn">I Agree and Begin</button></div>
-    <div class="box-body">
-      <p>This assessment evaluates your own problem-solving and programming skills. By continuing, you agree that:</p>
-      <ul>
-        <li>You will not use AI assistants, autocomplete or code-generation tools.</li>
-        <li>You will not get help from anyone, copy, paste or leave this window. Each counts as cheating.</li>
-      </ul>
-    </div>
-  </div>
-  <div id="wheelBox" class="gatebox" hidden>
-    <div class="box-head"><a class="btn back" id="wheelBack" href="?page=code-rules">Back</a><h2>Challenge Selection</h2><span class="spacer"></span><button class="btn primary" id="beginBtn" disabled>Begin</button></div>
-    <div class="box-body center">
-      <div class="wheel-wrap">
-        <canvas id="wheel" width="520" height="520" aria-label="Challenge wheel"></canvas>
-        <div id="wheelPointer"></div>
+  <!-- two windows side by side, as on the coding page, each with its button in its bar -->
+  <div id="rules" class="windows" hidden>
+    <section class="gatebox" id="rulesCard">
+      <div class="box-head"><a class="btn back" href="?page=mode">Back</a><h2 class="sign" id="rulesTab">Rules and Agreement</h2><span class="spacer"></span><button class="btn primary" id="confirmBtn">I Agree and Spin</button></div>
+      <div class="box-body">
+        <p>This assessment evaluates your own problem-solving and programming skills. By continuing, you agree that:</p>
+        <ul>
+          <li>You will not use AI assistants, autocomplete or code-generation tools.</li>
+          <li>You will not get help from anyone, copy, paste or leave this window. Each counts as cheating.</li>
+        </ul>
       </div>
-      <div id="wheelResult" aria-live="polite"></div>
-    </div>
+    </section>
+    <!-- the challenges' names are not on the wheel until it spins -->
+    <section class="gatebox" id="wheelCard">
+      <div class="box-head"><h2 class="sign" id="wheelTab">Challenge Selection</h2><span class="spacer"></span><button class="btn primary" id="beginBtn" disabled>Begin</button></div>
+      <div class="box-body center">
+        <div class="wheel-wrap">
+          <canvas id="wheel" width="520" height="520" aria-label="Challenge wheel"></canvas>
+          <div id="wheelPointer"></div>
+        </div>
+        <div id="wheelResult" aria-live="polite"></div>
+      </div>
+    </section>
   </div>
   <div id="reportBox" class="gatebox" hidden>
     <div class="box-head"><a class="btn back" href="?page=mode">Back</a><h2>Assessment Report</h2><span class="spacer"></span><button class="btn primary" id="downloadBtn">Download report</button></div>

@@ -10,7 +10,6 @@ const HOME_TITLE = document.title;
 const PAGES = {
   mode:     { box: "modeBox",     title: () => HOME_TITLE },
   "code-rules":     { box: "rules",       title: () => "Code Assessment Rules – " + TITLE,     up: () => href("mode") },
-  "code-selection": { box: "wheelBox",    title: () => "Challenge Selection – " + TITLE,       up: () => href("code-rules") },
   "code-report":    { box: "reportBox",   title: () => "Assessment Report – " + TITLE,         up: () => href("mode") },
   "code-practice":  { box: "practiceBox", title: (c) => (c || "Roadmap") + " – Code Practice – " + TITLE, up: () => href("mode") },
 };

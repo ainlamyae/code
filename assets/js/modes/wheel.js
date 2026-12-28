@@ -1,4 +1,4 @@
-/* Wheel of challenges: spins and stops on `target`, then resolves. */
+/* Wheel of challenges: spins for `ms` and stops on `target`, then resolves; with 0 it is only shown at rest. */
 export function spinWheel(canvas, labels, target, ms) {
   const ctx = canvas.getContext("2d");
   const size = canvas.width, c = size / 2, r = c - 6;
@@ -48,6 +48,7 @@ export function spinWheel(canvas, labels, target, ms) {
     ctx.fill();
   }
 
+  if (!ms) { draw(final); return Promise.resolve(); }   // at rest, drawn at once
   return new Promise((resolve) => {
     const t0 = performance.now();
     const ease = (t) => 1 - Math.pow(1 - t, 3);

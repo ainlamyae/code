@@ -1,4 +1,4 @@
-/* Assessment: the rules, the wheel, and the coding page in full screen. */
+/* Assessment: the rules and the wheel, two cards of one page, and the coding page in full screen. */
 import { focusEditor } from "../coding/editor.js";
 import { loadProblem, renderDescription, renderMenus, showLoadError } from "../coding/problem.js";
 import { openSolution } from "../coding/solutions.js";
@@ -26,21 +26,19 @@ function preload(name) {
   challengeReady.catch(() => {});
 }
 
-/* Step 3, the wheel: a page of its own. It spins once per tab; after that, and whenever the page
-   is reached again with Back, Forward or a reload, it shows the wheel at rest on the pick.
-   "Begin" opens the coding page. That click is on this page, which browsers need for two things:
-   full screen, and keeping the page in the history (Chrome's Back skips pages nobody clicked on). */
+/* The wheel, beside the rules. It has no names until the rules are agreed to, so nobody reads them
+   knowing the challenges. It spins once per tab; after that, and whenever the page is reached again
+   with Back, Forward or a reload, it is at rest on the pick, which the address then names. "Begin"
+   opens the coding page: full screen needs that click. */
 async function pickWithWheel() {
   const names = await listChallenges();
   const buf = new Uint32Array(1); crypto.getRandomValues(buf);
   const target = buf[0] % names.length;
-  pushAddress(href("code-selection"));
-  showGate("code-selection");
-  $("beginBtn").disabled = true;
-  $("wheelResult").textContent = "";
+  $("wheelCard").classList.remove("waiting");
+  $("wheelCard").scrollIntoView({ block: "nearest" });   // on a phone it is below the rules
   await spinWheel($("wheel"), names.map(prettyName), target, 4200);
   session.set("assessment-pick", names[target]);
-  replaceAddress(href("code-selection", { challenge: names[target] }));
+  replaceAddress(href("code-rules", { challenge: names[target] }));
   wheelStopped(names[target]);
 }
 function wheelStopped(name) {
@@ -49,14 +47,18 @@ function wheelStopped(name) {
   $("beginBtn").focus();
   preload(name);
 }
-// The wheel page again, for the pick this tab already made: at rest, without spinning.
+// Before the rules are agreed to: a "?" in place of every name.
+async function hideWheelNames() {
+  $("wheelResult").textContent = "";
+  $("wheelCard").classList.add("waiting");
+  const names = await listChallenges();
+  if (!$("confirmBtn").disabled) await spinWheel($("wheel"), names.map(() => "?"), 0, 0);
+}
+// This tab's pick again: agreed to already, and at rest without spinning.
 async function showWheelAt(name) {
-  let names = [];
-  try { names = await listChallenges(); } catch (e) {}
-  const target = names.indexOf(name);
-  if (target < 0) return go(href("code-rules", { challenge: name }), true);
-  showGate("code-selection", { challenge: name });
-  await spinWheel($("wheel"), names.map(prettyName), target, 1);
+  const names = await listChallenges(), target = names.indexOf(name);
+  if (target < 0) return;
+  await spinWheel($("wheel"), names.map(prettyName), target, 0);
   wheelStopped(name);
 }
 
@@ -64,12 +66,13 @@ async function showWheelAt(name) {
 async function beginAssessment() {
   state.assessing = true;   // from here, Back and Forward reload the page (see the popstate listener)
   state.practiceProblem = null;   // practice may have run in this tab first
-  // ‹ Back opens the page before: the wheel, or the rules for a challenge named in the link
-  const up = state.preloaded === keptPick() ? href("code-selection", { challenge: state.preloaded }) : href("code-rules", { challenge: state.preloaded });
+  // ‹ Back opens the page before: the rules, with the wheel at rest unless the link named the challenge
+  const up = href("code-rules", { challenge: state.preloaded });
   $("problemBack").hidden = false;
   $("problemBack").setAttribute("href", up);
   enterFullscreen();
   hideGatePages();
+  $("logBtn").hidden = true;
   try { await challengeReady; } catch (e) { showLoadError(e); }
   removeGate();
   pushAddress(href("code-assessment", { challenge: state.preloaded }));
@@ -87,32 +90,35 @@ async function beginAssessment() {
 $("confirmBtn").onclick = async () => {
   $("confirmBtn").disabled = true;
   state.assessing = true;   // full screen waits for the coding page: "Begin", or below for a named challenge
-  const named = readAddress().challenge;
   // a challenge the interviewer put in the link: no wheel
-  if (named && named !== keptPick()) { preload(named); return beginAssessment(); }
-  try {
-    if (named) { pushAddress(href("code-selection", { challenge: named })); await showWheelAt(named); }   // this tab's pick
-    else await pickWithWheel();
-  } catch (e) { challengeReady = Promise.reject(e); beginAssessment(); }
+  const named = readAddress().challenge;
+  if (named) { preload(named); return beginAssessment(); }
+  try { await pickWithWheel(); }
+  catch (e) { challengeReady = Promise.reject(e); beginAssessment(); }
 };
 $("beginBtn").onclick = () => { $("beginBtn").disabled = true; beginAssessment(); };
 
 addRoutes({
   "code-rules"({ challenge }) {
-    // the address names a challenge only when the link did; otherwise "I agree" spins the wheel
+    // the address names a challenge when the link did, or once the wheel has picked it in this tab
+    const picked = !!challenge && challenge === keptPick();
     if (challenge) preload(challenge);
-    return showGate("code-rules", { challenge });
+    $("wheelCard").hidden = !!challenge && !picked;
+    $("wheelCard").classList.remove("waiting");
+    $("confirmBtn").disabled = picked;
+    $("confirmBtn").textContent = challenge && !picked ? "I Agree and Begin" : "I Agree and Spin";
+    $("beginBtn").disabled = true;
+    showGate("code-rules", { challenge });
+    if (picked) showWheelAt(challenge).catch(() => {});
+    else if (!challenge) hideWheelNames().catch(() => {});
   },
-  // the wheel at rest on this tab's pick; otherwise the rules come first
-  "code-selection"({ challenge }) {
-    if (challenge && challenge === keptPick()) return showWheelAt(challenge);
-    return go(href("code-rules", { challenge }), true);
-  },
+  // the wheel's address before it joined the rules
+  "code-selection"({ challenge }) { go(href("code-rules", { challenge }), true); },
   // An assessment's coding page needs a click (full screen). Reached by Forward or a reload,
-  // it steps back to the wheel page before it, where "Begin" continues; otherwise the rules.
+  // it steps back to the page before it, where "Begin" continues; otherwise the rules.
   "code-assessment"({ challenge }) {
-    const wheel = href("code-selection", { challenge });
-    if (challenge && challenge === keptPick() && history.state && history.state.prev === wheel) return history.back();
-    return go(href("code-rules", { challenge }), true);
+    const rules = href("code-rules", { challenge });
+    if (challenge && challenge === keptPick() && history.state && history.state.prev === rules) return history.back();
+    return go(rules, true);
   },
 });

@@ -201,6 +201,7 @@ textarea#fallback { width: 100%; height: 100%; background: var(--panel); color: 
 .btn.back::before { margin-right: 5px; transform: rotate(90deg); }
 .btn.primary { background: var(--green); color: var(--text); }
 .btn:disabled, .btn.busy { opacity: .5; cursor: wait; }
+#gate .btn:disabled { background: var(--control); color: var(--muted); opacity: 1; cursor: default; }   /* not yet its turn: grey as Run, so only the button to click is green */
 /* practice: the solutions menu, at the right of the editor's bar; it narrows before the buttons do */
 #solutionSelect { flex: 0 1 96px; width: 96px; min-width: 60px; text-overflow: ellipsis; }
 #solutionSelect option { font-weight: 400; }
@@ -224,7 +225,10 @@ textarea#fallback { width: 100%; height: 100%; background: var(--panel); color: 
 .err { color: var(--red); }
 .hint { color: var(--muted); }
 .wheel-wrap { position: relative; margin: 0 auto; }
-#wheelBox canvas { width: min(520px, 70vmin, calc(100vh - 220px)); height: auto; display: block; margin: 0 auto; }
+/* the rules and the wheel */
+#rulesCard:not(:has(+ [hidden])) { flex: 0 0 calc(40% - 4px); }   /* alone, for a named challenge, it has the whole width */
+#wheelCard.waiting #wheelResult::before { content: "Agree to the rules to spin the wheel"; color: var(--muted); font-size: var(--text-m); font-weight: 400; }
+#wheelCard canvas { width: min(520px, 70vmin, calc(100vh - 220px)); height: auto; display: block; margin: 0 auto; }
 #wheelPointer { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 28px solid var(--text); filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
 #wheelResult { text-align: center; margin-top: 16px; font-size: var(--text-l); font-weight: 600; color: var(--accent); min-height: 36px; }
 
@@ -310,7 +314,9 @@ html:-webkit-full-screen main { padding-bottom: 8px; }
 
   /* the roadmap's boxes would be too small to read or tap */
   #roadmap { display: none; }
+  #rules { flex-direction: column; overflow: auto; }
   .box-head .sign { min-width: 0; white-space: normal; }
+  #rules .gatebox:not(:has(+ [hidden])) { flex: none; }
   #roadmapView { padding: 8px; }
   #practiceBox h2 { white-space: nowrap; }
   #roadmapList { display: block; }
