@@ -423,6 +423,27 @@ const GROUPS = {
     t.check("every challenge file has hints", await t.eval(`(async () => { const { problems } = await (await fetch("data/manifest.json")).json(); return (await Promise.all(problems.map(async (p) => (await (await fetch("data/challenges/" + p.slug + ".json")).json()).hints?.length > 0))).every(Boolean); })()`));
   },
 
+  async privacy(t) {
+    await t.open("?page=code-practice"); await t.until(`shown("#practiceBox")`);
+    await t.click("#privacyLink a"); await t.until(`shown("#privacyBox")`);
+    t.check("the link opens the privacy page", await t.page() === "privacy" && await t.eval(`document.title.startsWith("Privacy") && !shown("#practiceBox")`));
+    t.check("it looks like the other pages: their window, bar and cards", await t.eval(`(() => {
+      $("#practiceBox").hidden = false;
+      const same = (a, b, keys) => { const [x, y] = [a, b].map((e) => getComputedStyle($(e))); return keys.every((k) => x[k] === y[k]); };
+      const ok = same("#privacyBox", "#problemsCard", ["backgroundColor", "borderRadius"]) && same("#privacyBox .box-head", "#problemsCard .box-head", ["height", "backgroundColor", "borderBottom", "padding"]) &&
+        same("#privacyView .card", "#roadmapCard", ["backgroundColor", "borderRadius", "padding", "fontSize", "fontFamily"]) && same("#privacyView h3", "#roadmapCard h3", ["color", "fontSize", "margin"]) && same("#privacyTab", "#practiceTab", ["fontSize", "fontWeight", "color"]);
+      $("#practiceBox").hidden = true; return ok; })()`));
+    await t.shot("privacy");
+    await t.click("#privacyBox .back"); await t.until(`shown("#practiceBox")`);
+    await t.problem(1, "Two Sum");
+    await t.click("#privacyLink a"); await t.until(`shown("#privacyBox")`);
+    await t.click("#privacyBox .back"); await t.until(`!shown("#gate")`);
+    t.check("Back returns to the problem it was opened from", await t.page() === "code-problem");
+    await t.phone(); await t.open("?page=privacy"); await t.until(`shown("#privacyBox")`);
+    t.check("it fits a phone", await t.eval(`document.documentElement.scrollWidth <= innerWidth && $("#privacyView").scrollWidth <= $("#privacyView").clientWidth`));
+    await t.shot("privacy-phone");
+  },
+
   async search(t) {
     await t.open("?page=code-practice&category=sliding-window");
     await t.until(`$("#categoryTitle").textContent === "Sliding Window"`);

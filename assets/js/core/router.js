@@ -60,7 +60,7 @@ export function backTo(parent) {
 export const plainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 document.addEventListener("click", (e) => {
   const a = e.target.closest && e.target.closest("a[data-nav]");
-  if (!a || e.defaultPrevented || !plainClick(e)) return;
+  if (!a || e.defaultPrevented || !plainClick(e) || state.assessing) return;   // an assessment ends with a page load
   e.preventDefault();
   go(a.getAttribute("href"));
 });

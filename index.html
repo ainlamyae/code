@@ -49,8 +49,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-<link rel="stylesheet" href="assets/css/styles.css?v=3.8">
-<link rel="stylesheet" href="assets/css/google.css?v=3.8">
+<link rel="stylesheet" href="assets/css/styles.css?v=3.9">
+<link rel="stylesheet" href="assets/css/google.css?v=3.9">
 </head>
 <body>
 <div id="gate">
@@ -186,6 +186,31 @@
         <div id="wheelResult" aria-live="polite"></div>
       </div>
     </section>
+  </div>
+  <div id="privacyBox" class="gatebox" hidden>
+    <div class="box-head"><a class="btn back" href="?page=mode">Back</a><h2 class="sign" id="privacyTab">Privacy</h2><span class="spacer"></span></div>
+    <div class="box-body" id="privacyView">
+      <div class="card">
+        <h3>Your data stays yours</h3>
+        <p>This site runs in your browser. It has no server, no analytics, no cookies of its own and no advertising. It saves nothing about you, and its author cannot see what you do here.</p>
+      </div>
+      <div class="card">
+        <h3>What is saved in your Google Sheet</h3>
+        <p>Signing in is optional. When you do, the problems you solve, with their dates, notes and accepted code, are saved in one Google Sheet in your own Drive: the one you pick. The app cannot see your other files. Your name, email address and picture are read only to show which account is signed in.</p>
+      </div>
+      <div class="card">
+        <h3>What stays in this browser</h3>
+        <p>Your code, the timers and the results of an assessment, including how often its window was left. After signing in, also a Google sign-in that lasts about an hour, which sheet you use and your email address, so that signing in again is quicker. With Works offline on, also a copy of your solves, and those you log without Internet until they reach your sheet. Signing out removes the sign-in, sheet, email address and copy.</p>
+      </div>
+      <div class="card">
+        <h3>Other sites</h3>
+        <p>The pages, the editor, Python and the sign-in are loaded from GitHub Pages, cdnjs, jsDelivr and Google, which see your Internet address as any site does. Ask AI sends the problem and the code in the editor to the AI site you choose, and only when you choose it. Links to videos and problem pages open those sites. Their own privacy terms apply.</p>
+      </div>
+      <div class="card">
+        <h3>Stopping</h3>
+        <p>Delete the sheet from your Drive to delete your solves, remove the app's access in your <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Google Account</a>, and clear this site's data in your browser to delete the rest.</p>
+      </div>
+    </div>
   </div>
   <div id="reportBox" class="gatebox" hidden>
     <div class="box-head"><a class="btn back" href="?page=mode">Back</a><h2>Assessment Report</h2><span class="spacer"></span><button class="btn primary" id="downloadBtn">Download report</button></div>
@@ -341,7 +366,7 @@
   <button id="undo-toast-btn" class="btn" title="Undo" aria-label="Undo">↩️</button>
 </div>
 
-<footer class="site-footer"><span>© 2026 <a href="https://ainlamyae.github.io/" target="_blank" rel="noopener">ALI</a></span></footer>
+<footer class="site-footer"><span>© 2026 <a href="https://ainlamyae.github.io/" target="_blank" rel="noopener">ALI</a><span id="privacyLink"> — <a data-nav href="?page=privacy">Privacy</a></span></span></footer>
 
 <noscript>
   <div class="gatebox" style="margin:40px auto">
@@ -353,48 +378,48 @@
 <!-- Gives every module its release (?v=), so that a browser never mixes old and new files -->
 <script type="importmap">
 { "imports": {
-  "./assets/js/coding/ask-ai.js": "./assets/js/coding/ask-ai.js?v=3.8",
-  "./assets/js/coding/board.js": "./assets/js/coding/board.js?v=3.8",
-  "./assets/js/coding/cheat-sheet.js": "./assets/js/coding/cheat-sheet.js?v=3.8",
-  "./assets/js/coding/editor.js": "./assets/js/coding/editor.js?v=3.8",
-  "./assets/js/coding/panes.js": "./assets/js/coding/panes.js?v=3.8",
-  "./assets/js/coding/problem.js": "./assets/js/coding/problem.js?v=3.8",
-  "./assets/js/coding/python-mode.js": "./assets/js/coding/python-mode.js?v=3.8",
-  "./assets/js/coding/results.js": "./assets/js/coding/results.js?v=3.8",
-  "./assets/js/coding/runner.js": "./assets/js/coding/runner.js?v=3.8",
-  "./assets/js/coding/solutions.js": "./assets/js/coding/solutions.js?v=3.8",
-  "./assets/js/coding/timer.js": "./assets/js/coding/timer.js?v=3.8",
-  "./assets/js/coding/typing.js": "./assets/js/coding/typing.js?v=3.8",
-  "./assets/js/core/catalog.js": "./assets/js/core/catalog.js?v=3.8",
-  "./assets/js/core/fullscreen.js": "./assets/js/core/fullscreen.js?v=3.8",
-  "./assets/js/core/router.js": "./assets/js/core/router.js?v=3.8",
-  "./assets/js/core/state.js": "./assets/js/core/state.js?v=3.8",
-  "./assets/js/core/utils.js": "./assets/js/core/utils.js?v=3.8",
-  "./assets/js/google/account.js": "./assets/js/google/account.js?v=3.8",
-  "./assets/js/google/auth.js": "./assets/js/google/auth.js?v=3.8",
-  "./assets/js/google/config.js": "./assets/js/google/config.js?v=3.8",
-  "./assets/js/google/drive.js": "./assets/js/google/drive.js?v=3.8",
-  "./assets/js/google/leetcode-form.js": "./assets/js/google/leetcode-form.js?v=3.8",
-  "./assets/js/google/leetcode.js": "./assets/js/google/leetcode.js?v=3.8",
-  "./assets/js/google/offline.js": "./assets/js/google/offline.js?v=3.8",
-  "./assets/js/google/sheets.js": "./assets/js/google/sheets.js?v=3.8",
-  "./assets/js/google/ui.js": "./assets/js/google/ui.js?v=3.8",
-  "./assets/js/modes/assessment.js": "./assets/js/modes/assessment.js?v=3.8",
-  "./assets/js/modes/cheat-watch.js": "./assets/js/modes/cheat-watch.js?v=3.8",
-  "./assets/js/modes/dial.js": "./assets/js/modes/dial.js?v=3.8",
-  "./assets/js/modes/gate.js": "./assets/js/modes/gate.js?v=3.8",
-  "./assets/js/modes/home.js": "./assets/js/modes/home.js?v=3.8",
-  "./assets/js/modes/practice.js": "./assets/js/modes/practice.js?v=3.8",
-  "./assets/js/modes/problem-list.js": "./assets/js/modes/problem-list.js?v=3.8",
-  "./assets/js/modes/progress.js": "./assets/js/modes/progress.js?v=3.8",
-  "./assets/js/modes/report.js": "./assets/js/modes/report.js?v=3.8",
-  "./assets/js/modes/roadmap.js": "./assets/js/modes/roadmap.js?v=3.8",
-  "./assets/js/modes/search.js": "./assets/js/modes/search.js?v=3.8",
-  "./assets/js/modes/wheel.js": "./assets/js/modes/wheel.js?v=3.8"
+  "./assets/js/coding/ask-ai.js": "./assets/js/coding/ask-ai.js?v=3.9",
+  "./assets/js/coding/board.js": "./assets/js/coding/board.js?v=3.9",
+  "./assets/js/coding/cheat-sheet.js": "./assets/js/coding/cheat-sheet.js?v=3.9",
+  "./assets/js/coding/editor.js": "./assets/js/coding/editor.js?v=3.9",
+  "./assets/js/coding/panes.js": "./assets/js/coding/panes.js?v=3.9",
+  "./assets/js/coding/problem.js": "./assets/js/coding/problem.js?v=3.9",
+  "./assets/js/coding/python-mode.js": "./assets/js/coding/python-mode.js?v=3.9",
+  "./assets/js/coding/results.js": "./assets/js/coding/results.js?v=3.9",
+  "./assets/js/coding/runner.js": "./assets/js/coding/runner.js?v=3.9",
+  "./assets/js/coding/solutions.js": "./assets/js/coding/solutions.js?v=3.9",
+  "./assets/js/coding/timer.js": "./assets/js/coding/timer.js?v=3.9",
+  "./assets/js/coding/typing.js": "./assets/js/coding/typing.js?v=3.9",
+  "./assets/js/core/catalog.js": "./assets/js/core/catalog.js?v=3.9",
+  "./assets/js/core/fullscreen.js": "./assets/js/core/fullscreen.js?v=3.9",
+  "./assets/js/core/router.js": "./assets/js/core/router.js?v=3.9",
+  "./assets/js/core/state.js": "./assets/js/core/state.js?v=3.9",
+  "./assets/js/core/utils.js": "./assets/js/core/utils.js?v=3.9",
+  "./assets/js/google/account.js": "./assets/js/google/account.js?v=3.9",
+  "./assets/js/google/auth.js": "./assets/js/google/auth.js?v=3.9",
+  "./assets/js/google/config.js": "./assets/js/google/config.js?v=3.9",
+  "./assets/js/google/drive.js": "./assets/js/google/drive.js?v=3.9",
+  "./assets/js/google/leetcode-form.js": "./assets/js/google/leetcode-form.js?v=3.9",
+  "./assets/js/google/leetcode.js": "./assets/js/google/leetcode.js?v=3.9",
+  "./assets/js/google/offline.js": "./assets/js/google/offline.js?v=3.9",
+  "./assets/js/google/sheets.js": "./assets/js/google/sheets.js?v=3.9",
+  "./assets/js/google/ui.js": "./assets/js/google/ui.js?v=3.9",
+  "./assets/js/modes/assessment.js": "./assets/js/modes/assessment.js?v=3.9",
+  "./assets/js/modes/cheat-watch.js": "./assets/js/modes/cheat-watch.js?v=3.9",
+  "./assets/js/modes/dial.js": "./assets/js/modes/dial.js?v=3.9",
+  "./assets/js/modes/gate.js": "./assets/js/modes/gate.js?v=3.9",
+  "./assets/js/modes/home.js": "./assets/js/modes/home.js?v=3.9",
+  "./assets/js/modes/practice.js": "./assets/js/modes/practice.js?v=3.9",
+  "./assets/js/modes/problem-list.js": "./assets/js/modes/problem-list.js?v=3.9",
+  "./assets/js/modes/progress.js": "./assets/js/modes/progress.js?v=3.9",
+  "./assets/js/modes/report.js": "./assets/js/modes/report.js?v=3.9",
+  "./assets/js/modes/roadmap.js": "./assets/js/modes/roadmap.js?v=3.9",
+  "./assets/js/modes/search.js": "./assets/js/modes/search.js?v=3.9",
+  "./assets/js/modes/wheel.js": "./assets/js/modes/wheel.js?v=3.9"
 } }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script type="module" src="assets/js/main.js?v=3.8"></script>
+<script type="module" src="assets/js/main.js?v=3.9"></script>
 </body>
 </html>

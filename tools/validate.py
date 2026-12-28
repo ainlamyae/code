@@ -199,7 +199,7 @@ def check_data():
     sitemap = xml.dom.minidom.parse(os.path.join(root, "sitemap.xml"))
     locs = [n.firstChild.data.strip() for n in sitemap.getElementsByTagName("loc")]
     site = locs[0] if locs else ""
-    want = [site, site + "?page=code-practice"]
+    want = [site, site + "?page=privacy", site + "?page=code-practice"]
     want += [site + "?page=code-practice&category=" + c.get("slug", "") for c in categories]
     address = lambda p: site + "?page=code-problem&problem=" + str(p.get("id", p.get("slug")))
     want += [address(p) for p in items if p.get("slug") not in pool]
@@ -211,7 +211,7 @@ def check_data():
         if url in secret:
             fail("sitemap.xml lists %s, an assessment challenge (%s)" % (url, secret[url]))
         elif url not in want:
-            fail("sitemap.xml lists %s, which is not a practice page" % url)
+            fail("sitemap.xml lists %s, which is not a page to list" % url)
     dupes("sitemap entries", locs)
 
     # cheatsheet.json: [{ title, items: [[code, meaning], ...] }]

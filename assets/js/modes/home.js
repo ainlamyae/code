@@ -15,4 +15,4 @@ function chooseMode() {
 $("modeBtn").onclick = chooseMode;
 $("knob").addEventListener("keydown", (e) => { if (e.key === "Enter") chooseMode(); });
 
-addRoutes({ mode: () => showGate("mode") });
+addRoutes({ mode: () => showGate("mode"), privacy: () => showGate("privacy") });

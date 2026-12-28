@@ -11,6 +11,7 @@ const PAGES = {
   mode:     { box: "modeBox",     title: () => HOME_TITLE },
   "code-rules":     { box: "rules",       title: () => "Code Assessment Rules – " + TITLE,     up: () => href("mode") },
   "code-report":    { box: "reportBox",   title: () => "Assessment Report – " + TITLE,         up: () => href("mode") },
+  privacy:  { box: "privacyBox",  title: () => "Privacy – " + TITLE, up: () => (history.state && history.state.prev) || href("mode") },
   "code-practice":  { box: "practiceBox", title: (c) => (c || "Roadmap") + " – Code Practice – " + TITLE, up: () => href("mode") },
 };
 
@@ -49,7 +50,7 @@ export function showGate(page, params, titleArg) {
   for (const k in PAGES) $(PAGES[k].box).hidden = k !== page;
   placeAccount(topRightBar(box));
   document.title = PAGES[page].title(titleArg);
-  setCanonical(page === "code-practice");
+  setCanonical(page === "code-practice" || page === "privacy");
   const back = box.querySelector(".back");
   if (back) back.setAttribute("href", PAGES[page].up());
   if (shownPage !== null && shownPage !== page) {   // not at a search or another category, so the focus stays
@@ -66,7 +67,7 @@ export function hideGate() {
   shownPage = "code-problem";
 }
 export function hideGatePages() { for (const k in PAGES) $(PAGES[k].box).hidden = true; }
-export function removeGate() { placeAccount($("editorBar")); $("gate").remove(); }
+export function removeGate() { $("privacyLink").hidden = true; placeAccount($("editorBar")); $("gate").remove(); }
 
 // Every page's ‹ Back: a link to the page before, so it can also open in a new tab.
 document.querySelectorAll(".gatebox .back").forEach((a) => a.addEventListener("click", (e) => {
