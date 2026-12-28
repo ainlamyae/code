@@ -11,7 +11,7 @@ No server, no database, no API keys. Host it on GitHub Pages.
 ![Static site](https://img.shields.io/badge/site-static-blue)
 ![Python 3](https://img.shields.io/badge/python-3%20(Pyodide)-yellow)
 
-[Live demo](https://ainlamyae.github.io/coding-interview-sandbox/) · [Add a challenge](#adding-a-challenge) · [Deploy](#deployment)
+[Live demo](https://ainlamyae.github.io/code/) · [Add a challenge](#adding-a-challenge) · [Deploy](#deployment)
 
 </div>
 
@@ -44,14 +44,16 @@ Everything is static files. Python runs in the candidate's browser through [Pyod
 ## Features
 
 - **Familiar layout:** problem, editor and results in three resizable panes (40% description and 60% code by default).
+- **Python editor:** the editor colors each kind of word, closes brackets and quotes, and goes back one indent level on Backspace.
 - **Indent guides:** the editor draws a thin vertical line at each indent level (every four spaces or one Tab). The lines continue through blank lines inside a block, so Python's indentation is easy to see.
 - **Real Python 3:** the candidate's code runs in a Web Worker, so an endless loop is stopped and reported as Time Limit Exceeded.
 - **Run and Submit:** Run tests the sample cases. Submit also runs the hidden cases.
 - **Clear verdicts:** Accepted, Wrong Answer, Runtime Error, Time Limit Exceeded and Compile Error, with input, output, expected value and stdout.
-- **Two modes, four steps each:** Assessment goes dial → rules → wheel → coding, then a report; Practice goes dial → roadmap → problem list → coding. Every page after the dial has **‹ Back** at its top left, in the same place as in the coding view.
+- **Two modes:** Assessment goes dial → rules and challenge wheel, on one page → coding, then a report; Practice goes dial → roadmap and problem list, on one page → coding. Every page after the dial has **‹ Back** at its top left, in the same place as in the coding view.
 - **Mode selector:** the site opens on a rotary dial with three positions: Off on the left, Assessment on top and Practice at the bottom. Turn it by clicking a label, clicking the knob, dragging it or with the arrow keys; Continue (or Enter) opens the chosen mode. Off chooses nothing.
-- **Practice roadmap:** a map of 18 categories, each with its number of problems (250 in all: Easy 60, Medium 155, Hard 35). No progress is kept.
-- **Search and filters:** the search box on the roadmap page finds any of the 250 problems by name or LeetCode number, e.g. `two sum` or `1863`. Two menus, Type and Difficulty, narrow the results and every problem list. The search is part of the address, so Back and a reload return to it.
+- **Practice page:** two windows, as on the coding page: on the left Solved Problems, Progress and Daily Progress (signed in) and the Roadmap; on the right the problems of the category you click, or all 250. The roadmap has 18 categories, each with its number of problems (250 in all: Easy 60, Medium 155, Hard 35). Without signing in, no progress is kept.
+- **Your progress (optional):** 🔑 at the top right signs in with Google and opens your [Ledger](https://ainlamyae.github.io/ledger/) spreadsheet, whose `LeetCode` tab holds one row per solve. Practice then shows ✅ and dates in the lists, counts on the roadmap, progress meters and a daily heatmap. An accepted Submit of your own code saves today's date and the code to that tab (column `My Code`), and the My Code menu opens saved code again; 📝 logs a solve by hand, ✏️ and 🗑️ change it. The account menu also has Refresh data, Clear cache, Works offline, and switching, renaming or opening the spreadsheet. Nothing is sent without signing in, and an assessment has no sign-in. Locally, sign-in works only at `http://localhost:8000`, the address Google knows.
+- **Search and filters:** the search box in the problems window finds any of the 250 problems by name or LeetCode number, e.g. `two sum` or `1863`. The Type and Difficulty menus beside it narrow the results and the problem list. The search is part of the address, so Back and a reload return to it.
 - **Phone layout:** on a phone or in a narrow window (900 px or less) the coding page shows one pane at a time, Problem, Code or Result, with Run and Submit always at the bottom; the roadmap becomes a list of categories.
 - **Assessment report:** **Finish**, beside Submit in an assessment, tests the final code and opens a report: problem, result, time used, every submission, the cheat count, and the code. **Download report** saves it as one HTML file to send or print. Every report has its own address, which always shows that report in the browser that took the assessment. It is sent nowhere.
 - **Cheat count:** in an assessment, every time the candidate leaves the window, and every try to copy, cut or paste (keys or menus, anywhere on the page), is counted. The total is shown in red in the editor's bar, and the report lists each one with its time. Copy and paste are also blocked. What was copied or pasted is not kept.
@@ -77,8 +79,8 @@ Everything is static files. Python runs in the candidate's browser through [Pyod
 **Prerequisite:** any static file server. Python 3 is enough.
 
 ```bash
-git clone https://github.com/ainlamyae/coding-interview-sandbox.git
-cd coding-interview-sandbox
+git clone https://github.com/ainlamyae/code.git
+cd code
 python -m http.server 8000
 ```
 
@@ -150,8 +152,8 @@ Candidates write a `class Solution` with the method named in the challenge. A pl
 ## Using it in an interview
 
 1. Send the candidate a link.
-   - `https://ainlamyae.github.io/coding-interview-sandbox/` opens the mode dial; Assessment then spins the wheel and picks a challenge.
-   - `https://ainlamyae.github.io/coding-interview-sandbox/?page=code-rules&challenge=621` (Task Scheduler) opens the rules of that challenge, skipping the dial and the wheel.
+   - `https://ainlamyae.github.io/code/` opens the mode dial; Assessment then spins the wheel and picks a challenge.
+   - `https://ainlamyae.github.io/code/?page=code-rules&challenge=621` (Task Scheduler) opens the rules of that challenge, skipping the dial and the wheel.
 2. The candidate accepts the assessment guidelines. On **Begin** (or at once for a fixed challenge) the coding page opens in full screen; the rules and the wheel stay in a normal window.
 3. The candidate writes the solution, uses Run on the samples, and Submit for the full test set.
 4. The result panel shows the verdict and the number of passed tests. The editor keeps the code in the browser, so a refresh does not lose it.
@@ -164,16 +166,16 @@ Every step of both modes has an address of its own:
 | Step | Assessment | Practice |
 | --- | --- | --- |
 | 1 | `?page=mode` (the dial) | `?page=mode` (the dial) |
-| 2 | `?page=code-rules` (the rules) | `?page=code-practice` (the roadmap) |
-| 3 | `?page=code-selection` (the wheel) | `?page=code-category&category=<slug>`, e.g. `graphs`, `1-d-dynamic-programming` |
+| 2 | `?page=code-rules` (the rules, and the wheel, whose challenges are named only once the rules are agreed to) | `?page=code-practice` (the roadmap) |
+| 3 | `?page=code-rules&challenge=<id>` (the same page, once the wheel has stopped) | `?page=code-practice&category=<slug>` (the same page, at that category's problems), e.g. `graphs`, `1-d-dynamic-programming` |
 | 4 | `?page=code-assessment&challenge=<id>` | `?page=code-problem&problem=<LeetCode number>`, e.g. `1` (Two Sum) |
 | 5 | `?page=code-report&challenge=<id>&report=<time>` (one report, e.g. `20261226-132530`) | |
 
 - Each step is a new history entry, so the browser's Back and Forward move through the steps. **‹ Back** at the top left does the same: it is the browser's Back when the page was opened from the step before, and opens that step otherwise (after a link was opened directly).
 - Roadmap boxes and problem names are links: Ctrl-click or the middle button opens them in a new tab, and their address can be copied.
 - A reload, or an address opened directly, shows the same page. An address that cannot be shown as it is changes in place to the nearest one: an unknown page opens the dial, an unknown category or problem the roadmap.
-- The roadmap also takes `&search=<text>`, with `&category=<slug>` to search one category, and the search and a category take `&difficulty=<Easy, Medium or Hard>`. `?page=code-category` without a category lists every problem.
-- An assessment cannot be resumed from an address, because full screen needs the candidate's click on **Begin** (or **I Agree and Begin** for a fixed challenge). `?page=code-selection` and `?page=code-assessment&challenge=<id>` open the rules of that challenge, and Back or Forward during an assessment reloads the page at that address. The code and the timer are kept, so agreeing again continues where the candidate was.
+- The practice page takes `&category=<slug>` and `&difficulty=<Easy, Medium or Hard>`, which choose what its list shows, and `&search=<text>`, which they narrow. The earlier address `?page=code-category` opens the same list.
+- An assessment cannot be resumed from an address, because full screen needs the candidate's click on **Begin** (or **I Agree and Begin** for a fixed challenge). `?page=code-assessment&challenge=<id>` opens the rules of that challenge, and Back or Forward during an assessment reloads the page at that address. The code and the timer are kept, so agreeing again continues where the candidate was.
 
 ## Challenge bank
 
@@ -267,7 +269,7 @@ The harness has these in scope for the candidate's code: `typing`, `collections`
 ├── site.webmanifest            web app manifest
 ├── robots.txt                  crawler rules
 ├── sitemap.xml                 sitemap: the home page and every practice page but the assessment challenges
-├── LICENSE                     MIT license
+├── LICENSE                     MIT license, and the notices for third-party material
 ├── README.md
 ├── .editorconfig
 ├── .gitignore
@@ -285,6 +287,8 @@ The harness has these in scope for the candidate's code: `typing`, `collections`
 │   │   ├── coding/             the coding page
 │   │   │   ├── problem.js      loads and shows a problem
 │   │   │   ├── editor.js       code editor, indent guides
+│   │   │   ├── python-mode.js  the colors of Python code
+│   │   │   ├── typing.js       closing brackets, Backspace, Enter, Tab
 │   │   │   ├── runner.js       Run and Submit
 │   │   │   ├── results.js      Testcase and Test Result tabs
 │   │   │   ├── solutions.js    solutions menu, Reset
@@ -293,13 +297,14 @@ The harness has these in scope for the candidate's code: `typing`, `collections`
 │   │   │   ├── board.js        marker board
 │   │   │   ├── timer.js        timer
 │   │   │   └── panes.js        resizable panes, and one at a time on a phone
+│   │   ├── google/             signing in, the solves in the Ledger spreadsheet, working offline
 │   │   ├── modes/              the pages before the coding page
 │   │   │   ├── gate.js         shows one page at a time, with its title and ‹ Back
 │   │   │   ├── home.js, dial.js            mode dial
 │   │   │   ├── assessment.js, wheel.js     rules, challenge wheel, start
 │   │   │   ├── cheat-watch.js              cheat count: leaving the window, copy, cut and paste
 │   │   │   ├── report.js                   Finish and the assessment report
-│   │   │   ├── practice.js, roadmap.js     roadmap and category pages
+│   │   │   ├── practice.js, roadmap.js     the practice page and its roadmap
 │   │   │   └── search.js, problem-list.js  search box, problem tables and filters
 │   │   └── workers/pyodide-worker.js       Python worker
 │   ├── python/harness.py       test harness, run inside Pyodide and by tools/validate.py
@@ -330,12 +335,12 @@ The site is plain static files, so any static host works. For GitHub Pages:
 1. Raise the release in `index.html`: every `?v=` on the site's scripts and style sheet, e.g. `?v=1.2` to `?v=1.3`, in the import map too. The page adds the same number to every file it loads afterwards (data, challenges, the harness, the Python worker), so browsers fetch the new copies instead of mixing them with cached old ones. `python -I tools/validate.py --data` fails if the numbers differ or the import map misses a module. A new file in `assets/js/` needs a line in the import map. Raise it after the last change to any of these files: a browser that already loaded a file under a number keeps that copy.
 2. Push the repository to GitHub.
 3. Open **Settings → Pages** and choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-4. The site address is `https://ainlamyae.github.io/coding-interview-sandbox/`. If you fork the project, or use a custom domain or another repository name, replace that address in:
+4. The site address is `https://ainlamyae.github.io/code/`. If you fork the project, or use a custom domain or another repository name, replace that address in:
    - `index.html` (canonical link, Open Graph, Twitter and JSON-LD tags)
    - `robots.txt`
    - `sitemap.xml`
    - this README
-5. Submit `https://ainlamyae.github.io/coding-interview-sandbox/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+5. Submit `https://ainlamyae.github.io/code/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
 ## Security and limitations
 
@@ -365,4 +370,4 @@ Contributions are welcome, especially new challenges.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE), which also lists the third-party material.
