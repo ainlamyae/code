@@ -756,34 +756,7 @@ The assessment wheel's pool (`data/assessment.json`) is the six original challen
 
 ### 6.2 Repository structure
 
-```
-.
-├── index.html
-├── 404.html
-├── favicon.ico
-├── site.webmanifest
-├── robots.txt
-├── sitemap.xml
-├── LICENSE
-├── README.md
-├── .editorconfig  .gitignore  .nojekyll
-├── assets/
-│   ├── css/styles.css
-│   ├── js/               main.js, and the modules in core/, coding/, modes/ and workers/
-│   ├── python/harness.py
-│   └── img/ (favicon.svg, PNG icons, og-image.png)
-├── data/
-│   ├── manifest.json     the problems, difficulties and link buttons
-│   ├── categories.json   the roadmap's categories
-│   ├── assessment.json   the assessment wheel's pool
-│   ├── cheatsheet.json   the Python cheat sheet
-│   └── challenges/
-│       ├── <slug>.json   one file per challenge: statement, tests and solutions
-│       └── images/       the statements' images, <slug>-<n>
-├── tools/{validate.py, hints.py, offline.py}
-├── tests/browser.mjs
-└── docs/V-MODEL.md
-```
+See [Project structure](development/project-structure.md): every file, one line each.
 
 ### 6.3 Implementation rules
 

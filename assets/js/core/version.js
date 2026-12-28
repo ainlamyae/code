@@ -1,2 +1,2 @@
 // Written by tools/version.cjs (post-commit hook); do not edit.
-export const APP_VERSION = "2.7.2";
+export const APP_VERSION = "2.7.3";

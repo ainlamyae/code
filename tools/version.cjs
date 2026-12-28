@@ -76,9 +76,9 @@ function writeChangelog({ pendingHead = false } = {}) {
   const text = [
     '# Changelog',
     '',
-    '[← Back to README](../README.md)',
+    '[Docs](README.md) › Changelog',
     '',
-    'Every commit, newest first, with the version it produced (see [Versions](../README.md#versions)); major and minor releases in bold. Rewritten on every commit by the post-commit hook (`tools/version.cjs`); the newest row reads *(this commit)* until the next commit fills in its id.',
+    'Every commit, newest first, with the version it produced (see [Versions](development/versioning.md)); major and minor releases in bold. Rewritten on every commit by the post-commit hook (`tools/version.cjs`); the newest row reads *(this commit)* until the next commit fills in its id.',
     '',
     '| Commit | Version | Changes |',
     '|---|---|---|',
