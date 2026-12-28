@@ -167,7 +167,7 @@ Every step of both modes has an address of its own:
 
 | Step | Assessment | Practice |
 | --- | --- | --- |
-| 1 | `?page=mode` (the dial) | `?page=mode` (the dial) |
+| 1 | the site's own address (the dial) | the site's own address (the dial) |
 | 2 | `?page=code-rules` (the rules, and the wheel, whose challenges are named only once the rules are agreed to) | `?page=code-practice` (the roadmap) |
 | 3 | `?page=code-rules&challenge=<id>` (the same page, once the wheel has stopped) | `?page=code-practice&category=<slug>` (the same page, at that category's problems), e.g. `graphs`, `1-d-dynamic-programming` |
 | 4 | `?page=code-assessment&challenge=<id>` | `?page=code-problem&problem=<LeetCode number>`, e.g. `1` (Two Sum) |

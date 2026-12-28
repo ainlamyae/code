@@ -2,8 +2,8 @@
 
    Both modes are taken in steps, and every step has an address of its own:
 
-     code assessment  ?page=mode  ->  ?page=code-rules  ->  ?page=code-assessment&challenge=<id>  ->  ?page=code-report&challenge=<id>&report=<time>
-     code practice    ?page=mode  ->  ?page=code-practice  ->  ?page=code-practice&category=<slug>  ->  ?page=code-problem&problem=<id>
+     code assessment  ./  ->  ?page=code-rules  ->  ?page=code-assessment&challenge=<id>  ->  ?page=code-report&challenge=<id>&report=<time>
+     code practice    ./  ->  ?page=code-practice  ->  ?page=code-practice&category=<slug>  ->  ?page=code-problem&problem=<id>
 
    The practice page takes &category=<slug>, &difficulty=<name> and, signed in, &status=<Solved or
    Unsolved>: what its problem list shows, or the results of &search=<text>.
@@ -22,7 +22,11 @@
 import { challengeToKey, keyToChallenge } from "./catalog.js";
 import { state } from "./state.js";
 
+const HOME = "./";   // the first page, the mode dial, is the site's own address
+const current = () => location.search || HOME;
+
 export function href(page, params = {}) {
+  if (page === "mode") return HOME;
   const q = new URLSearchParams({ page });
   for (const k of ["category", "problem", "search", "difficulty", "status"]) if (params[k]) q.set(k, params[k]);
   if (params.challenge) q.set("challenge", challengeToKey(params.challenge));
@@ -31,15 +35,15 @@ export function href(page, params = {}) {
 }
 export function readAddress() {
   const q = new URLSearchParams(location.search);
-  return { page: q.get("page"), category: q.get("category"), problem: q.get("problem"), search: q.get("search"),
+  return { page: q.get("page") || "mode", category: q.get("category"), problem: q.get("problem"), search: q.get("search"),
     difficulty: q.get("difficulty"), status: q.get("status"), challenge: keyToChallenge(q.get("challenge")), report: q.get("report") };
 }
 // A new history entry remembers the address it was opened from, for ‹ Back.
 export function pushAddress(url) {
-  if (url !== location.search) history.pushState({ prev: location.search }, "", url + location.hash);
+  if (url !== current()) history.pushState({ prev: current() }, "", url + location.hash);
 }
 export function replaceAddress(url) {
-  if (url !== location.search) history.replaceState(history.state, "", url + location.hash);
+  if (url !== current()) history.replaceState(history.state, "", url + location.hash);
 }
 // Opens an address as a new history entry (or in place of this one) and shows it.
 export function go(url, replace) {
@@ -70,7 +74,7 @@ const routes = {};
 export function addRoutes(pages) { Object.assign(routes, pages); }
 export function render() {
   const address = readAddress();
-  if (!Object.hasOwn(routes, address.page || "")) return go(href("mode"), true);
+  if (!Object.hasOwn(routes, address.page)) return go(href("mode"), true);
   return routes[address.page](address);
 }
 // Back or Forward during an assessment reloads the page at that address, so full screen and the

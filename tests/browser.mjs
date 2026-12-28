@@ -171,7 +171,7 @@ const GROUPS = {
   async navigation(t) {
     await t.open("");
     await t.until(`shown("#modeBox")`);
-    t.check("the site opens on the mode dial", await t.page() === "mode" && await t.eval(`$("#modeBtn").disabled`));
+    t.check("the site opens on the mode dial, at its own address", await t.eval("location.search") === "" && await t.eval(`$("#modeBtn").disabled`));
     await t.eval(`($("#knob").focus(), true)`);
     await t.key("ArrowRight", 0, 39); await t.key("ArrowRight", 0, 39);
     t.check("arrow keys turn the dial to Practice", await t.eval(`$$(".dial-label")[2].classList.contains("active") && !$("#modeBtn").disabled`));
@@ -209,7 +209,9 @@ const GROUPS = {
     t.check("the browser's Back and Forward move through the pages", true);
     await t.open("?page=nonsense");
     await t.until(`shown("#modeBox")`);
-    t.check("an unknown page opens the dial", await t.page() === "mode");
+    t.check("an unknown page opens the dial", await t.eval(`location.search === "" && shown("#modeBox")`));
+    await t.open("?page=mode"); await t.until(`shown("#modeBox")`);
+    t.check("its former address becomes the site's own", await t.eval("location.search") === "");
     await t.open("?page=code-category&category=graphs");
     await t.until(`shown("#problemsCard")`);
     t.check("the old category address opens the same category", await t.eval(`location.search === "?page=code-practice&category=graphs" && $("#categoryTitle").textContent === "Graphs"`));
@@ -544,7 +546,7 @@ const GROUPS = {
       t.check(`${what} fits a phone`, await t.eval(`document.documentElement.scrollWidth <= innerWidth && $$(".box-head, .problem-list, .filter, #problemBar, #editorBar, #phoneTabs, .box-body, #desc").filter((e) => e.getClientRects().length).every((e) => e.scrollWidth <= e.clientWidth + 1)`));
       await t.shot("phone-" + name);
     };
-    await t.open("?page=mode"); await t.until(`shown("#modeBox")`); await fits("the dial", "dial");
+    await t.open(""); await t.until(`shown("#modeBox")`); await fits("the dial", "dial");
     await t.click(".dial-label:nth-of-type(3)");
     t.check("a tap turns the dial", await t.eval(`!$("#modeBtn").disabled`));
     await t.open("?page=code-practice"); await t.until(`shown("#roadmapList")`); await fits("the roadmap", "roadmap");
@@ -743,7 +745,7 @@ const GROUPS = {
   },
 
   async wheel(t) {
-    await t.open("?page=mode");
+    await t.open("");
     await t.until(`shown("#modeBox")`);
     await t.click(".dial-label:nth-child(2)");
     await t.click("#modeBtn");
@@ -761,7 +763,7 @@ const GROUPS = {
     t.check("the button to click is Submit's green, the other Reset's grey", green !== grey && await color("confirmBtn") === green && await color("beginBtn") === grey);
     // what the wheel writes, from here on
     await t.eval(`(() => { const p = CanvasRenderingContext2D.prototype, f = p.fillText; window.wheelText = []; p.fillText = function (s, ...a) { wheelText.push(s); return f.call(this, s, ...a); }; return true; })()`);
-    await t.eval(`(history.pushState(null, "", "?page=mode"), dispatchEvent(new PopStateEvent("popstate")), history.pushState({ prev: "?page=mode" }, "", "?page=code-rules"), dispatchEvent(new PopStateEvent("popstate")), true)`);
+    await t.eval(`(history.pushState(null, "", "./"), dispatchEvent(new PopStateEvent("popstate")), history.pushState({ prev: "./" }, "", "?page=code-rules"), dispatchEvent(new PopStateEvent("popstate")), true)`);
     await t.until(`wheelText.length > 0`);
     await sleep(100);
     t.check("before the rules are agreed to, no challenge is named", await t.eval(`wheelText.every((s) => s === "?") && !$("#wheelResult").textContent && $("#beginBtn").disabled && !/=\\d/.test(location.search)`));
@@ -936,7 +938,7 @@ const GROUPS = {
   async account(t) {
     // no file chosen yet
     await t.google(false);
-    await t.open("?page=mode");
+    await t.open("");
     await t.until(`shown("#signin-btn")`);
     await t.click("#signin-btn");
     await t.until(`shown("#file-gate")`);

@@ -320,7 +320,7 @@ The System has two modes of four pages each. The first page, the mode selector, 
 
 ```mermaid
 flowchart LR
-    M["1 Mode selector<br/>?page=mode"]
+    M["1 Mode selector<br/>./"]
     subgraph Assessment
       C["2 Rules and wheel<br/>?page=code-rules"]
       S["2 Same page, wheel stopped<br/>?page=code-rules&challenge=id"]
@@ -347,7 +347,7 @@ flowchart LR
 
 | Mode | Step | Page | Address | Tab title | ‹ Back opens |
 | --- | --- | --- | --- | --- | --- |
-| Both | 1 | Mode selector | `?page=mode` | Code | none (first page) |
+| Both | 1 | Mode selector | `./`, the site's own address | Code | none (first page) |
 | Assessment | 2 | Rules and agreement | `?page=code-rules`, or `?page=code-rules&challenge=<id>` for a fixed challenge | Assessment Rules – Code | Mode selector |
 | Assessment | 2 | The same page, once the wheel has stopped | `?page=code-rules&challenge=<id>` | Code Assessment Rules – Code | Mode selector |
 | Assessment | 4 | Coding | `?page=code-assessment&challenge=<id>` | `<Title>` – Code Assessment – Code | Challenge wheel, or the rules for a named challenge |
@@ -880,9 +880,9 @@ Level: interaction between modules and with external services. Pairs with module
 | IT-15 | Page and CDN | CodeMirror unavailable | Block the CodeMirror host | Plain text-area fallback; Run still works | FR-02 | Planned |
 | IT-16 | Page and CDN | Pyodide unavailable | Block jsDelivr | "Python failed to load"; Run reports a clear error | NFR-09 | Planned |
 | IT-17 | Page and challenge data | Index consistency | Compare `assessment.json` with the files | Every listed name has a file; every file is listed | FR-14 | Verified (static) |
-| IT-18 | Router and history, assessment | Assessment addresses | Open the site; dial to Assessment; Continue; ‹ Back; browser Forward; I Agree and Spin; wait for the wheel; Begin | Addresses `page=mode`, `page=code-rules`, back to `page=mode`, forward to `page=code-rules`, then `page=code-rules&challenge=<id>` when the wheel stops, `page=code-assessment&challenge=<id>` | FR-18, FR-23 | Verified (automated) |
+| IT-18 | Router and history, assessment | Assessment addresses | Open the site; dial to Assessment; Continue; ‹ Back; browser Forward; I Agree and Spin; wait for the wheel; Begin | Addresses `./`, `page=code-rules`, back to `./`, forward to `page=code-rules`, then `page=code-rules&challenge=<id>` when the wheel stops, `page=code-assessment&challenge=<id>` | FR-18, FR-23 | Verified (automated) |
 | IT-19 | Router | No skipping the rules | Open `?page=code-assessment&challenge=621` and `?page=code-selection` | Rules page each time, with the named challenge kept; address replaced, not added | FR-07, FR-18 | Verified (automated) |
-| IT-20 | Mode dial | Open on the dial | Open the site with no parameter | Dial at Off; Continue disabled; address `page=mode` | FR-19 | Planned |
+| IT-20 | Mode dial | Open on the dial | Open the site with no parameter | Dial at Off; Continue disabled; the address stays without a parameter | FR-19 | Planned |
 | IT-21 | Mode dial | Choose a mode | Turn to Assessment by click, drag and arrow keys; Continue. Repeat with Practice | Rules page (`page=code-rules`); roadmap (`page=code-practice`) | FR-19 | Planned |
 | IT-22 | Roadmap and manifest | Roadmap from data | Open `?page=code-practice` | 18 category boxes with counts summing to 250; summary "250 problems · Easy 60 · Medium 155 · Hard 35"; no progress bars | FR-20, FR-24 | Planned |
 | IT-23 | Router and history, practice | Practice pages | Dial to Practice; Continue; click a category; click a problem; then browser Back three times and Forward three times | Addresses `page=code-practice`, `page=code-practice&category=<slug>`, `page=code-problem&problem=<id>`; Back and Forward show each page again | FR-18, FR-21, FR-22 | Verified (automated) |
