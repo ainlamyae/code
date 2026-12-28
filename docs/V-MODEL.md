@@ -171,7 +171,7 @@ Priority: M = must, S = should.
 | FR-18 | The System shall name every page in the address (section 4.4.1), add a browser history entry for each page the user opens, and show the page an address names when it is opened, reloaded, or reached with Back or Forward. An address that names an unknown page, category or problem shall be replaced by the nearest valid page. An assessment address shall always start at the rules page, never at the wheel or the coding page. | SN-04, SN-06, SN-11 | M |
 | FR-19 | When the address names no page, the System shall open on a rotary mode selector with the positions Off, Assessment and Practice, operable by pointer (click a label, click or drag the knob) and keyboard (arrow keys, Home, End, Enter). Continue shall be disabled at Off, and shall open the rules page at Assessment and the roadmap at Practice. | SN-04, SN-10 | S |
 | FR-20 | The roadmap page shall show one box per category with its name and number of problems, curves from each category to the ones that follow it, and the number of problems by difficulty. A box shall show its category's problems in the problems window, right of it on the same page (below it in a narrow window). No progress shall be kept. | SN-10 | S |
-| FR-21 | The problem-list page shall show the problems of one category, or of all with a line where the category changes, in study order, with number, title, type (category), difficulty, video length and buttons for the video, NeetCode page and LeetCode page. A click on a row or its title shall open the problem's coding page; the buttons shall open their page in a new tab. | SN-10 | S |
+| FR-21 | The problem-list page shall show the problems of one category, or of all with a line where the category changes, in study order, with number, title, type (category), difficulty, list (Essential or Extra), video length and buttons for the video, NeetCode page and LeetCode page. A click on a row or its title shall open the problem's coding page; the buttons shall open their page in a new tab. | SN-10 | S |
 | FR-22 | The practice coding page shall show the problem's statement with its video, NeetCode and LeetCode buttons, its editor, timer, Run and Submit. A problem without a challenge file shall show its title, buttons and an editor, with Run and Submit disabled. | SN-10 | S |
 | FR-23 | Every page except the mode selector shall show **‹ Back** at the top left, opening the page one step up (coding to list, the practice page and rules to the mode selector, the assessment's coding page to the wheel, or to the rules for a challenge named in the link, reloading the page). When that page is the one before in the browser's history, ‹ Back shall act as the browser's Back, so both lead to the same place. All pages shall share the coding page's header bar: ‹ Back and the title at the top left, the page's main button at the top right. | SN-11 | S |
 | FR-24 | All practice data (difficulty order, link buttons, categories with their map positions, and problems with their category, difficulty, video length and video) shall be read from `data/manifest.json` and `data/categories.json`, so that a category, problem or link type is added by editing those files alone. | SN-07, SN-10 | M |
@@ -180,7 +180,7 @@ Priority: M = must, S = should.
 | FR-27 | The practice coding page shall offer a menu of the problem's solutions, by name with time and space complexity. Choosing one shall show its code in the editor, where it can be changed and run; the user's own code shall be kept and shall return on choosing My Code. An assessment shall not show the menu. | SN-10 | S |
 | FR-28 | The practice coding page shall offer a menu of AI sites. Choosing one shall open that site in a new tab with a question made of the problem and the code in the editor, and copy the question to the clipboard. It shall need no API key, and an assessment shall not show the menu. | SN-10 | S |
 | FR-29 | The practice coding page shall show a Python cheat sheet over the problem text while a button is on, with the editor still usable. An assessment shall not show the button. | SN-10 | S |
-| FR-30 | The problems window shall have a search box between its menus that finds problems by name or LeetCode number, and the results and each problem list shall be narrowed by type (category) and difficulty. Back and a reload shall return to the same results. | SN-10 | S |
+| FR-30 | The problems window shall have a search box between its menus that finds problems by name or LeetCode number, and the results and each problem list shall be narrowed by type (category), difficulty and list: All, Essential (shown at first) or Extra. The roadmap and the progress shall count the Essential problems, and show the Extra ones in bars of their own. Back and a reload shall return to the same results. | SN-10 | S |
 | FR-31 | On a phone the coding page shall show one pane at a time with Run and Submit always in reach, and every page shall fit the screen's width. | SN-10 | S |
 | FR-32 | An assessment shall offer Finish, which tests the final code, ends the assessment and shows a report to download: problem, result, time used, submissions, cheat count, and code. The report shall state that it is made in the browser and can be changed. | SN-10 | S |
 | FR-33 | An assessment shall count every time the window is left and every try to copy, cut or paste, show the total while coding, and list each with its time in the report. The copied or pasted text shall not be kept. | SN-10 | S |
@@ -501,13 +501,14 @@ The file is named by the problem's LeetCode slug, `data/challenges/<slug>.json`,
 | Field | Type | Description |
 | --- | --- | --- |
 | `difficulties` | string[] | Difficulty names, in the order the summaries show them |
+| `lists` | string[] | The lists a problem can be on, in the order of the List menu; the first is shown at first and counted on the roadmap; the other has bars of its own |
 | `links` | object[] | `{key, icon, title, url}`: the buttons each problem shows, in order; `url` is filled in from the problem's fields, e.g. `{slug}` |
 | `ai` | object[] | `{key, title, url, ask?}`: the sites of the Ask AI menu; `ask` holds `{prompt}`, replaced by the question |
-| `problems` | object[] | `{id, slug, title, category, difficulty, minutes, youtube}`, in study order; `id` the LeetCode number, `category` a category's slug, `minutes` the video length, `youtube` the video's id |
+| `problems` | object[] | `{id, slug, title, category, list, difficulty, minutes, youtube}`, in study order; `id` the LeetCode number, `category` a category's slug, `list` one of `lists`, `minutes` the video length, `youtube` the video's id |
 
 `categories.json`: `[{name, slug, x, y, after}]`, a roadmap box each; `x`, `y` its place on the map; `after` the slugs of the categories it follows.
 
-Rules checked by `tools/validate.py --data`, which only reads: every category has all its fields and unique name and slug; every `after` names a category slug; problem slugs and ids are unique; every problem has a slug, title, category and difficulty, its category exists and its difficulty is listed; every link has a key, icon, title and url; every challenge in `assessment.json` has a file; every image a statement shows is in `data/challenges/images/`; every solution has a unique name, time, space and code that compiles; every script and style sheet in `index.html` names one release; `sitemap.xml` lists exactly the home page, the roadmap, every category and every problem except the assessment challenges. Challenge files that the manifest does not list are reported.
+Rules checked by `tools/validate.py --data`, which only reads: every category has all its fields and unique name and slug; every `after` names a category slug; problem slugs and ids are unique; every problem has a slug, title, category, list and difficulty, its category exists and its list and difficulty are listed; every link has a key, icon, title and url; every challenge in `assessment.json` has a file; every image a statement shows is in `data/challenges/images/`; every solution has a unique name, time, space and code that compiles; every script and style sheet in `index.html` names one release; `sitemap.xml` lists exactly the home page, the roadmap, every category and every problem except the assessment challenges. Challenge files that the manifest does not list are reported.
 
 #### 4.6.4 Browser storage
 
@@ -614,7 +615,7 @@ The scripts are standard ES modules in four folders: `core/` (used by every page
 | M-11 Tools | `tools/validate.py`, `tools/offline.py`, `tools/hints.py`, `tools/version.cjs`, `tests/browser.mjs` | 296, 356, 179, 142, 1092 | Check challenge files and the lists before release; add the hints; count the version; download the dependencies and serve the app offline; test the site in headless Chrome |
 | M-12 Board | `assets/js/coding/board.js` | 160 | Marker board: draw, erase, undo, clear, scroll with the text |
 | M-13 Cheat sheet | `assets/js/coding/cheat-sheet.js`, `data/cheatsheet.json` | 41, n/a | Python cheat sheet over the problem text, in practice only |
-| M-14 Search and lists | `assets/js/modes/search.js`, `assets/js/modes/problem-list.js` | 48, 41 | Search by name or number; problem tables; Type and Difficulty menus |
+| M-14 Search and lists | `assets/js/modes/search.js`, `assets/js/modes/problem-list.js` | 48, 41 | Search by name or number; problem tables; Type, Difficulty and List menus |
 | M-15 Report | `assets/js/modes/report.js` | 101 | Finish, the log of submissions, the report page and its file |
 | M-16 Google | `assets/js/google/*.js`, `assets/js/modes/progress.js`, `assets/css/google.css`, `sw.js` | 9 modules, 1 page part | Sign-in, menu, Sheets and Drive requests, solves, log form, Works offline; progress meters and heatmap |
 
@@ -724,7 +725,7 @@ flowchart LR
 
 ### 5.8 Challenge bank
 
-The bank is the NeetCode 250 as listed in the manifest: 18 categories and 250 problems (Easy 60, Medium 155, Hard 35). Every problem has a challenge file, with 874 solutions in all; 75 of the files show images, 130 in total. `tools/validate.py --data` reports how many problems have a file.
+The bank is listed in the manifest: 18 categories, the NeetCode 250 as the Essential list (Easy 60, Medium 155, Hard 35) and 518 Extra problems (Easy 119, Medium 319, Hard 80). Every problem has a challenge file, with 874 and 1,634 solutions; 75 of the files show images, 130 in total. `tools/validate.py --data` reports how many problems have a file.
 
 The assessment wheel's pool (`data/assessment.json`) is the six original challenges:
 
@@ -1023,6 +1024,7 @@ The following checks have been performed by static analysis of the files, by scr
 | Modules (v1.7) | `node tests/browser.mjs` before and after splitting `app.js` into modules: navigation, editor, runs, judging, menus, marker, assessment, data (73 checks); then with the cheat sheet's checks added (IT-41); the coding page also served by `tools/offline.py` | All passed, with no JavaScript errors |
 | Search, phone layout and report (v1.8) | `node tests/browser.mjs` with new groups for each (IT-42 to IT-44), in headless Chrome, phones emulated by size and touch | All passed; not yet tried on a real phone |
 | Data checks (v1.1) | `tools/validate.py --data` (UT-26, UT-27) | 250 problems, 18 categories, 6 in the pool, no failures |
+| Extra problems (v2.6) | Every solution of the 518 run on its problem's cases in CPython and in Pyodide 0.26.4 under Node.js, 5 s per case; the solutions of a problem compared with each other | 1,634 solutions, no wrong answer; 108 carry a note for the time or recursion limit |
 
 ---
 
@@ -1183,6 +1185,7 @@ Defect severity: **High** (a requirement cannot be met or data is wrongly judged
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 2.6 | 2026-12-28 | Extra problems: a second list beside the Essential one, with a List column and menu (FR-21, FR-30, IT-42) |
 | 2.5 | 2026-12-28 | License page (FR-40, IT-51); a version for every commit, shown at the bottom (FR-41, IT-52); the product is named Code |
 | 2.4 | 2026-12-28 | Privacy page (FR-39, IT-50) |
 | 2.3 | 2026-12-28 | Google account, solves and progress from the Ledger spreadsheet, accepted code saved there, Works offline (FR-35 to FR-38, DD-24, M-16, IT-48, IT-49) |

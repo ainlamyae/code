@@ -2,7 +2,7 @@
 
 [Docs](../README.md) › Guide
 
-`tools/offline.py` downloads what the page normally takes from the Internet (the editor, Python and the 250 YouTube videos) and then runs the app without a connection.
+`tools/offline.py` downloads what the page normally takes from the Internet (the editor, Python and the YouTube videos) and then runs the app without a connection.
 
 **1. Install what the download needs** (once): Python 3, ffmpeg, and Node.js or Deno. On Windows:
 
@@ -11,7 +11,7 @@ winget install Gyan.FFmpeg
 winget install OpenJS.NodeJS
 ```
 
-**2. Download everything** (once, with Internet). It is about 3 GB and can take a few hours. Stop it at any time with Ctrl+C; the same command continues where it stopped and retries what failed.
+**2. Download everything** (once, with Internet). The videos of the 250 essential problems come first, about 3 GB; those of the 518 extra ones add about 5 GB. It can take many hours. Stop it at any time with Ctrl+C; the same command continues where it stopped and retries what failed.
 
 ```bash
 python -I tools/offline.py download

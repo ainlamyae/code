@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versions](develop
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **2.9.0** | feat: show essential and extra problems side by side |
+| (this commit) | 2.9.1 | docs: describe the essential and extra lists |
+| `cc1cb1d` | **2.9.0** | feat: show essential and extra problems side by side |
 | `c8bc875` | **2.8.0** | feat: add 518 extra problems |
 | `58ac548` | 2.7.3 | docs: split the README into guide, reference and development pages |
 | `5465e00` | 2.7.2 | chore: make the version hook executable |

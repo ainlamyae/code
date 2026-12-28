@@ -26,7 +26,7 @@ Everything is static files. Python runs in the candidate's browser through [Pyod
 ## Features
 
 - **Two modes:** a timed assessment with a challenge wheel and a report, or free practice with a roadmap.
-- **250 problems** with statements, tests, hints and 874 solutions.
+- **250 essential problems and 518 extra ones** with statements, tests, hints and 2,508 solutions.
 - **Real Python 3** in the browser: Run tests the samples, Submit also the hidden cases.
 - **Practice tools:** solutions menu, Ask AI, cheat sheet, marker, search and filters.
 - **Your progress (optional):** sign in with Google to keep your solves in your own spreadsheet.
