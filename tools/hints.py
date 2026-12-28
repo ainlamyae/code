@@ -3,7 +3,7 @@
     python -I tools/hints.py            download the hints and write them
     python -I tools/hints.py --check    only report what would change
 
-The hints are downloaded from ARCHIVE below. Each file in data/challenges/ gets "hints", a list of
+The hints are downloaded from ARCHIVE below; see LICENSE for their terms. Each file in data/challenges/ gets "hints", a list of
 texts, just before its "solutions"; nothing else in it changes. Running it again brings the hints up
 to date. A problem without hints there is reported and left as it is. Afterwards raise the
 release in index.html and run tools/validate.py --data.

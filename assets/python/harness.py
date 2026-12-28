@@ -25,7 +25,7 @@ import json
 import math
 import traceback
 
-# What is in scope for the candidate's code.
+# What an interview site's Python 3 has in scope, so the same solutions run here.
 PRELUDE = """
 from typing import *
 import collections, heapq, bisect, math, itertools, functools, string, re, random, operator
