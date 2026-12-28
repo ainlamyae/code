@@ -1,6 +1,6 @@
 {
-  "name": "Coding Interview Sandbox",
-  "short_name": "Interview Sandbox",
+  "name": "Code",
+  "short_name": "Code",
   "description": "A browser-based Python coding interview tool.",
   "start_url": "./",
   "scope": "./",

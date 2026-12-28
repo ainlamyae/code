@@ -4,7 +4,7 @@ import { backTo, href, plainClick, replaceAddress } from "../core/router.js";
 import { $ } from "../core/utils.js";
 import { placeAccount } from "../google/account.js";
 
-export const TITLE = "Coding Interview Sandbox";
+export const TITLE = "Code";
 const HOME_TITLE = document.title;
 // page -> its screen in the gate, its title, and the page its ‹ Back opens
 const PAGES = {

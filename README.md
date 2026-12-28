@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/img/icon-192.png" alt="Coding Interview Sandbox logo" width="96" height="96">
+<img src="assets/img/icon-192.png" alt="Code logo" width="96" height="96">
 
-# Coding Interview Sandbox
+# Code
 
 **A Python coding assessment that runs entirely in the browser.**
 No server, no database, no API keys. Host it on GitHub Pages.
@@ -37,7 +37,7 @@ No server, no database, no API keys. Host it on GitHub Pages.
 
 ## Overview
 
-Coding Interview Sandbox gives a candidate a familiar problem-solving screen: the problem statement on the left, a Python editor on the top right, and the test cases and results on the bottom right. The candidate writes a solution, runs it against the sample cases, and submits it against a larger set of hidden cases.
+Code gives a candidate a familiar problem-solving screen: the problem statement on the left, a Python editor on the top right, and the test cases and results on the bottom right. The candidate writes a solution, runs it against the sample cases, and submits it against a larger set of hidden cases.
 
 Everything is static files. Python runs in the candidate's browser through [Pyodide](https://pyodide.org) (CPython compiled to WebAssembly), so the project can be hosted for free and needs no backend.
 

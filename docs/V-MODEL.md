@@ -1,4 +1,4 @@
-# Coding Interview Sandbox: V-Model Documentation
+# Code: V-Model Documentation
 
 | Item | Value |
 | --- | --- |
@@ -6,7 +6,7 @@
 | Version | 2.3 |
 | Date | 2026-12-28 |
 | Status | Draft for review |
-| Product | Coding Interview Sandbox |
+| Product | Code |
 | Scope | Requirements, system design, module design, implementation, verification and validation |
 
 ## Table of contents
@@ -33,7 +33,7 @@
 
 ### 1.1 Purpose
 
-This document describes the Coding Interview Sandbox (the "System") along the V-model: what it must do (requirements), how it is structured (system and module design), how it is built (implementation), and how it is checked at each level (unit, integration, system and acceptance testing). Each design level is paired with a test level, and every requirement is traced to the tests that verify it.
+This document describes Code (the "System") along the V-model: what it must do (requirements), how it is structured (system and module design), how it is built (implementation), and how it is checked at each level (unit, integration, system and acceptance testing). Each design level is paired with a test level, and every requirement is traced to the tests that verify it.
 
 ### 1.2 Product summary
 
@@ -346,13 +346,13 @@ flowchart LR
 
 | Mode | Step | Page | Address | Tab title | ‹ Back opens |
 | --- | --- | --- | --- | --- | --- |
-| Both | 1 | Mode selector | `?page=mode` | Coding Interview Sandbox | none (first page) |
-| Assessment | 2 | Rules and agreement | `?page=code-rules`, or `?page=code-rules&challenge=<id>` for a fixed challenge | Assessment Rules – Coding Interview Sandbox | Mode selector |
-| Assessment | 2 | The same page, once the wheel has stopped | `?page=code-rules&challenge=<id>` | Code Assessment Rules – Coding Interview Sandbox | Mode selector |
-| Assessment | 4 | Coding | `?page=code-assessment&challenge=<id>` | `<Title>` – Code Assessment – Coding Interview Sandbox | Challenge wheel, or the rules for a named challenge |
-| Practice | 2 | Roadmap | `?page=code-practice` | Roadmap – Code Practice – Coding Interview Sandbox | Mode selector |
-| Practice | 3 | Problem list | `?page=code-practice&category=<category slug>` | `<Category>` – Code Practice – Coding Interview Sandbox | Mode selector |
-| Practice | 4 | Coding | `?page=code-problem&problem=<problem id>` | `<Title>` – Code Practice – Coding Interview Sandbox | The problem's list |
+| Both | 1 | Mode selector | `?page=mode` | Code | none (first page) |
+| Assessment | 2 | Rules and agreement | `?page=code-rules`, or `?page=code-rules&challenge=<id>` for a fixed challenge | Assessment Rules – Code | Mode selector |
+| Assessment | 2 | The same page, once the wheel has stopped | `?page=code-rules&challenge=<id>` | Code Assessment Rules – Code | Mode selector |
+| Assessment | 4 | Coding | `?page=code-assessment&challenge=<id>` | `<Title>` – Code Assessment – Code | Challenge wheel, or the rules for a named challenge |
+| Practice | 2 | Roadmap | `?page=code-practice` | Roadmap – Code Practice – Code | Mode selector |
+| Practice | 3 | Problem list | `?page=code-practice&category=<category slug>` | `<Category>` – Code Practice – Code | Mode selector |
+| Practice | 4 | Coding | `?page=code-problem&problem=<problem id>` | `<Title>` – Code Practice – Code | The problem's list |
 
 **How an address is shown.** One function, `render()`, reads the address and shows its page; clicks, reloads, Back, Forward and pasted links all go through it (DD-11). It also corrects addresses that cannot be shown, replacing them in place so that Back never returns to them:
 
@@ -1204,6 +1204,7 @@ Defect severity: **High** (a requirement cannot be met or data is wrongly judged
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 2.5 | 2026-12-28 | The product is named Code |
 | 2.4 | 2026-12-28 | Privacy page (FR-39, IT-50) |
 | 2.3 | 2026-12-28 | Google account, solves and progress from the Ledger spreadsheet, accepted code saved there, Works offline (FR-35 to FR-38, DD-24, M-16, IT-48, IT-49) |
 | 2.2 | 2026-12-28 | The code editor's colors, font, spacing and typing, and the signs before the panes' names (FR-02, IT-47): own Python mode and theme in place of CodeMirror's, checked against `tests/editor.json` |
