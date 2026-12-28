@@ -70,8 +70,6 @@ export async function confirmAndDelete(message, deleteFn, errorPrefix = 'Failed 
 }
 
 // ---- Dates ----
-export const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
 // A Date at the local midnight of a yyyy-mm-dd string.
 export function dateFromIso(dateStr) {
   return new Date(`${dateStr}T00:00:00`);
@@ -99,11 +97,6 @@ export function shortYearDate(text) {
 // Display only, where a word month fits better: "Aug 26".
 export function wordMonth(d) {
   return `${d.toLocaleString('en', { month: 'short' })} ${String(d.getFullYear()).slice(2)}`;
-}
-
-export function parseIsoDateUTC(dateStr) {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  return Date.UTC(y, m - 1, d);
 }
 
 export function today() {

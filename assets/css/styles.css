@@ -28,7 +28,7 @@ body { background: var(--bg); color: var(--text); font: var(--text-m)/1.6 -apple
 .windows { flex: 1; min-height: 0; display: flex; gap: 8px; }
 .windows > .gatebox { min-width: 0; }
 /* practice: on the left the progress and the roadmap, each a card; on the right the problems */
-#problemsCard { flex: 0 0 min(66%, max(960px, 50%)); }   /* what the table needs; on a large screen the roadmap gets the rest */
+#problemsCard { flex: 0 0 min(71%, max(1036px, 50%)); }   /* what the table needs; on a large screen the roadmap gets the rest */
 #roadmapView, #privacyView, #licenseView { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
 #roadmapView > *, #privacyView > *, #licenseView > * { flex: none; }
 #privacyView p, #licenseView p { margin: 0; }
@@ -50,12 +50,12 @@ body { background: var(--bg); color: var(--text); font: var(--text-m)/1.6 -apple
 /* what the list adds up to, below it, and in view while it is scrolled */
 #categorySummary { position: sticky; bottom: -12px; margin: 0; padding: 8px 0 12px; background: var(--panel); }
 /* the table's columns, and above each its menu or the search box */
-#problemsCard { --number: 40px; --solved: 0px; --type: 184px; --difficulty: 140px; --duration: 72px; --links: 106px; }
+#problemsCard { --number: 40px; --solved: 0px; --type: 184px; --difficulty: 140px; --list: 78px; --duration: 72px; --links: 106px; }
 #problemsCard.tracked { --solved: 100px; --links: 168px; }
 .col-number { width: var(--number); } .col-solved { width: var(--solved); } .col-type { width: var(--type); }
-.col-difficulty { width: var(--difficulty); } .col-duration { width: var(--duration); } .col-links { width: var(--links); }
+.col-difficulty { width: var(--difficulty); } .col-list { width: var(--list); } .col-duration { width: var(--duration); } .col-links { width: var(--links); }
 #categoryFilter { display: grid;
-  grid-template-columns: calc(var(--number) + var(--solved)) var(--type) minmax(0, 1fr) var(--difficulty) calc(var(--duration) + var(--links)); }
+  grid-template-columns: calc(var(--number) + var(--solved)) var(--type) minmax(0, 1fr) var(--difficulty) calc(var(--list) + var(--duration)) var(--links); }
 #categoryFilter > * { width: auto; min-width: 0; margin-right: 8px; }
 #categoryFilter [aria-label="Type"] { grid-column: 2; }   /* signed out there is no Status before it */
 .list { width: 100%; table-layout: fixed; font-size: var(--text-m); border-collapse: collapse; }
@@ -73,6 +73,7 @@ button.row-link { padding: 0; border: 0; font: inherit; cursor: pointer; }
 .row-name span { flex: none; white-space: pre; }
 .row-name span:first-child { flex: 0 1 auto; max-width: 14em; overflow: hidden; text-overflow: ellipsis; }   /* about 28 characters */
 .diff.Easy { color: var(--green); } .diff.Medium { color: var(--accent); } .diff.Hard { color: var(--red); }
+.list .none a { color: var(--accent); }
 .list tbody .none, .list tbody .none:hover td { cursor: default; background: none; }
 .filter { padding-bottom: 8px; }
 .field { padding: 4px 10px; border: 1px solid var(--control); border-radius: 6px; font: inherit; color: var(--text); background: var(--panel); }
@@ -341,6 +342,7 @@ html:-webkit-full-screen main { padding-bottom: 8px; }
   .list td.name { flex: 0 0 calc(100% - 46px); white-space: normal; font-weight: 600; }
   .row-name, .row-name span, .row-name span:first-child { display: inline; white-space: normal; }   /* a line of its own has room for the whole name */
   .list td.diff { margin-left: 46px; }
+  .list td.from, .list td.minutes { margin: 0 -4px; }   /* so the buttons fit beside them */
   .list tbody tr:hover, .list tbody tr:focus-within { background: var(--surface); }
   .list tbody tr:hover td, .list tbody tr:focus-within td { background: none; }
   .list td.category { display: none; }

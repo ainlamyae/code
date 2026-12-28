@@ -24,7 +24,7 @@ const ROBOTS = document.querySelector('meta[name="robots"]').content;
 export function setCanonical(indexed, hidden) {
   const q = new URLSearchParams(location.search);
   if (q.has("search")) q.delete("category");   // the search's Type
-  q.delete("search"); q.delete("difficulty"); q.delete("status");   // the same page, showing less of it
+  for (const k of ["search", "difficulty", "list", "status"]) q.delete(k);   // the same page, showing less of it
   const url = indexed && !hidden ? SITE + "?" + q : SITE;
   document.querySelector('link[rel="canonical"]').href = url;
   document.querySelector('meta[property="og:url"]').content = url;

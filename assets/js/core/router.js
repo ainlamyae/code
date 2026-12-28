@@ -5,7 +5,7 @@
      code assessment  ./  ->  ?page=code-rules  ->  ?page=code-assessment&challenge=<id>  ->  ?page=code-report&challenge=<id>&report=<time>
      code practice    ./  ->  ?page=code-practice  ->  ?page=code-practice&category=<slug>  ->  ?page=code-problem&problem=<id>
 
-   The practice page takes &category=<slug>, &difficulty=<name> and, signed in, &status=<Solved or
+   The practice page takes &category=<slug>, &difficulty=<name>, &list=<All or Extra> and, signed in, &status=<Solved or
    Unsolved>: what its problem list shows, or the results of &search=<text>.
    Every page of a mode starts with the mode's name, so another mode can add its own pages.
 
@@ -28,7 +28,7 @@ const current = () => location.search || HOME;
 export function href(page, params = {}) {
   if (page === "mode") return HOME;
   const q = new URLSearchParams({ page });
-  for (const k of ["category", "problem", "search", "difficulty", "status"]) if (params[k]) q.set(k, params[k]);
+  for (const k of ["category", "problem", "search", "difficulty", "list", "status"]) if (params[k]) q.set(k, params[k]);
   if (params.challenge) q.set("challenge", challengeToKey(params.challenge));
   if (params.report) q.set("report", params.report);
   return "?" + q.toString();
@@ -36,7 +36,7 @@ export function href(page, params = {}) {
 export function readAddress() {
   const q = new URLSearchParams(location.search);
   return { page: q.get("page") || "mode", category: q.get("category"), problem: q.get("problem"), search: q.get("search"),
-    difficulty: q.get("difficulty"), status: q.get("status"), challenge: keyToChallenge(q.get("challenge")), report: q.get("report") };
+    difficulty: q.get("difficulty"), list: q.get("list"), status: q.get("status"), challenge: keyToChallenge(q.get("challenge")), report: q.get("report") };
 }
 // A new history entry remembers the address it was opened from, for ‹ Back.
 export function pushAddress(url) {

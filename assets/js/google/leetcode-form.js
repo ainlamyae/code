@@ -70,7 +70,7 @@ function fillLeetcodeLinks(keepDifficulty = false) {
 async function submitLeetcodeForm() {
   const problem = findProblem(leetcodeField('problem').value);
   const date = leetcodeField('date').value;
-  if (!problem) return showToast('Pick a problem from the NeetCode 250 list.', true);
+  if (!problem) return showToast('Pick a problem from the list.', true);
   if (!date) return showToast('Pick the date you solved it.', true);
 
   const log = {

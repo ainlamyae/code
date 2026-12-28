@@ -538,6 +538,21 @@ const GROUPS = {
     await t.filter("#categoryFilter", "Type", "");
     t.check("All Types lists all 250 problems, with a line at each of the 17 changes of category", await t.eval(`location.search === "?page=code-practice" && $("#categoryTitle").textContent === "Problems" && $$("#problemList tbody tr").length === 250 && $$("#problemList .category-start").length === 17`));
     await t.shot("all-problems");
+    // the extra problems are a list of their own
+    const lists = JSON.parse(readFileSync(join(ROOT, "data/manifest.json"), "utf8")).problems.reduce((n, p) => ({ ...n, [p.list]: (n[p.list] || 0) + 1 }), {});
+    const shows = (words, n, search) => t.eval(`((e) => e.length === ${n} && [...new Set(e.map((td) => td.textContent))].sort().join() === "${words}" && location.search === "${search}")($$("#problemList td:nth-child(5)"))`);
+    t.check("the list opens on the essential problems", await shows("Essential", 250, "?page=code-practice"));
+    await t.filter("#categoryFilter", "List", "Extra");
+    t.check("Extra shows the extra ones only, and the roadmap still counts the essential ones", await shows("Extra", lists.Extra, "?page=code-practice&list=Extra") && await t.eval(`$$("#roadmap .count").reduce((n, e) => n + parseInt(e.textContent), 0) === 250`));
+    await t.shot("extra-problems");
+    await t.click("#problemList .row-name"); await t.until(`shown("#problemBack")`); await t.click("#problemBack"); await t.until(`shown("#problemList")`);
+    t.check("‹ Back returns to the extra ones", await shows("Extra", lists.Extra, "?page=code-practice&list=Extra"));
+    await t.filter("#categoryFilter", "List", "");
+    t.check("All shows both, still with 17 lines", await shows("Essential,Extra", 250 + lists.Extra, "?page=code-practice&list=All") && await t.eval(`$$("#problemList .category-start").length === 17`));
+    await t.open("?page=code-practice&search=132%20pattern"); await t.until(`shown("#problemList .none a")`);
+    await t.click("#problemList .none a");
+    t.check("a search that only the other list answers offers it", await t.eval(`$("#problemList .row-name").textContent === "132 Pattern"`));
+    await t.eval(`(history.replaceState(null, "", "?page=code-practice"), dispatchEvent(new PopStateEvent("popstate")), true)`);
     await t.filter("#categoryFilter", "Type", "trees");
     t.check("one type has no lines", await t.eval(`location.search === "?page=code-practice&category=trees" && $("#categoryTitle").textContent === "Trees" && $$("#problemList .category-start").length === 0`));
   },
@@ -812,24 +827,24 @@ const GROUPS = {
     await t.google();
     await t.open("?page=code-practice&category=arrays-hashing");
     await t.until(`shown("#signin-btn")`);
-    t.check("signed out, the lists are as before and the key glows", await t.eval(`$$("#problemList th").length === 6 && !$("#problemList [data-log]") && getComputedStyle($("#signin-btn")).animationName === "key-glow"`));
+    t.check("signed out, the lists are as before and the key glows", await t.eval(`$$("#problemList th").length === 7 && !$("#problemList [data-log]") && getComputedStyle($("#signin-btn")).animationName === "key-glow"`));
     await t.shot("google-signed-out");
     const right = (bar) => t.eval(`(() => { const a = $("#header-actions").getBoundingClientRect(), b = $("${bar}").getBoundingClientRect(); return b.right - a.right < 20 && a.right <= innerWidth; })()`);
     t.check("the key is at the right end of the page's bar", await right("#problemsCard .box-head"));
     await t.click("#signin-btn");
-    await t.until(`shown("#account-menu-btn") && $$("#problemList th").length === 7`);
+    await t.until(`shown("#account-menu-btn") && $$("#problemList th").length === 8`);
     t.check("a click signs in, asking for consent the first time", await t.eval(`testCalls.includes("signIn consent") && !shown("#signin-btn")`));
     const row = (name) => t.eval(`$$("#problemList tbody tr").find((r) => r.querySelector(".row-name").textContent === ${JSON.stringify(name)})?.innerText.replace(/\\s+/g, " ")`);
     const two = await row("Two Sum");
     t.check("a solved problem has ✅, its first date and its count: " + two, /^✅ \d\d-\d\d-\d\d ×2 Arrays & Hashing Two Sum/.test(two) && await t.eval(`!!$("#problemList .today-row [data-edit]") && $("#problemList .today-row .solved").title.includes("hash map · again")`));
     await t.shot("google-list");
-    t.check("the card's row is Status, Type, search, Difficulty, and the counts are below the table", await t.eval(`[...$("#categoryFilter").children].map((e) => e.id || e.getAttribute("aria-label")).join() === "Status,Type,searchBox,Difficulty" && $("#problemsCard .problem-list").nextElementSibling.id === "categorySummary"`));
+    t.check("the card's row is Status, Type, search, Difficulty, List, and the counts are below the table", await t.eval(`[...$("#categoryFilter").children].map((e) => e.id || e.getAttribute("aria-label")).join() === "Status,Type,searchBox,Difficulty,List" && $("#problemsCard .problem-list").nextElementSibling.id === "categorySummary"`));
     t.check("each menu and the search box is as wide as its column", await t.eval(`(() => {
-      const [number, solved, type, name, difficulty] = $$("#problemList th").map((e) => e.getBoundingClientRect());
-      const over = [[number, solved], [type, type], [name, name], [difficulty, difficulty]];
+      const [number, solved, type, name, difficulty, list, duration] = $$("#problemList th").map((e) => e.getBoundingClientRect());
+      const over = [[number, solved], [type, type], [name, name], [difficulty, difficulty], [list, duration]];
       return [...$("#categoryFilter").children].every((e, i) => { const r = e.getBoundingClientRect(); return Math.abs(r.left - over[i][0].left) < 1.5 && Math.abs(r.right + 8 - over[i][1].right) < 1.5 && e.scrollWidth <= e.clientWidth + 1; });
     })()`));
-    t.check("the columns are Solved, Type, Problem, Difficulty, Duration", await t.eval(`$$("#problemList th").map((e) => e.textContent).filter(Boolean).join() === "Solved,Type,Problem,Difficulty,Duration"`));
+    t.check("the columns are Solved, Type, Problem, Difficulty, List, Duration", await t.eval(`$$("#problemList th").map((e) => e.textContent).filter(Boolean).join() === "Solved,Type,Problem,Difficulty,List,Duration"`));
     const cardTop = () => t.eval(`Math.round($("#problemsCard").getBoundingClientRect().top - $("#practiceBox").getBoundingClientRect().top) || 0`);
     t.check("the open category stays at the top when the progress cards appear above it: " + await cardTop(), Math.abs(await cardTop()) <= 12);
     await t.filter("#categoryFilter", "Status", "Solved");
@@ -859,7 +874,7 @@ const GROUPS = {
     t.check("a category opened by its address is at the top once the solves are loaded", Math.abs(await cardTop()) <= 12);
     await t.open("?page=code-practice");
     await t.until(`shown("#progressCards")`);
-    t.check("still signed in after a reload, with the progress", await t.eval(`$("#leetcode-progress-meter-callout").textContent === "2/250" && $("#leetcode-time-meter-elapsed").textContent === "70 days" && $("#categorySummary").textContent.startsWith("Solved 2/250 (") && !$("#roadmapCard").textContent.includes("Solved")`));
+    t.check("still signed in after a reload, with the progress", await t.eval(`$("#leetcode-progress-meter-callout").textContent === "2/250" && $("#categorySummary").textContent.startsWith("Solved 2/250 (") && !$("#roadmapCard").textContent.includes("Solved")`));
     const ring = () => t.eval(`$("#solvedCount").textContent + $("#solvedOf").textContent + " " + $("#solvedLeft").textContent`);
     const point = (at, type) => t.eval(`($(${JSON.stringify(at)}).dispatchEvent(new PointerEvent(${JSON.stringify(type)})), true)`);
     t.check("Solved Problems has the ring, and a box per difficulty", await ring() === "2/250 248 left" && await t.eval(`$$(".solved-level").map((e) => e.textContent).join()`) === "Easy1/60,Medium1/155,Hard0/35");
@@ -890,8 +905,33 @@ const GROUPS = {
       const firsts = cells.filter((c) => /^\\d\\d-\\d\\d-01:/.test(c.title));
       return months.length >= 3 && firsts.length === months.length && firsts.slice(1).every((c) => +c.style.gridColumnStart === +cells[cells.indexOf(c) - 1].style.gridColumnStart + 1);
     })()`));
-    t.check("the roadmap shows counts and bars", await t.eval(`$('#roadmap a[href*="two-pointers"] .count').textContent.startsWith("1/13 (0:10/") && $$("#roadmap .roadmap-track").length === 18 && $$("#roadmap .roadmap-fill").length === 2`));
+    t.check("the roadmap shows counts and bars", await t.eval(`$('#roadmap a[href*="two-pointers"] .count').textContent.startsWith("1/13 (0:10/") && $$("#roadmap .roadmap-track").length === 36 && $$("#roadmap .roadmap-fill").length === 2 && !$("#roadmap .roadmap-fill.Extra")`));
+    t.check("no two boxes of the roadmap touch", await t.eval(`(() => { const r = $$("#roadmap .roadmap-box").map((e) => e.getBBox()); return r.every((a, i) => r.every((b, j) => i === j || a.x + a.width < b.x || b.x + b.width < a.x || a.y + a.height < b.y || b.y + b.height < a.y)); })()`));
+    // extra problems already in the sheet count in the blue bar, not in the 250
+    const refresh = async (change, n) => {
+      await t.eval(`((r) => { ${change}; localStorage.setItem("test-sheet", JSON.stringify(r)); })(JSON.parse(localStorage.getItem("test-sheet")))`);
+      await t.click("#account-menu-btn"); await t.click("#refresh-btn");
+      await t.until(`$$("#roadmap .roadmap-fill.Extra").length === ${n}`);
+    };
+    await refresh(`r.push(["Is Subsequence", r[2][1], "", "", "https://leetcode.com/problems/is-subsequence/"], ["132 Pattern", r[2][1], "", "", ""], ["Symmetric Tree", r[2][1], "", "", ""])`, 3);
+    t.check("solved extra problems fill a blue bar under the green one, and leave the count of the 250", await t.eval(`(() => {
+      const [green, blue] = $$('#roadmap a[href*="arrays-hashing"] .roadmap-fill'), at = (e) => e.getBoundingClientRect();
+      return getComputedStyle(green).fill === "rgb(48, 209, 88)" && getComputedStyle(blue).fill === "rgb(10, 132, 255)" && at(blue).top >= at(green).bottom && at(blue).left === at(green).left &&
+        $("#leetcode-progress-meter-callout").textContent === "2/250" && !$("#roadmap").textContent.includes("NaN") && /^Essential: 1\\/22 .*\\nExtra: 1\\/106 /.test($('#roadmap a[href*="arrays-hashing"] title').textContent);
+    })()`));
+    t.check("the extra problems have blue bars in Progress, below the green ones", await t.eval(`(() => {
+      const says = (id) => $("#" + id + "-done").textContent + " " + $("#" + id + "-remaining").textContent, fill = (id) => getComputedStyle($("#" + id + " .progress-meter-fill"));
+      const top = (id) => $("#" + id).getBoundingClientRect().top;
+      return says("leetcode-extra-meter") === "3 515" && /^0:\\d\\d \\d+:\\d\\d$/.test(says("leetcode-extra-minutes-meter")) &&
+        ["leetcode-extra-meter", "leetcode-extra-minutes-meter"].every((id) => fill(id).backgroundColor === "rgb(10, 132, 255)" && fill(id).backgroundImage === "none" && parseFloat(fill(id).width) > 0) && ["leetcode-progress-meter", "leetcode-minutes-meter"].every((id) => fill(id).backgroundColor === "rgb(48, 209, 88)" && fill(id).backgroundImage === "none") &&
+        $$("#leetcode-progress-meter .progress-meter-stat-label").map((e) => e.textContent).join() === "essential solved,essential left,extra solved,extra left,essential watched,essential to watch,extra watched,extra to watch" && $("#leetcode-progress-meter-done").textContent === "2" &&
+        top("leetcode-extra-meter") < top("leetcode-minutes-meter") && top("leetcode-minutes-meter") < top("leetcode-extra-minutes-meter");
+    })()`));
+    await t.eval(`($("#leetcode-progress-meter").scrollIntoView(), true)`); await sleep(300);
+    await t.shot("google-progress");
+    await t.eval(`($("#roadmapCard").scrollIntoView(), true)`);
     await t.shot("google-roadmap");
+    await refresh("r.length -= 3", 0);
 
     // log, edit, delete, undo
     await t.problem(217, "Contains Duplicate");
@@ -951,7 +991,7 @@ const GROUPS = {
 
     await t.click("#account-menu-btn");
     await t.click("#signout-btn");
-    await t.until(`shown("#signin-btn") && $$("#problemList th").length === 6`);
+    await t.until(`shown("#signin-btn") && $$("#problemList th").length === 7`);
     t.check("Sign out clears the solves, the token and the file, and leaves the token valid for other apps", await t.eval(`!["code_token", "code_spreadsheet_id", "code_account_hint"].some((k) => localStorage.getItem(k)) && !testCalls.includes("revoke")`));
   },
 
@@ -1060,7 +1100,7 @@ const GROUPS = {
       await Promise.all([...images].map(async (src) => { const i = new Image(); i.src = src; try { await i.decode(); } catch (e) { bad.push(src); } }));
       return { problems: problems.length, images: images.size, bad };
     })()`);
-    t.check(`all ${r.problems} challenge files and ${r.images} images load`, r.problems === 250 && r.images > 0 && !r.bad.length);
+    t.check(`all ${r.problems} challenge files and ${r.images} images load`, r.problems >= 250 && r.images > 0 && !r.bad.length);
   },
 };
 

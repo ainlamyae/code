@@ -26,9 +26,9 @@ export function showSearch(query) { if (box.value !== query) box.value = query; 
 let wait = null;
 function search() {
   clearTimeout(wait);
-  const { page, category, difficulty, status } = readAddress();
+  const { page, category, difficulty, list, status } = readAddress();
   if (page !== "code-practice") return;   // a problem was opened before the wait was over
-  go(href("code-practice", { search: box.value.trim() && box.value, category, difficulty, status }), true);
+  go(href("code-practice", { search: box.value.trim() && box.value, category, difficulty, list, status }), true);
 }
 box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(search, WAIT); });
 box.addEventListener("keydown", (e) => { if (e.key === "Enter") search(); });

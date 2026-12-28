@@ -512,17 +512,21 @@
 
 .progress-meter {
     margin-top: var(--space-m);
-    /* Red to green with --fill-pct (set in JS). */
-    --meter-tone: color-mix(in srgb, var(--color-income) calc(var(--fill-pct, 0) * 1%), var(--color-danger));
+    --meter-tone: var(--color-income);   /* as on the roadmap */
 }
 
 .card.progress-meter {
     margin-top: 0;
 }
 
-/* The nested time meter is lighter: secondary to the one above. */
-.time-progress-meter .progress-meter-fill {
-    opacity: .5;
+/* The extra problems' meter, close below the essential ones': thinner, and blue as on the roadmap. */
+.extra-progress-meter {
+    margin-top: var(--space-s);
+    --meter-tone: var(--color-primary);
+}
+
+.extra-progress-meter .progress-meter-track {
+    height: 5px;
 }
 
 /* Room for the callout, placed here since the track's overflow would clip it. */
@@ -577,15 +581,11 @@
     border-top-color: var(--meter-tone);
 }
 
-/* One gradient sized to the whole track, so growing the bar reveals more of it. */
 .progress-meter-fill {
     width: calc(var(--meter-pct, 0) * 1%);
     height: 100%;
     border-radius: 999px;
-    background-image: linear-gradient(to right,
-        #ef4444, #f97316, #f59e0b, #84cc16, #22c55e);
-    background-size: calc(10000% / var(--fill-pct, 100)) 100%;
-    background-position: left;
+    background: var(--meter-tone);
 }
 
 .progress-meter-stats {
@@ -593,8 +593,13 @@
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: var(--space-m);
+    gap: 0 var(--space-m);
     margin-top: var(--space-s);
+}
+
+/* The second stat keeps to the right, also when it has a line of its own. */
+.progress-meter-stat + .progress-meter-stat {
+    margin-left: auto;
 }
 
 /* Each stat on one line, number then label. */
@@ -679,6 +684,10 @@
 #roadmap .roadmap-fill {
     fill: var(--color-income);
     stroke: none;
+}
+
+#roadmap .roadmap-fill.Extra {
+    fill: var(--color-primary);
 }
 
 .list .solved {

@@ -133,7 +133,7 @@ export function leetcodeSolves() {
 }
 
 // A solve's logged minutes, else its video's.
-export const leetcodeMinutes = (p, solves) => solves.get(p.slug)?.at(-1).minutes || p.minutes;
+export const leetcodeMinutes = (p, solves) => solves.get(p.slug)?.at(-1).minutes || p.minutes || 0;
 export const sumLeetcodeMinutes = (problems, solves) => problems.reduce((sum, p) => sum + leetcodeMinutes(p, solves), 0);
 export const formatLeetcodeHours = (m) => `${Math.floor(m / 60)}:${String(Math.round(m % 60)).padStart(2, '0')}`;
 

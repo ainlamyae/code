@@ -16,7 +16,7 @@ import { getActiveSpreadsheetId } from "../google/drive.js";
 import { leetcodeCount, leetcodeSolves, onSolvesChange, saveAccepted, tracking } from "../google/leetcode.js";
 import { shortYearDate, showToast, showUndoToast } from "../google/ui.js";
 import { hideGate, setCanonical, showGate, TITLE } from "./gate.js";
-import { countBy, drawFilter, drawList, knownDifficulty, knownStatus, withDifficulty, withStatus } from "./problem-list.js";
+import { countBy, drawFilter, drawList, knownDifficulty, knownList, knownStatus, onList, withDifficulty, withStatus } from "./problem-list.js";
 import { drawProgress } from "./progress.js";
 import { drawRoadmap } from "./roadmap.js";
 import { find, showSearch } from "./search.js";
@@ -82,28 +82,28 @@ function openCard(id) {
   openedAt = $("practiceBox").scrollTop;
 }
 // The problems window: one category's problems, or all of them when c is null, that match the search.
-function showProblems(c, search, difficulty, status) {
+function showProblems(c, search, difficulty, list, status) {
   const category = c && c.slug, now = category ?? (search ? "" : null);
   // A category or search opened from the roadmap or by its address: in a narrow window, where the
   // list is below the roadmap, it is scrolled to, and Back scrolls to the roadmap again. A choice in the list itself scrolls nothing.
   const chosenHere = $("problemsCard").contains(document.activeElement);
   const moved = opened !== now && !chosenHere;
   opened = now;
-  drawProblems(c, category, search, difficulty, status);
+  drawProblems(c, category, search, difficulty, list, status);
   if (!moved) return;
   if (now !== null) $("categoryTitle").focus({ preventScroll: true });
   const stacked = getComputedStyle($("practiceBox")).flexDirection === "column";
   if (now !== null || stacked) openCard(now !== null ? "problemsCard" : "roadmapCard");
 }
-function drawProblems(c, category, search, difficulty, status) {
-  const key = [category, search, difficulty, status].map((v) => v || "").join("\n");
+function drawProblems(c, category, search, difficulty, list, status) {
+  const key = [category, search, difficulty, list, status].map((v) => v || "").join("\n");
   if (shownList === key) return;   // coming back to it keeps its scroll position
   shownList = key;
-  const list = !search ? (c ? problemsIn(c) : PRACTICE.problems) : find(search).filter((p) => !c || p.category === category);
+  const found = (search ? find(search) : PRACTICE.problems).filter((p) => !c || p.category === category);
   $("categoryTitle").textContent = c ? c.name : "Problems";
-  drawFilter($("categoryFilter"), category, difficulty, knownStatus(status), (chosen) => href("code-practice", { search, ...chosen }));
-  const shown = withStatus(withDifficulty(list, difficulty), knownStatus(status));
-  drawList($("problemList"), shown, !!search);
+  drawFilter($("categoryFilter"), { category, difficulty, list, status: knownStatus(status) }, (chosen) => href("code-practice", { search, ...chosen }));
+  const matching = withStatus(withDifficulty(found, difficulty), knownStatus(status)), shown = onList(matching, list);
+  drawList($("problemList"), shown, !!search, { count: matching.length, href: href("code-practice", { search, category, difficulty, list: "All", status }) });
   if (scrolledList !== key) $("problemsView").scrollTop = 0;   // another list, not the same one with new solves
   scrolledList = key;
   $("categorySummary").textContent = countBy(shown, knownStatus(status));   // of what is shown: with Unsolved, what is left to do
@@ -118,7 +118,7 @@ async function showPracticeProblem(p) {
   // ‹ Back: the list or search results it was opened from; after a direct link, its category
   const from = history.state && history.state.prev;
   const up = /^\?page=code-practice\b/.test(from || "") ? from
-    : categoryOf(p) ? href("code-practice", { category: categoryOf(p).slug }) : href("code-practice");
+    : categoryOf(p) ? href("code-practice", { category: categoryOf(p).slug, list: p.list === PRACTICE.lists[0] ? null : p.list }) : href("code-practice");
   $("problemBack").hidden = false;
   $("problemBack").setAttribute("href", up);
   // the count-up timer, per problem; it keeps running across Back, Forward and reloads
@@ -135,20 +135,21 @@ async function showPracticeProblem(p) {
 }
 
 addRoutes({
-  "code-practice"({ search, category, difficulty, status }) {
+  "code-practice"({ search, category, difficulty, list, status }) {
     const c = categoryBySlug(category) || null;
     category = c && c.slug;
     difficulty = knownDifficulty(difficulty);
+    list = knownList(list);
     // Before the solves are loaded the address keeps the status it asks for.
     search = search?.trim() ? search : null;
-    showGate("code-practice", { search, category, difficulty, status }, !search && c ? c.name : null);
+    showGate("code-practice", { search, category, difficulty, list: list === PRACTICE.lists[0] ? null : list, status }, !search && c ? c.name : null);
     showSearch(search || "");
     drawProgress();   // the heatmap scrolls to today only while it is shown
-    showProblems(c, search, difficulty, status);
+    showProblems(c, search, difficulty, list, status);
   },
   // the category page's address before it became a card of the roadmap page
-  "code-category"({ category, difficulty, status }) {
-    go(href("code-practice", { category, difficulty, status }), true);
+  "code-category"({ category, difficulty, list, status }) {
+    go(href("code-practice", { category, difficulty, list, status }), true);
   },
   "code-problem"({ problem }) {
     const p = problemByKey(problem);

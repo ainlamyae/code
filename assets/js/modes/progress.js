@@ -1,14 +1,13 @@
 /* The practice page's progress cards: Solved Problems, Progress
    and Daily Progress.
    Shown once the solves are loaded from the account's spreadsheet (google/leetcode.js). */
-import { PRACTICE } from "../core/catalog.js";
+import { essentials, PRACTICE } from "../core/catalog.js";
 import { $, esc } from "../core/utils.js";
 import { allLogs, formatLeetcodeHours, leetcodeSolves, sumLeetcodeMinutes, tracking } from "../google/leetcode.js";
-import { dateFromIso, isoFromDate, MS_PER_DAY, parseIsoDateUTC, shortYearDate, today as leetcodeToday, wordMonth } from "../google/ui.js";
+import { dateFromIso, isoFromDate, shortYearDate, today as leetcodeToday, wordMonth } from "../google/ui.js";
 
-const LEETCODE_PACE_DAYS = 7; // the ETA's look-back
-// Meter marks: every 25 problems, 10 hours of video and 4 weeks.
-const LEETCODE_MARK_EVERY = { problems: 25, minutes: 600, days: 28 };
+// Meter marks: every 25 problems and 10 hours of video.
+const LEETCODE_MARK_EVERY = { problems: 25, minutes: 600 };
 
 export function drawProgress() {
   $("progressCards").hidden = !tracking();
@@ -27,7 +26,7 @@ let ringLevels = [];      // [{ name, total, done }], in the manifest's order
 let ringShows = null;     // a difficulty's name, "%" or null for all
 function renderSolvedRing(solves) {
   ringLevels = PRACTICE.difficulties.map((name) => {
-    const list = PRACTICE.problems.filter((p) => p.difficulty === name);
+    const list = essentials().filter((p) => p.difficulty === name);
     return { name, total: list.length, done: list.filter((p) => solves.has(p.slug)).length };
   });
   const svg = $("solvedRing").querySelector("svg"), boxes = $("solvedLevels");
@@ -72,54 +71,29 @@ function drawSolvedRing() {
 // Fills a Progress meter to `pct`; with `markStep`, its track gets a mark every that many percent.
 function setLeetcodeMeter(meter, pct, markStep) {
   meter.style.setProperty("--meter-pct", `${pct}`);
-  meter.style.setProperty("--fill-pct", `${Math.round(pct)}`);
   if (markStep !== undefined) meter.querySelector(".progress-meter-track").style.setProperty("--mark-step", `${markStep}`);
 }
 
-// Progress over the NeetCode 250, then video minutes, then time:
-// days since the first solve against days to go at last week's pace.
+// Fills a meter to `done` of `all`, with a mark every `every`, and writes both numbers below it.
+function showLeetcodeMeter(id, done, all, every, text = String) {
+  setLeetcodeMeter($(id), all ? (done / all) * 100 : 0, all ? (every / all) * 100 : undefined);
+  $(`${id}-done`).textContent = text(done);
+  $(`${id}-remaining`).textContent = text(all - done);
+}
+// The meters of some problems, how many are solved and their video minutes; returns the solved ones.
+function showLeetcodeMeters(problems, solves, countId, minutesId) {
+  const solved = problems.filter((p) => solves.has(p.slug));
+  showLeetcodeMeter(countId, solved.length, problems.length, LEETCODE_MARK_EVERY.problems);
+  showLeetcodeMeter(minutesId, sumLeetcodeMinutes(solved, solves), sumLeetcodeMinutes(problems, solves), LEETCODE_MARK_EVERY.minutes, formatLeetcodeHours);
+  return solved;
+}
+
+// Progress over the essential problems and their video minutes, each with the extra problems' below.
 function renderLeetcodeProgress(solves) {
-  const problems = PRACTICE.problems, solved = problems.filter((p) => solves.has(p.slug));
-  const total = problems.length, done = solved.length;
-  setLeetcodeMeter($("leetcode-progress-meter"), total ? (done / total) * 100 : 0, (LEETCODE_MARK_EVERY.problems / total) * 100);
-  $("leetcode-progress-meter-callout").textContent = `${done}/${total}`;
-  $("leetcode-progress-meter-done").textContent = String(done);
-  $("leetcode-progress-meter-remaining").textContent = String(total - done);
-
-  const allMinutes = sumLeetcodeMinutes(problems, solves), doneMinutes = sumLeetcodeMinutes(solved, solves);
-  setLeetcodeMeter($("leetcode-minutes-meter"), allMinutes ? (doneMinutes / allMinutes) * 100 : 0, (LEETCODE_MARK_EVERY.minutes / allMinutes) * 100);
-  $("leetcode-minutes-meter-done").textContent = formatLeetcodeHours(doneMinutes);
-  $("leetcode-minutes-meter-remaining").textContent = formatLeetcodeHours(allMinutes - doneMinutes);
-
-  const time = $("leetcode-time-meter"), elapsedEl = $("leetcode-time-meter-elapsed");
-  const remainingEl = $("leetcode-time-meter-remaining"), etaEl = $("leetcode-time-meter-eta");
-  time.style.setProperty("--meter-pct", "0");
-  time.style.removeProperty("--fill-pct");
-  time.querySelector(".progress-meter-track").style.removeProperty("--mark-step");
-  elapsedEl.textContent = "—";
-  remainingEl.textContent = "—";
-  etaEl.textContent = "";
-  const firstDates = [...solves.values()].map((s) => s[0].date).filter(Boolean).sort();
-  if (!firstDates.length) return;
-
-  const today = leetcodeToday(), todayIso = isoFromDate(today);
-  const daysAgoIso = (n) => { const d = new Date(today); d.setDate(d.getDate() - n); return isoFromDate(d); };
-  // New problems a day: the faster of the last 7 days with today and the 7 before it,
-  // so an unfinished today can't drag the ETA out but today's solves still count.
-  const newSince = (fromIso, beforeIso) => firstDates.filter((d) => d >= fromIso && (!beforeIso || d < beforeIso)).length;
-  const rate = Math.max(newSince(daysAgoIso(LEETCODE_PACE_DAYS - 1)), newSince(daysAgoIso(LEETCODE_PACE_DAYS), todayIso)) / LEETCODE_PACE_DAYS;
-  const daysElapsed = Math.max(0, Math.round((parseIsoDateUTC(todayIso) - parseIsoDateUTC(firstDates[0])) / MS_PER_DAY));
-  const days = (n) => `${n} ${n === 1 ? "day" : "days"}`;
-  elapsedEl.textContent = days(daysElapsed);
-  if (done < total && !rate) return;
-
-  const daysToGo = Math.ceil((total - done) / (rate || 1)), totalDays = daysElapsed + daysToGo;
-  setLeetcodeMeter(time, totalDays ? (daysElapsed / totalDays) * 100 : 100,
-    totalDays ? (LEETCODE_MARK_EVERY.days / totalDays) * 100 : undefined);
-  remainingEl.textContent = days(daysToGo);
-  const eta = new Date(today);
-  eta.setDate(eta.getDate() + daysToGo);
-  etaEl.textContent = `→ ${shortYearDate(isoFromDate(eta))}`;
+  const problems = essentials(), extra = PRACTICE.problems.filter((p) => !problems.includes(p));
+  const solved = showLeetcodeMeters(problems, solves, "leetcode-progress-meter", "leetcode-minutes-meter");
+  showLeetcodeMeters(extra, solves, "leetcode-extra-meter", "leetcode-extra-minutes-meter");
+  $("leetcode-progress-meter-callout").textContent = `${solved.length}/${problems.length}`;
 }
 
 // Solves per day from the first solve's month to today. Each day shows its count, shaded by its

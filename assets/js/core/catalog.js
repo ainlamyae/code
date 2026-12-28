@@ -1,18 +1,19 @@
 /* The practice pages' data, so a problem, a category or a link button is added there with no
    code change (python -I tools/validate.py --data checks them):
-     data/manifest.json    { difficulties, links, ai, problems }
+     data/manifest.json    { difficulties, lists, links, ai, problems }
        difficulties: their order in the summaries
+       lists:        the lists a problem can be on; the first is the one shown at first and counted on the roadmap
        links:        [{ key, icon, title, url }]: each problem's buttons; url is filled in from the
                      problem's fields, e.g. {slug}
        ai:           [{ key, title, url, ask }]: the sites of the "Ask AI" menu; ask is the address
                      that takes the question as {prompt}, left out when the site has none
-       problems:     [{ id, slug, title, category, difficulty, minutes, youtube }], in list order;
+       problems:     [{ id, slug, title, category, list, difficulty, minutes, youtube }], in list order;
                      id is the LeetCode number, which names the problem in its page's address
      data/categories.json  [{ name, slug, x, y, after }]: the roadmap's boxes, x and y their
                      place on the map, after the slugs of the categories they follow */
 import { esc, versioned } from "./utils.js";
 
-export let PRACTICE = { difficulties: [], links: [], ai: [], categories: [], problems: [] };
+export let PRACTICE = { difficulties: [], lists: [], links: [], ai: [], categories: [], problems: [] };
 
 export async function loadPractice() {
   const get = async (path) => {
@@ -24,7 +25,9 @@ export async function loadPractice() {
   PRACTICE = { ...manifest, categories };
 }
 
-export const problemsIn = (category) => PRACTICE.problems.filter((p) => p.category === category.slug);
+// the problems of the first list, the main goal of the progress
+export const essentials = () => PRACTICE.problems.filter((p) => p.list === PRACTICE.lists[0]);
+export const problemsIn = (category, list = PRACTICE.lists[0]) => PRACTICE.problems.filter((p) => p.list === list && p.category === category.slug);
 export const categoryBySlug = (slug) => PRACTICE.categories.find((c) => c.slug === slug);
 export const categoryOf = (problem) => PRACTICE.categories.find((c) => c.slug === problem.category);
 export const problemBySlug = (slug) => PRACTICE.problems.find((p) => p.slug === slug);
