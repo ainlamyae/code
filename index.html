@@ -49,8 +49,8 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
-<link rel="stylesheet" href="assets/css/styles.css?v=3.7">
+<link rel="stylesheet" href="assets/css/styles.css?v=3.8">
+<link rel="stylesheet" href="assets/css/google.css?v=3.8">
 </head>
 <body>
 <div id="gate">
@@ -119,6 +119,7 @@
       <button class="tab active" id="descTab">Description</button>
       <span class="spacer"></span>
       <span class="links" id="problemLinks"></span>
+      <button class="row-link" id="logBtn" title="Log a solved problem" aria-label="Log" hidden>📝</button>
       <button class="row-link" id="cheatBtn" title="Python cheat sheet: click again or press Esc to close" aria-label="Python cheat sheet" aria-pressed="false" aria-controls="cheatSheet" hidden>📘</button>
       <button class="row-link" id="boardBtn" title="Marker: draw on the page" aria-label="Marker: draw on the page" aria-pressed="false">🖍️</button>
       <span id="boardTools" role="group" aria-label="Marker tools" hidden>
@@ -151,6 +152,32 @@
         <button class="btn dropdown" id="aiBtn" title="Ask an AI site about this problem and your code" aria-haspopup="true" aria-expanded="false" aria-controls="aiMenu" hidden>Ask AI</button>
         <div id="aiMenu" role="group" aria-label="Ask AI" hidden></div>
         <select class="btn dropdown" id="solutionSelect" aria-label="Solution shown in the editor" hidden></select>
+        <div id="header-actions" class="header-actions">
+          <button id="signin-btn" title="Sign in" aria-label="Sign in" hidden>🔑</button>
+          <div id="account-menu" class="account-menu" hidden>
+            <button id="account-menu-btn" class="account-avatar-btn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
+              <img id="account-avatar-img" class="account-avatar" alt="" referrerpolicy="no-referrer" hidden>
+              <span id="account-avatar-fallback" class="account-avatar account-avatar-fallback"></span>
+            </button>
+            <div id="account-menu-dropdown" class="account-menu-dropdown" hidden>
+              <div class="account-menu-info">
+                <div id="account-menu-name" class="account-menu-name"></div>
+                <div id="account-menu-email" class="account-menu-email"></div>
+                <span id="last-updated" class="last-updated"></span>
+              </div>
+              <div class="settings-switches">
+                <button id="refresh-btn" class="account-menu-item" hidden>Refresh data</button>
+                <button id="clear-cache-btn" class="account-menu-item" title="Re-download the app's own files and reload — for when the browser is still running an older version">Clear cache</button>
+                <label class="switch-row" title="Open the app and log solves without internet"><span>Works offline</span><input type="checkbox" role="switch" id="offline-switch" class="switch"></label>
+                <button id="offline-send-btn" class="account-menu-item" hidden></button>
+              </div>
+              <button id="rename-sheet-btn" class="account-menu-item">Rename spreadsheet</button>
+              <button id="switch-sheet-btn" class="account-menu-item">Switch spreadsheet</button>
+              <button id="open-sheet-btn" class="account-menu-item">Open in Google Sheets</button>
+              <button id="signout-btn" class="account-menu-item account-menu-item-divider">Sign out</button>
+            </div>
+          </div>
+        </div>
       </div>
       <div id="editorHost"></div>
     </section>
@@ -167,6 +194,67 @@
 
 <canvas id="board" aria-label="Marker board" hidden></canvas>
 
+<!-- The account's windows and messages -->
+<div id="file-gate" class="modal" role="dialog" aria-modal="true" aria-label="Connect your Ledger spreadsheet" hidden>
+  <div class="modal-card">
+    <button type="button" id="file-gate-close-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+    <div class="landing-hero">
+      <h1>Connect your Ledger spreadsheet</h1>
+      <p>New here? Make your own copy of the Ledger template, then select it below. Already have one? Select it directly.</p>
+      <button id="get-template-btn" class="btn">Get the Template</button>
+      <button id="select-sheet-btn" class="btn btn-primary">Select my Ledger</button>
+    </div>
+  </div>
+</div>
+<div id="leetcode-modal" class="modal" role="dialog" aria-modal="true" aria-label="Log LeetCode" hidden>
+  <div class="modal-card">
+    <form id="leetcode-form" class="app-form">
+      <label>Date
+        <input type="date" id="leetcode-date">
+      </label>
+      <label>Problem
+        <input type="text" id="leetcode-problem" list="leetcode-problem-options" placeholder="e.g. Two Sum" autocomplete="off">
+        <datalist id="leetcode-problem-options"></datalist>
+      </label>
+      <label>Category
+        <select id="leetcode-category"></select>
+      </label>
+      <label>Difficulty
+        <select id="leetcode-difficulty">
+          <option>Easy</option>
+          <option>Medium</option>
+          <option>Hard</option>
+        </select>
+      </label>
+      <label>LeetCode
+        <input type="url" id="leetcode-link" placeholder="Filled from the problem">
+      </label>
+      <label>NeetCode Page
+        <input type="url" id="leetcode-neetcode" placeholder="Filled from the problem">
+      </label>
+      <label>YouTube Video
+        <input type="url" id="leetcode-youtube" placeholder="Filled from the problem">
+      </label>
+      <label>Duration
+        <input type="number" id="leetcode-minutes" min="1" step="1" inputmode="numeric" placeholder="Filled from the problem">
+      </label>
+      <label>Notes
+        <input type="text" id="leetcode-notes" placeholder="Optional">
+      </label>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn btn-icon" title="Save" aria-label="Save">💾</button>
+        <button type="button" id="leetcode-cancel-btn" class="btn modal-close" title="Close" aria-label="Close">❌</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="undo-toast" class="toast" role="status" hidden>
+  <span id="undo-toast-message"></span>
+  <button id="undo-toast-btn" class="btn" title="Undo" aria-label="Undo">↩️</button>
+</div>
+
 <footer class="site-footer"><span>© 2026 <a href="https://ainlamyae.github.io/" target="_blank" rel="noopener">ALI</a></span></footer>
 
 <noscript>
@@ -179,36 +267,48 @@
 <!-- Gives every module its release (?v=), so that a browser never mixes old and new files -->
 <script type="importmap">
 { "imports": {
-  "./assets/js/coding/ask-ai.js": "./assets/js/coding/ask-ai.js?v=3.7",
-  "./assets/js/coding/board.js": "./assets/js/coding/board.js?v=3.7",
-  "./assets/js/coding/cheat-sheet.js": "./assets/js/coding/cheat-sheet.js?v=3.7",
-  "./assets/js/coding/editor.js": "./assets/js/coding/editor.js?v=3.7",
-  "./assets/js/coding/panes.js": "./assets/js/coding/panes.js?v=3.7",
-  "./assets/js/coding/problem.js": "./assets/js/coding/problem.js?v=3.7",
-  "./assets/js/coding/results.js": "./assets/js/coding/results.js?v=3.7",
-  "./assets/js/coding/runner.js": "./assets/js/coding/runner.js?v=3.7",
-  "./assets/js/coding/solutions.js": "./assets/js/coding/solutions.js?v=3.7",
-  "./assets/js/coding/timer.js": "./assets/js/coding/timer.js?v=3.7",
-  "./assets/js/core/catalog.js": "./assets/js/core/catalog.js?v=3.7",
-  "./assets/js/core/fullscreen.js": "./assets/js/core/fullscreen.js?v=3.7",
-  "./assets/js/core/router.js": "./assets/js/core/router.js?v=3.7",
-  "./assets/js/core/state.js": "./assets/js/core/state.js?v=3.7",
-  "./assets/js/core/utils.js": "./assets/js/core/utils.js?v=3.7",
-  "./assets/js/modes/assessment.js": "./assets/js/modes/assessment.js?v=3.7",
-  "./assets/js/modes/cheat-watch.js": "./assets/js/modes/cheat-watch.js?v=3.7",
-  "./assets/js/modes/dial.js": "./assets/js/modes/dial.js?v=3.7",
-  "./assets/js/modes/gate.js": "./assets/js/modes/gate.js?v=3.7",
-  "./assets/js/modes/home.js": "./assets/js/modes/home.js?v=3.7",
-  "./assets/js/modes/practice.js": "./assets/js/modes/practice.js?v=3.7",
-  "./assets/js/modes/problem-list.js": "./assets/js/modes/problem-list.js?v=3.7",
-  "./assets/js/modes/report.js": "./assets/js/modes/report.js?v=3.7",
-  "./assets/js/modes/roadmap.js": "./assets/js/modes/roadmap.js?v=3.7",
-  "./assets/js/modes/search.js": "./assets/js/modes/search.js?v=3.7",
-  "./assets/js/modes/wheel.js": "./assets/js/modes/wheel.js?v=3.7"
+  "./assets/js/coding/ask-ai.js": "./assets/js/coding/ask-ai.js?v=3.8",
+  "./assets/js/coding/board.js": "./assets/js/coding/board.js?v=3.8",
+  "./assets/js/coding/cheat-sheet.js": "./assets/js/coding/cheat-sheet.js?v=3.8",
+  "./assets/js/coding/editor.js": "./assets/js/coding/editor.js?v=3.8",
+  "./assets/js/coding/panes.js": "./assets/js/coding/panes.js?v=3.8",
+  "./assets/js/coding/problem.js": "./assets/js/coding/problem.js?v=3.8",
+  "./assets/js/coding/python-mode.js": "./assets/js/coding/python-mode.js?v=3.8",
+  "./assets/js/coding/results.js": "./assets/js/coding/results.js?v=3.8",
+  "./assets/js/coding/runner.js": "./assets/js/coding/runner.js?v=3.8",
+  "./assets/js/coding/solutions.js": "./assets/js/coding/solutions.js?v=3.8",
+  "./assets/js/coding/timer.js": "./assets/js/coding/timer.js?v=3.8",
+  "./assets/js/coding/typing.js": "./assets/js/coding/typing.js?v=3.8",
+  "./assets/js/core/catalog.js": "./assets/js/core/catalog.js?v=3.8",
+  "./assets/js/core/fullscreen.js": "./assets/js/core/fullscreen.js?v=3.8",
+  "./assets/js/core/router.js": "./assets/js/core/router.js?v=3.8",
+  "./assets/js/core/state.js": "./assets/js/core/state.js?v=3.8",
+  "./assets/js/core/utils.js": "./assets/js/core/utils.js?v=3.8",
+  "./assets/js/google/account.js": "./assets/js/google/account.js?v=3.8",
+  "./assets/js/google/auth.js": "./assets/js/google/auth.js?v=3.8",
+  "./assets/js/google/config.js": "./assets/js/google/config.js?v=3.8",
+  "./assets/js/google/drive.js": "./assets/js/google/drive.js?v=3.8",
+  "./assets/js/google/leetcode-form.js": "./assets/js/google/leetcode-form.js?v=3.8",
+  "./assets/js/google/leetcode.js": "./assets/js/google/leetcode.js?v=3.8",
+  "./assets/js/google/offline.js": "./assets/js/google/offline.js?v=3.8",
+  "./assets/js/google/sheets.js": "./assets/js/google/sheets.js?v=3.8",
+  "./assets/js/google/ui.js": "./assets/js/google/ui.js?v=3.8",
+  "./assets/js/modes/assessment.js": "./assets/js/modes/assessment.js?v=3.8",
+  "./assets/js/modes/cheat-watch.js": "./assets/js/modes/cheat-watch.js?v=3.8",
+  "./assets/js/modes/dial.js": "./assets/js/modes/dial.js?v=3.8",
+  "./assets/js/modes/gate.js": "./assets/js/modes/gate.js?v=3.8",
+  "./assets/js/modes/home.js": "./assets/js/modes/home.js?v=3.8",
+  "./assets/js/modes/practice.js": "./assets/js/modes/practice.js?v=3.8",
+  "./assets/js/modes/problem-list.js": "./assets/js/modes/problem-list.js?v=3.8",
+  "./assets/js/modes/progress.js": "./assets/js/modes/progress.js?v=3.8",
+  "./assets/js/modes/report.js": "./assets/js/modes/report.js?v=3.8",
+  "./assets/js/modes/roadmap.js": "./assets/js/modes/roadmap.js?v=3.8",
+  "./assets/js/modes/search.js": "./assets/js/modes/search.js?v=3.8",
+  "./assets/js/modes/wheel.js": "./assets/js/modes/wheel.js?v=3.8"
 } }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
-<script type="module" src="assets/js/main.js?v=3.7"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script type="module" src="assets/js/main.js?v=3.8"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 import { Board } from "../coding/board.js";
 import { backTo, href, plainClick, replaceAddress } from "../core/router.js";
 import { $ } from "../core/utils.js";
+import { placeAccount } from "../google/account.js";
 
 export const TITLE = "Coding Interview Sandbox";
 const HOME_TITLE = document.title;
@@ -30,6 +31,16 @@ export function setCanonical(indexed, hidden) {
   document.querySelector('meta[name="robots"]').content = hidden ? "noindex, follow" : ROBOTS;
 }
 
+// The bar at the top right: of two windows side by side the right one's, of two stacked the first's.
+function topRightBar(box) {
+  const bars = [...box.querySelectorAll(".box-head")].map((bar) => [bar, bar.getBoundingClientRect()]).filter(([, r]) => r.height);
+  return bars.sort(([, a], [, b]) => a.top - b.top || b.right - a.right)[0][0];
+}
+addEventListener("resize", () => {
+  const box = $("gate") && !$("gate").hidden && Object.values(PAGES).map((p) => $(p.box)).find((b) => !b.hidden);
+  if (box) placeAccount(topRightBar(box));
+});
+
 let shownPage = null;
 // Shows one screen of the gate, with its address, title and ‹ Back, and moves the focus to its title.
 export function showGate(page, params, titleArg) {
@@ -38,6 +49,7 @@ export function showGate(page, params, titleArg) {
   const box = $(PAGES[page].box);
   $("gate").hidden = false;
   for (const k in PAGES) $(PAGES[k].box).hidden = k !== page;
+  placeAccount(topRightBar(box));
   document.title = PAGES[page].title(titleArg);
   setCanonical(page === "code-practice" || (page === "code-category" && !!params.category));   // the list of all is not in sitemap.xml
   const back = box.querySelector(".back");
@@ -53,10 +65,11 @@ export function showGate(page, params, titleArg) {
 // The coding page takes over: in practice the gate is kept for ‹ Back, in an assessment it is removed.
 export function hideGate() {
   $("gate").hidden = true;
+  placeAccount($("editorBar"));
   shownPage = "code-problem";
 }
 export function hideGatePages() { for (const k in PAGES) $(PAGES[k].box).hidden = true; }
-export function removeGate() { $("gate").remove(); }
+export function removeGate() { placeAccount($("editorBar")); $("gate").remove(); }
 
 // Every page's ‹ Back: a link to the page before, so it can also open in a new tab.
 document.querySelectorAll(".gatebox .back").forEach((a) => a.addEventListener("click", (e) => {
