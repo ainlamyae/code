@@ -1,0 +1,87 @@
+{
+  "id": 650,
+  "title": "2 Keys Keyboard",
+  "difficulty": "Medium",
+  "description": [
+    "A text editor shows a single letter `'A'`. Only two operations are available:",
+    "- **Copy All**: copy everything on the screen to the clipboard, replacing what was there. Copying just a part is impossible.\n- **Paste**: add the content of the clipboard to the end of the text.",
+    "The clipboard is empty at the start. Return the smallest number of operations after which the screen shows exactly `n` letters `'A'`."
+  ],
+  "examples": [
+    {
+      "input": "n = 4",
+      "output": "4",
+      "explanation": "Copy All, Paste, Paste, Paste gives four letters. Copy All, Paste, Copy All, Paste needs four operations as well."
+    },
+    {
+      "input": "n = 1",
+      "output": "0",
+      "explanation": "The screen already shows one letter."
+    },
+    {
+      "input": "n = 6",
+      "output": "5",
+      "explanation": "Copy All and Paste make 2 letters; then Copy All, Paste, Paste make 6."
+    }
+  ],
+  "constraints": [
+    "`1 <= n <= 1000`"
+  ],
+  "function": "minSteps",
+  "params": [
+    "n"
+  ],
+  "starterCode": "class Solution:\n    def minSteps(self, n: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "What can you say about the length of the text after pasting, compared with the length that was copied?",
+    "If you copy `d` letters and then only paste, you reach the multiples of `d`. Getting from `d` to `n` costs `n / d` operations.",
+    "Multiplying the length by `a * b` in one go never beats multiplying by `a` and then by `b`. So look at the prime factors of `n`."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n sqrt(n))",
+      "space": "O(n)",
+      "code": "class Solution:\n    def minSteps(self, n: int) -> int:\n        dp = [0] * (n + 1)\n        for i in range(2, n + 1):\n            dp[i] = i\n            j = 2\n            while j * j <= i:\n                if i % j == 0:\n                    dp[i] = min(dp[i], dp[j] + i // j, dp[i // j] + j)\n                j += 1\n        return dp[n]\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n)",
+      "space": "O(sqrt(n))",
+      "code": "class Solution:\n    def minSteps(self, n: int) -> int:\n        memo = {}\n\n        def dfs(cur: int) -> int:\n            if cur == 1:\n                return 0\n            if cur in memo:\n                return memo[cur]\n\n            res = cur\n            d = 2\n            while d * d <= cur:\n                if cur % d == 0:\n                    res = min(res, dfs(d) + cur // d, dfs(cur // d) + d)\n                d += 1\n            memo[cur] = res\n            return res\n\n        return dfs(n)\n"
+    },
+    {
+      "name": "Prime Factorization",
+      "time": "O(sqrt(n))",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minSteps(self, n: int) -> int:\n        res = 0\n        factor = 2\n        while factor * factor <= n:\n            while n % factor == 0:\n                res += factor\n                n //= factor\n            factor += 1\n        if n > 1:\n            res += n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[4],"expected":4,"hidden":false},
+    {"args":[1],"expected":0,"hidden":false},
+    {"args":[6],"expected":5,"hidden":false},
+    {"args":[2],"expected":2,"hidden":true},
+    {"args":[3],"expected":3,"hidden":true},
+    {"args":[5],"expected":5,"hidden":true},
+    {"args":[7],"expected":7,"hidden":true},
+    {"args":[8],"expected":6,"hidden":true},
+    {"args":[9],"expected":6,"hidden":true},
+    {"args":[10],"expected":7,"hidden":true},
+    {"args":[12],"expected":7,"hidden":true},
+    {"args":[16],"expected":8,"hidden":true},
+    {"args":[25],"expected":10,"hidden":true},
+    {"args":[30],"expected":10,"hidden":true},
+    {"args":[49],"expected":14,"hidden":true},
+    {"args":[64],"expected":12,"hidden":true},
+    {"args":[97],"expected":97,"hidden":true},
+    {"args":[100],"expected":14,"hidden":true},
+    {"args":[210],"expected":17,"hidden":true},
+    {"args":[361],"expected":38,"hidden":true},
+    {"args":[512],"expected":18,"hidden":true},
+    {"args":[720],"expected":19,"hidden":true},
+    {"args":[997],"expected":997,"hidden":true},
+    {"args":[1000],"expected":21,"hidden":true}
+  ]
+}

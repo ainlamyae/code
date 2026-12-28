@@ -1,0 +1,102 @@
+{
+  "id": 1408,
+  "title": "String Matching in an Array",
+  "difficulty": "Easy",
+  "description": [
+    "You are given an array `words` of distinct strings. Return every word that occurs as a **substring** inside some other word of the array.",
+    "A substring is a contiguous block of characters. Each qualifying word is listed once, and the words may be returned in any order. If none qualifies, return an empty array."
+  ],
+  "examples": [
+    {
+      "input": "words = [\"car\",\"scarf\",\"art\",\"cart\"]",
+      "output": "[\"car\",\"art\"]",
+      "explanation": "`car` occurs in `scarf` and `art` in `cart`. The other two are in no other word."
+    },
+    {
+      "input": "words = [\"sun\",\"moon\",\"star\"]",
+      "output": "[]",
+      "explanation": "No word is contained in another."
+    },
+    {
+      "input": "words = [\"a\",\"ba\",\"cba\"]",
+      "output": "[\"a\",\"ba\"]"
+    }
+  ],
+  "constraints": [
+    "`1 <= words.length <= 100`",
+    "`1 <= words[i].length <= 30`",
+    "`words[i]` contains only lowercase English letters.",
+    "All strings in `words` are distinct."
+  ],
+  "function": "stringMatching",
+  "params": [
+    "words"
+  ],
+  "compare": "unordered",
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def stringMatching(self, words: List[str]) -> List[str]:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The limits are small, so comparing every pair of words is affordable.",
+    "A word can only be contained in a longer one. Do not compare a word with itself.",
+    "Stop at the first word that contains the current one, so that it is not listed twice."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2 * m^2)",
+      "space": "O(1) extra space; O(n * m) space for the output list",
+      "code": "class Solution:\n    def stringMatching(self, words: List[str]) -> List[str]:\n        res = []\n\n        for i in range(len(words)):\n            for j in range(len(words)):\n                if i == j:\n                    continue\n\n                if words[i] in words[j]:\n                    res.append(words[i])\n                    break\n\n        return res\n"
+    },
+    {
+      "name": "Sorting",
+      "time": "O(n^2 * m^2)",
+      "space": "O(1) or O(n) depending on the sorting algorithm; O(n * m) space for the output list",
+      "code": "class Solution:\n    def stringMatching(self, words: List[str]) -> List[str]:\n        res = []\n        words.sort(key=len)\n\n        for i in range(len(words)):\n            for j in range(i + 1, len(words)):\n                if words[i] in words[j]:\n                    res.append(words[i])\n                    break\n\n        return res\n"
+    },
+    {
+      "name": "Knuth-Morris-Pratt (KMP) Algorithm",
+      "time": "O(n^2 * m)",
+      "space": "O(m) extra space; O(1) or O(n) space depending on the sorting algorithm; O(n * m) space for the output list",
+      "code": "class Solution:\n    def stringMatching(self, words: List[str]) -> List[str]:\n        def kmp(word1: str, word2: str) -> int:\n            lps = [0] * len(word2)\n            prevLPS, i = 0, 1\n\n            while i < len(word2):\n                if word2[i] == word2[prevLPS]:\n                    lps[i] = prevLPS + 1\n                    prevLPS += 1\n                    i += 1\n                elif prevLPS == 0:\n                    lps[i] = 0\n                    i += 1\n                else:\n                    prevLPS = lps[prevLPS - 1]\n\n            i = j = 0\n            while i < len(word1):\n                if word1[i] == word2[j]:\n                    i += 1\n                    j += 1\n                else:\n                    if j == 0:\n                        i += 1\n                    else:\n                        j = lps[j - 1]\n\n                if j == len(word2):\n                    return i - len(word2)\n\n            return -1\n\n        res = []\n        words.sort(key=len)\n\n        for i in range(len(words)):\n            for j in range(i + 1, len(words)):\n                if kmp(words[j], words[i]) != -1:\n                    res.append(words[i])\n                    break\n\n        return res\n"
+    },
+    {
+      "name": "Rabin-Karp Algorithm (Rolling Hash)",
+      "time": "O(n^2 * m)",
+      "space": "O(1) or O(n) space depending on the sorting algorithm; O(n * m) space for the output list",
+      "code": "class Solution:\n    def stringMatching(self, words: List[str]) -> List[str]:\n        def rabinKarp(word1: str, word2: str) -> int:\n            base1, mod1 = 31, 768258391\n            base2, mod2 = 37, 685683731\n            n, m = len(word1), len(word2)\n\n            power1, power2 = 1, 1\n            for _ in range(m):\n                power1 = (power1 * base1) % mod1\n                power2 = (power2 * base2) % mod2\n\n            word1_hash1 = word1_hash2 = 0\n            word2_hash1 = word2_hash2 = 0\n\n            for i in range(m):\n                word1_hash1 = (word1_hash1 * base1 + ord(word2[i])) % mod1\n                word1_hash2 = (word1_hash2 * base2 + ord(word2[i])) % mod2\n                word2_hash1 = (word2_hash1 * base1 + ord(word1[i])) % mod1\n                word2_hash2 = (word2_hash2 * base2 + ord(word1[i])) % mod2\n\n            for i in range(n - m + 1):\n                if word2_hash1 == word1_hash1 and word2_hash2 == word1_hash2:\n                    return i\n\n                if i + m < n:\n                    word2_hash1 = (word2_hash1 * base1 - ord(word1[i]) * power1 + ord(word1[i + m])) % mod1\n                    word2_hash2 = (word2_hash2 * base2 - ord(word1[i]) * power2 + ord(word1[i + m])) % mod2\n\n                    word2_hash1 = (word2_hash1 + mod1) % mod1\n                    word2_hash2 = (word2_hash2 + mod2) % mod2\n\n            return -1\n\n        res = []\n        words.sort(key=len)\n\n        for i in range(len(words)):\n            for j in range(i + 1, len(words)):\n                if rabinKarp(words[j], words[i]) != -1:\n                    res.append(words[i])\n                    break\n\n        return res\n"
+    },
+    {
+      "name": "Z-Algorithm",
+      "time": "O(n^2 * m)",
+      "space": "O(m) extra space; O(1) or O(n) space depending on the sorting algorithm; O(n * m) space for the output list",
+      "code": "class Solution:\n    def stringMatching(self, words: List[str]) -> List[str]:\n        def zAlgorithm(word1: str, word2: str) -> int:\n            s = word2 + \"$\" + word1\n            n = len(s)\n            z = [0] * n\n            l, r = 0, 0\n\n            for i in range(1, n):\n                if i <= r:\n                    z[i] = min(r - i + 1, z[i - l])\n                while i + z[i] < n and s[z[i]] == s[i + z[i]]:\n                    z[i] += 1\n                if i + z[i] - 1 > r:\n                    l, r = i, i + z[i] - 1\n\n            for i in range(len(word2) + 1, n):\n                if z[i] == len(word2):\n                    return i - len(word2) - 1\n\n            return -1\n\n        res = []\n        words.sort(key=len)\n\n        for i in range(len(words)):\n            for j in range(i + 1, len(words)):\n                if zAlgorithm(words[j], words[i]) != -1:\n                    res.append(words[i])\n                    break\n\n        return res\n"
+    },
+    {
+      "name": "Trie",
+      "time": "O(n * m^2)",
+      "space": "O(n * m^2) extra space; O(n * m) space for the output list",
+      "code": "class TrieNode:\n    def __init__(self):\n        self.children = [None] * 26\n        self.cnt = 0\n\nclass Trie:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def insert_suffixes(self, word: str) -> None:\n        for i in range(len(word)):\n            node = self.root\n            for j in range(i, len(word)):\n                idx = ord(word[j]) - ord('a')\n                if not node.children[idx]:\n                    node.children[idx] = TrieNode()\n\n                node = node.children[idx]\n                node.cnt += 1\n\n    def search(self, word: str) -> bool:\n        node = self.root\n        for c in word:\n            idx = ord(c) - ord('a')\n            node = node.children[idx]\n        return node.cnt > 1\n\nclass Solution:\n    def stringMatching(self, words: List[str]) -> List[str]:\n        res = []\n        trie = Trie()\n\n        for word in words:\n            trie.insert_suffixes(word)\n\n        for word in words:\n            if trie.search(word):\n                res.append(word)\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["car","scarf","art","cart"]],"expected":["car","art"],"hidden":false},
+    {"args":[["sun","moon","star"]],"expected":[],"hidden":false},
+    {"args":[["a","ba","cba"]],"expected":["a","ba"],"hidden":false},
+    {"args":[["a"]],"expected":[],"hidden":true},
+    {"args":[["a","b"]],"expected":[],"hidden":true},
+    {"args":[["a","aa"]],"expected":["a"],"hidden":true},
+    {"args":[["aa","a","aaa"]],"expected":["aa","a"],"hidden":true},
+    {"args":[["mass","as","hero","superhero"]],"expected":["as","hero"],"hidden":true},
+    {"args":[["leetcode","et","code"]],"expected":["et","code"],"hidden":true},
+    {"args":[["blue","green","bu"]],"expected":[],"hidden":true},
+    {"args":[["abc","acb","bca"]],"expected":[],"hidden":true},
+    {"args":[["ace","abcde"]],"expected":[],"hidden":true},
+    {"args":[["abab","aba","bab","ab"]],"expected":["aba","bab","ab"],"hidden":true},
+    {"args":[["aab","aaab","aabaaab"]],"expected":["aab","aaab"],"hidden":true},
+    {"args":[["abba","abaa","a","bbaa","baab","b","ab"]],"expected":["a","b","ab"],"hidden":true},
+    {"args":[["ba","cabcc","cabcb","bcab","abbcbc","babc","bcca","aaccba","cc","ca","bcccbc","caba","bbcabc","aacbb","aa","ccbabc","ccc","bbbcc","bcaac"]],"expected":["ba","bcab","babc","cc","ca","aa","ccc"],"hidden":true},
+    {"args":[["dadcbcdad","daabcbbcb","ddcdcacda","adda","dbaaabbbb","ddbaca","dbcadc","a","abdbadbca","ccccc","cbdab","baacaca","cdcdd","bbac","aaaccd","adabac","bacb","cb","aabbab","adb","b","abd","bccccbdaa","cacbccb","bdbadcdac","bcbbcacad","cdacdca","bbbbccacb","bcccdbcdd","cdaacda","cdbcacb","cabc","addcd","aaada","c","bcb","dbacadadbb","abbcb","dbbcdbaddc","dabadbabdd","bba","bac","ac","cdbbcddbd","dccdcab","ad","ddbcdbd","dbad","cadcaa","cbaacb","dbda","aacbbbccdd","cdb","acaaaac","bdcba","bdccb"]],"expected":["a","cb","adb","b","abd","c","bcb","bba","bac","ac","ad","dbad","cdb"],"hidden":true},
+    {"args":[["abbabaaabbabbbb","bb","aabaaaaabbaabbabbbaaabbbbb","baabababbabbb","abaabaabaaaabaabaaaaabbaab","abaabaaaaababbbaababbbabab","bbabaaaaabbbb","babbbbbaaaabbabbabababaa","ba","abbabbaaabaabba","bbbbbabbbaaaaaaaabababaa","baabaabbbbaaabaaaaaaabbb","a","bbabbabbba","bbaabab","aabbbabaa","abbbababaabbbaaaaaba","bbaababbabaaababbb","babbbbaaaaaabbbbab","abababbab","aaabbbbbbbbbbbbababa","babaabaabbbbabbaabbabbaabbaba","ababab","aababaaaabaabbbbbaabbbbbbbab","ababaababbbbbbababaabbabbbbb","aaabbbbaabbbabbab","ababababaaaabbbaa","baaa","aaabaa","babb","aaaabbbaaababb","b","abb","aba","bbbabbbbbbbb","aaaaabbabbbbaaaabbbbabaab","babbbababbaa","aabbabbabbaaba","abababbabbabaaaaaabbba","bbbbaaaab","aaabaaabbbaaabbbbbb","abbaaaaaabbbaaaabab","aabbaabbbababbbabbb","aabaabaababaaabbabaaabbbbbbaaa","bbaabb","bbabababaaaaaaabbaabaaaababa","aaaabbbabababbaabba","baababbbbbbababba","bababaababbabbbba","baa","aabbb","baaabbbbbbbbaa","aabbaababbbbbbababbbababbba","bbaaaabbbbbbbb","aaaaaaabbbbaaaab","bbbbbbabbbabaa","aabaa","aabbbbaaabaaabbbbabbbbbbbaa","abbbaabbaabbaabaaaaaabbaabb","abbababaabbbbaababaabbba","abababbaaaaab","baabaaabbbbbaababaaabb","aa","baabaababbb","aababbbababab","baaaaaaaaba","baaabaabaaa","ab","bbabbababbbababbaaa","aaabaaaaba","abbabaaababbababbabab","babbbbbbbaaabaaaaba","bbbababababbaaabbbb","bbbabaaaaaabbabbbba","ababbaaabbbbaaabaaabb","bbaabbaaaaababaaaba","bbaabbaa","bbbaaabb","babaabaaaaabbaaaabb","bbbbaaabbbaaabbaabbaaabbaba","ababbbbbaabbbababaaaabaaababa","aaaaaaa","bbababbbbabbbbbbaabbbababba","abababbaaaabbaaabb","baaabbbbaabbaabaabaaabbabab","abbbbbbbbabaababab","babaa","bbaab","abababa","bababababbbaabaa","abbaabababaaabbabbbbabbbabbaa","bbbaabbbaabbaaabababbbbbbba","aaaabaaaaabbaaababbbaaabaabab","bbabbaabbabbbbbbbaaabaaaaba","bbbab"]],"expected":["bb","ba","a","bbaabab","abababbab","ababab","baaa","aaabaa","babb","b","abb","aba","babbbababbaa","bbbbaaaab","bbaabb","baa","aabbb","aabaa","aa","baaaaaaaaba","ab","aaabaaaaba","babbbbbbbaaabaaaaba","bbaabbaa","bbbaaabb","aaaaaaa","babaa","bbaab","abababa","bbbab"],"hidden":true},
+    {"args":[["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaa","aaaaaaaaaaaaaa","aaaaaaaaaaaaa","aaaaaaaaaaaa","aaaaaaaaaaa","aaaaaaaaaa","aaaaaaaaa","aaaaaaaa","aaaaaaa","aaaaaa","aaaaa","aaaa","aaa","aa","a"]],"expected":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaa","aaaaaaaaaaaaaa","aaaaaaaaaaaaa","aaaaaaaaaaaa","aaaaaaaaaaa","aaaaaaaaaa","aaaaaaaaa","aaaaaaaa","aaaaaaa","aaaaaa","aaaaa","aaaa","aaa","aa","a"],"hidden":true}
+  ]
+}

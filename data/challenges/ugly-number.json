@@ -1,0 +1,80 @@
+{
+  "id": 263,
+  "title": "Ugly Number",
+  "difficulty": "Easy",
+  "description": [
+    "A positive integer is called **ugly** if no prime number other than `2`, `3` and `5` divides it. The number `1` has no prime divisors at all and is therefore ugly too.",
+    "Given an integer `n`, return `true` if it is ugly and `false` otherwise. Zero and negative numbers are not ugly."
+  ],
+  "examples": [
+    {
+      "input": "n = 90",
+      "output": "true",
+      "explanation": "`90 = 2 * 3 * 3 * 5`."
+    },
+    {
+      "input": "n = 42",
+      "output": "false",
+      "explanation": "`42 = 2 * 3 * 7`, and `7` is not allowed."
+    },
+    {
+      "input": "n = 1",
+      "output": "true",
+      "explanation": "`1` has no prime divisors."
+    }
+  ],
+  "constraints": [
+    "`-2^31 <= n <= 2^31 - 1`"
+  ],
+  "function": "isUgly",
+  "params": [
+    "n"
+  ],
+  "starterCode": "class Solution:\n    def isUgly(self, n: int) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "What is left of an ugly number after removing every factor `2`, `3` and `5`?",
+    "Divide by each of the three primes as long as the division is exact.",
+    "Deal with `n <= 0` first. Zero can be divided forever."
+  ],
+  "solutions": [
+    {
+      "name": "Math",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isUgly(self, n: int) -> bool:\n        if n <= 0:\n            return False\n\n        for p in [2, 3, 5]:\n            while n % p == 0:\n                n //= p\n\n        return n == 1\n"
+    }
+  ],
+  "testcases": [
+    {"args":[90],"expected":true,"hidden":false},
+    {"args":[42],"expected":false,"hidden":false},
+    {"args":[1],"expected":true,"hidden":false},
+    {"args":[0],"expected":false,"hidden":true},
+    {"args":[-1],"expected":false,"hidden":true},
+    {"args":[-6],"expected":false,"hidden":true},
+    {"args":[2],"expected":true,"hidden":true},
+    {"args":[3],"expected":true,"hidden":true},
+    {"args":[5],"expected":true,"hidden":true},
+    {"args":[7],"expected":false,"hidden":true},
+    {"args":[8],"expected":true,"hidden":true},
+    {"args":[11],"expected":false,"hidden":true},
+    {"args":[14],"expected":false,"hidden":true},
+    {"args":[25],"expected":true,"hidden":true},
+    {"args":[30],"expected":true,"hidden":true},
+    {"args":[49],"expected":false,"hidden":true},
+    {"args":[77],"expected":false,"hidden":true},
+    {"args":[121],"expected":false,"hidden":true},
+    {"args":[960],"expected":true,"hidden":true},
+    {"args":[1001],"expected":false,"hidden":true},
+    {"args":[1073741824],"expected":true,"hidden":true},
+    {"args":[1162261467],"expected":true,"hidden":true},
+    {"args":[1220703125],"expected":true,"hidden":true},
+    {"args":[2147483647],"expected":false,"hidden":true},
+    {"args":[-2147483648],"expected":false,"hidden":true},
+    {"args":[2125764000],"expected":true,"hidden":true},
+    {"args":[1062882000],"expected":true,"hidden":true},
+    {"args":[390],"expected":false,"hidden":true},
+    {"args":[1000000007],"expected":false,"hidden":true},
+    {"args":[900000000],"expected":true,"hidden":true}
+  ]
+}

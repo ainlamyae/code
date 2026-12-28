@@ -1,0 +1,99 @@
+{
+  "id": 1239,
+  "title": "Maximum Length of a Concatenated String With Unique Characters",
+  "difficulty": "Medium",
+  "description": [
+    "Given an array `arr` of strings, pick some of them, possibly none, and join them into one string. The joined string is allowed only if **no letter appears in it twice**.",
+    "Return the greatest length an allowed string can have. Each array element can be used at most once. If nothing can be used, the answer is `0`.",
+    "A string that already contains some letter twice can never be used."
+  ],
+  "examples": [
+    {
+      "input": "arr = [\"ab\",\"bcd\",\"ef\"]",
+      "output": "5",
+      "explanation": "`bcd` and `ef` give `bcdef`. `ab` and `bcd` share the letter `b`."
+    },
+    {
+      "input": "arr = [\"xx\",\"yzy\"]",
+      "output": "0",
+      "explanation": "Both strings repeat a letter themselves."
+    },
+    {
+      "input": "arr = [\"abcd\",\"ae\",\"bf\",\"cg\",\"dh\"]",
+      "output": "8",
+      "explanation": "The four short strings together are better than the long one."
+    }
+  ],
+  "constraints": [
+    "`1 <= arr.length <= 16`",
+    "`1 <= arr[i].length <= 26`",
+    "`arr[i]` contains only lowercase English letters."
+  ],
+  "function": "maxLength",
+  "params": [
+    "arr"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def maxLength(self, arr: List[str]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "For each string there are two choices, take it or leave it. With at most 16 strings you can try all combinations.",
+    "Strings that contain a letter twice can be thrown away at the start.",
+    "The letters in use fit into 26 bits of one integer. Two strings can be combined exactly when the bitwise AND of their masks is `0`."
+  ],
+  "solutions": [
+    {
+      "name": "Backtracking (Hash Set)",
+      "time": "O(m * 2^n)",
+      "space": "O(n) for recursion stack",
+      "code": "class Solution:\n    def maxLength(self, arr: List[str]) -> int:\n        charSet = set()\n\n        def overlap(charSet, s):\n            prev = set()\n            for c in s:\n                if c in charSet or c in prev:\n                    return True\n                prev.add(c)\n            return False\n\n        def backtrack(i):\n            if i == len(arr):\n                return len(charSet)\n\n            res = 0\n            if not overlap(charSet, arr[i]):\n                for c in arr[i]:\n                    charSet.add(c)\n                res = backtrack(i + 1)\n                for c in arr[i]:\n                    charSet.remove(c)\n\n            return max(res, backtrack(i + 1))\n\n        return backtrack(0)\n"
+    },
+    {
+      "name": "Backtracking (Boolean Array)",
+      "time": "O(m * 2^n)",
+      "space": "O(n) for recursion stack",
+      "code": "class Solution:\n    def maxLength(self, arr: List[str]) -> int:\n        charSet = [False] * 26\n\n        def getIdx(c):\n            return ord(c) - ord('a')\n\n        def overlap(charSet, s):\n            for i in range(len(s)):\n                c = getIdx(s[i])\n                if charSet[c]:\n                    for j in range(i):\n                        charSet[getIdx(s[j])] = False\n                    return True\n                charSet[c] = True\n            return False\n\n        def backtrack(i):\n            if i == len(arr):\n                return 0\n\n            res = 0\n            if not overlap(charSet, arr[i]):\n                res = len(arr[i]) + backtrack(i + 1)\n                for c in arr[i]:\n                    charSet[getIdx(c)] = False\n            return max(res, backtrack(i + 1))\n\n        return backtrack(0)\n"
+    },
+    {
+      "name": "Recursion (Bit Mask) - I",
+      "time": "O(m * n + 2^n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maxLength(self, arr: List[str]) -> int:\n        def getIdx(c):\n            return ord(c) - ord('a')\n\n        A = []\n        for s in arr:\n            cur = 0\n            valid = True\n            for c in s:\n                if cur & (1 << getIdx(c)):\n                    valid = False\n                    break\n                cur |= (1 << getIdx(c))\n\n            if valid:\n                A.append([cur, len(s)])\n\n        def dfs(i, subSeq):\n            if i == len(A):\n                return 0\n\n            res = dfs(i + 1, subSeq)\n\n            curSeq, length = A[i][0], A[i][1]\n            if (subSeq & curSeq) == 0:\n                res = max(res, length + dfs(i + 1, subSeq | curSeq))\n            return res\n\n        return dfs(0, 0)\n"
+    },
+    {
+      "name": "Recursion (Bit Mask) - II",
+      "time": "O(n * (m + 2^n))",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maxLength(self, arr: List[str]) -> int:\n        def getIdx(c):\n            return ord(c) - ord('a')\n\n        A = []\n        for s in arr:\n            cur = 0\n            valid = True\n            for c in s:\n                if cur & (1 << getIdx(c)):\n                    valid = False\n                    break\n                cur |= (1 << getIdx(c))\n\n            if valid:\n                A.append([cur, len(s)])\n\n        def dfs(i, subSeq):\n            res = 0\n            for j in range(i, len(A)):\n                curSeq, length = A[j][0], A[j][1]\n                if (subSeq & curSeq) == 0:\n                    res = max(res, length + dfs(j + 1, subSeq | curSeq))\n            return res\n\n        return dfs(0, 0)\n"
+    },
+    {
+      "name": "Dynamic Programming",
+      "time": "O(n * (m + 2^n))",
+      "space": "O(2^n)",
+      "code": "class Solution:\n    def maxLength(self, arr: List[str]) -> int:\n        dp = {0}\n        res = 0\n\n        for s in arr:\n            cur = 0\n            valid = True\n\n            for c in s:\n                bit = 1 << (ord(c) - ord('a'))\n                if cur & bit:\n                    valid = False\n                    break\n                cur |= bit\n\n            if not valid:\n                continue\n\n            next_dp = dp.copy()\n            for seq in dp:\n                if (seq & cur) or (seq | cur) in dp:\n                    continue\n                next_dp.add(seq | cur)\n                res = max(res, bin(seq | cur).count('1'))\n            dp = next_dp\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["ab","bcd","ef"]],"expected":5,"hidden":false},
+    {"args":[["xx","yzy"]],"expected":0,"hidden":false},
+    {"args":[["abcd","ae","bf","cg","dh"]],"expected":8,"hidden":false},
+    {"args":[["a"]],"expected":1,"hidden":true},
+    {"args":[["aa"]],"expected":0,"hidden":true},
+    {"args":[["a","a"]],"expected":1,"hidden":true},
+    {"args":[["un","iq","ue"]],"expected":4,"hidden":true},
+    {"args":[["cha","r","act","ers"]],"expected":6,"hidden":true},
+    {"args":[["abcdefghijklmnopqrstuvwxyz"]],"expected":26,"hidden":true},
+    {"args":[["abcdefghijklmnopqrstuvwxyz","a","zz"]],"expected":26,"hidden":true},
+    {"args":[["ab","cd","cde","cdef","efg","fgh","abxyz"]],"expected":11,"hidden":true},
+    {"args":[["aab","bcd","ef"]],"expected":5,"hidden":true},
+    {"args":[["abc","abc","abc"]],"expected":3,"hidden":true},
+    {"args":[["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p"]],"expected":16,"hidden":true},
+    {"args":[["ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab"]],"expected":2,"hidden":true},
+    {"args":[["ab","ba","cd","dc"]],"expected":4,"hidden":true},
+    {"args":[["im","g","mx","u","vlw","aj"]],"expected":9,"hidden":true},
+    {"args":[["l","d","lnzy","m","sjiwc","nisk","axwbu","tp","yumzk","mul"]],"expected":14,"hidden":true},
+    {"args":[["eqnc","jv","hzw","wdmpqc","baxv","atsu","wexr","hdrou","qz","wh","rc","ypkqi"]],"expected":16,"hidden":true},
+    {"args":[["gqz","efl","jf","d","s","h","d","dzo","oli","gek","j","coj","r","z","g","ev"]],"expected":14,"hidden":true},
+    {"args":[["ekug","wgks","lzbp","ok","t","qsci","za","aln","xc","tbeq","u","isc","ysbv","e","yhj","djq"]],"expected":17,"hidden":true},
+    {"args":[["debc","gur","hufim","q","a","juxpg","zfo","txeklgo","lwc","psiawn","lnap","gpsn","e","qrlzvc","lisgo","liyur"]],"expected":18,"hidden":true}
+  ]
+}

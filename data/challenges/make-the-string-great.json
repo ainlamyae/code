@@ -1,0 +1,93 @@
+{
+  "id": 1544,
+  "title": "Make the String Great",
+  "difficulty": "Easy",
+  "description": [
+    "You are given a string `s` of upper-case and lower-case English letters. Two neighbouring characters form a bad pair when they are the same letter in different cases, such as `aA` or `Aa`. Two equal characters like `aa` are not a bad pair.",
+    "Keep removing bad pairs, one at a time, until none is left; a removal can bring two characters together that form a new bad pair. Return the string that remains. It is the same whatever order you choose, and it may be empty."
+  ],
+  "examples": [
+    {
+      "input": "s = \"dDxyYXe\"",
+      "output": "\"e\"",
+      "explanation": "Removing `dD` and `yY` leaves `xXe`, where `xX` can go as well."
+    },
+    {
+      "input": "s = \"aBc\"",
+      "output": "\"aBc\"",
+      "explanation": "No two neighbours are the same letter."
+    },
+    {
+      "input": "s = \"kK\"",
+      "output": "\"\"",
+      "explanation": "The only pair is removed, which leaves the empty string."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 100`",
+    "`s` contains only upper-case and lower-case English letters"
+  ],
+  "function": "makeGood",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def makeGood(self, s: str) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "After a removal, only the characters on both sides of the gap can form a new bad pair.",
+    "Build the result from left to right. With which character of the result can the next one clash?",
+    "Use a stack: if the next character and the top are the same letter in different cases, pop; otherwise push."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def makeGood(self, s: str) -> str:\n        n = len(s)\n        i = 0\n        while i < n:\n            if i and s[i] != s[i - 1] and s[i].lower() == s[i - 1].lower():\n                s = s[:i - 1] + s[i + 1:]\n                n -= 2\n                i -= 2\n            i += 1\n        return s\n"
+    },
+    {
+      "name": "Stack - I",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def makeGood(self, s: str) -> str:\n        def lower(c):\n            if ord(c) < ord('a'):\n                return chr(ord('a') + ord(c) - ord('A'))\n            return c\n\n        stack = []\n        i = 0\n        while i < len(s):\n            if stack and stack[-1] != s[i] and lower(stack[-1]) == lower(s[i]):\n                stack.pop()\n            else:\n                stack.append(s[i])\n            i += 1\n        return \"\".join(stack)\n"
+    },
+    {
+      "name": "Stack - II",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def makeGood(self, s: str) -> str:\n        stack = []\n        for i in range(len(s)):\n            if stack and abs(ord(s[i]) - ord(stack[-1])) == 32:\n                stack.pop()\n            else:\n                stack.append(s[i])\n        return \"\".join(stack)\n"
+    },
+    {
+      "name": "Two Pointers",
+      "time": "O(n)",
+      "space": "O(1) or O(n) depending on the language",
+      "code": "class Solution:\n    def makeGood(self, s: str) -> str:\n        l = 0\n        s = list(s)\n        for r in range(len(s)):\n            if l > 0 and abs(ord(s[r]) - ord(s[l - 1])) == 32:\n                l -= 1\n            else:\n                s[l] = s[r]\n                l += 1\n        return ''.join(s[:l])\n"
+    }
+  ],
+  "testcases": [
+    {"args":["dDxyYXe"],"expected":"e","hidden":false},
+    {"args":["aBc"],"expected":"aBc","hidden":false},
+    {"args":["kK"],"expected":"","hidden":false},
+    {"args":["s"],"expected":"s","hidden":true},
+    {"args":["aa"],"expected":"aa","hidden":true},
+    {"args":["Aa"],"expected":"","hidden":true},
+    {"args":["leEeetcode"],"expected":"leetcode","hidden":true},
+    {"args":["abBAcC"],"expected":"","hidden":true},
+    {"args":["aAa"],"expected":"a","hidden":true},
+    {"args":["aAaA"],"expected":"","hidden":true},
+    {"args":["AAaa"],"expected":"","hidden":true},
+    {"args":["zZyYxXw"],"expected":"w","hidden":true},
+    {"args":["abcdDCBAe"],"expected":"e","hidden":true},
+    {"args":["Pp"],"expected":"","hidden":true},
+    {"args":["mC"],"expected":"mC","hidden":true},
+    {"args":["bBbbB"],"expected":"b","hidden":true},
+    {"args":["aaAaAAAAaa"],"expected":"","hidden":true},
+    {"args":["BaBBaBbAabaaaaBABaAB"],"expected":"BaBBabaaaaBABB","hidden":true},
+    {"args":["BAbAABbaBaAbabBAbbBBaBABBAbbaBaABbBaBabB"],"expected":"BAABBAbbaBBaBa","hidden":true},
+    {"args":["AAAaAABbbBbaBAABaBbABBbBbabBaAAAabaaaaBabAbaAbbaAAbAbbBbBBaabBbBAbabABaAaBAaABBABAaBbBabAAabaabbABbA"],"expected":"AAAAbaBAABaaaaBabAbbbAbbabABaBABBABBabAbaabbAA","hidden":true},
+    {"args":["aaaAaaAaAaaAaAaAAAaAAAaaaAaAAaAaAAAaaaaaaaaAAAAAAaAaAaaAaAaAaaAaAaaaAAAaAAaaAaaaAaaaaAaaAaaaaAAAAAAa"],"expected":"aaaaaaaa","hidden":true},
+    {"args":["XZyxxxyZzyYYyYxxyzYxyXzzZYZyyXzXyXXyxyxYxZzZyXYyxyXyzyXyxzzzzxXXxXYxyzxZxxZxyyYYXxzyxzZXXXXyyxZzzyXX"],"expected":"XZyxxxxxyzYxyXzYZyyXzXyXXyxyxYxZyyXyzyXyxzzzzXYxyzxZxxZxzyXXXyyxzyXX","hidden":true},
+    {"args":["abCdEfGhiJabCdEfGhiJabCdEfGhiJabCdEfGhiJabCdEfGhiJjIHgFeDcBAjIHgFeDcBAjIHgFeDcBAjIHgFeDcBAjIHgFeDcBA"],"expected":"","hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv"],"expected":"abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv","hidden":true}
+  ]
+}

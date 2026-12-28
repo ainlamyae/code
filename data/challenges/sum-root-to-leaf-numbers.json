@@ -1,0 +1,90 @@
+{
+  "id": 129,
+  "title": "Sum Root to Leaf Numbers",
+  "difficulty": "Medium",
+  "description": [
+    "Every node of a binary tree holds one digit from `0` to `9`. Walk from the root down to a leaf and write the digits next to each other: this gives a decimal number. For example, the path `4`, `0`, `7` stands for `407`.",
+    "Given the `root`, return the sum of the numbers of all paths from the root to a leaf. A leaf is a node without children. Leading zeros have no effect on a number. The answer fits into a signed 32-bit integer."
+  ],
+  "examples": [
+    {
+      "input": "root = [2,5,1,null,3]",
+      "output": "274",
+      "explanation": "The leaves are `3` and `1`, and their paths give `253 + 21 = 274`."
+    },
+    {
+      "input": "root = [0,4,0]",
+      "output": "4",
+      "explanation": "The paths `0`, `4` and `0`, `0` stand for the numbers `4` and `0`."
+    }
+  ],
+  "constraints": [
+    "The tree has between `1` and `1000` nodes.",
+    "`0 <= Node.val <= 9`",
+    "The depth of the tree is at most `10`."
+  ],
+  "function": "sumNumbers",
+  "params": [
+    "root"
+  ],
+  "types": {
+    "args": [
+      "TreeNode"
+    ]
+  },
+  "starterCode": "from typing import Optional\n\n\n# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def sumNumbers(self, root: Optional[TreeNode]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "If you have the number of the path down to a node, how do you get the number for its child?",
+    "Going down one level multiplies the number by ten and adds the new digit.",
+    "Add a number to the total only at a leaf. A node with one child is not the end of a path."
+  ],
+  "solutions": [
+    {
+      "name": "Depth First Search",
+      "time": "O(n)",
+      "space": "O(h) for recursion stack",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def sumNumbers(self, root: TreeNode) -> int:\n        def dfs(cur, num):\n            if not cur:\n                return 0\n\n            num = num * 10 + cur.val\n            if not cur.left and not cur.right:\n                return num\n            return dfs(cur.left, num) + dfs(cur.right, num)\n\n        return dfs(root, 0)\n"
+    },
+    {
+      "name": "Breadth First Search",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def sumNumbers(self, root: TreeNode) -> int:\n        res = 0\n        q = deque([(root, 0)])\n        while q:\n            cur, num = q.popleft()\n            num = num * 10 + cur.val\n            if not cur.left and not cur.right:\n                res += num\n                continue\n\n            if cur.left:\n                q.append((cur.left, num))\n            if cur.right:\n                q.append((cur.right, num))\n\n        return res\n"
+    },
+    {
+      "name": "Iterative DFS",
+      "time": "O(n)",
+      "space": "O(h)",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def sumNumbers(self, root: Optional[TreeNode]) -> int:\n        res = 0\n        stack = []\n        cur, num = root, 0\n\n        while cur or stack:\n            if cur:\n                num = num * 10 + cur.val\n                if not cur.left and not cur.right:\n                    res += num\n\n                stack.append((cur.right, num))\n                cur = cur.left\n            else:\n                cur, num = stack.pop()\n\n        return res\n"
+    },
+    {
+      "name": "Morris Traversal",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def sumNumbers(self, root: Optional[TreeNode]) -> int:\n        res = 0\n        cur = root\n        num = 0\n        power = [1] * 10\n        for i in range(1, 10):\n            power[i] *= power[i - 1] * 10\n\n        while cur:\n            if not cur.left:\n                num = num * 10 + cur.val\n                if not cur.right:\n                    res += num\n                cur = cur.right\n            else:\n                prev = cur.left\n                steps = 1\n                while prev.right and prev.right != cur:\n                    prev = prev.right\n                    steps += 1\n\n                if not prev.right:\n                    prev.right = cur\n                    num = num * 10 + cur.val\n                    cur = cur.left\n                else:\n                    prev.right = None\n                    if not prev.left:\n                        res += num\n                    num //= power[steps]\n                    cur = cur.right\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[2,5,1,null,3]],"expected":274,"hidden":false},
+    {"args":[[0,4,0]],"expected":4,"hidden":false},
+    {"args":[[0]],"expected":0,"hidden":true},
+    {"args":[[7]],"expected":7,"hidden":true},
+    {"args":[[1,2,3]],"expected":25,"hidden":true},
+    {"args":[[4,9,0,5,1]],"expected":1026,"hidden":true},
+    {"args":[[1,0]],"expected":10,"hidden":true},
+    {"args":[[1,null,0]],"expected":10,"hidden":true},
+    {"args":[[0,0,0,1]],"expected":1,"hidden":true},
+    {"args":[[1,2,null,3,null,4]],"expected":1234,"hidden":true},
+    {"args":[[1,null,2,null,3,null,4,null,5]],"expected":12345,"hidden":true},
+    {"args":[[9,9,9,9,9,9,9]],"expected":3996,"hidden":true},
+    {"args":[[0,1,null,2,3]],"expected":25,"hidden":true},
+    {"args":[[2,1,null,4,null,7,null,4,null,8,null,3,null,6,null,4,null,7]],"expected":2147483647,"hidden":true},
+    {"args":[[4,3,null,9,1,null,null,5,0,null,0,0]],"expected":86689,"hidden":true},
+    {"args":[[0,8,6,null,null,5,7,0,7,null,0,4,null,null,9,null,9,9,null,6,null,2]],"expected":197945,"hidden":true},
+    {"args":[[6,3,5,1,3,9,6,9,3,null,7,1,null,6,4,null,8,null,null,null,null,null,7,0,5,9,6,null,4,null,0,null,null,2,null,null,3,5,null,9,null,null,2,5,6,3,null,null,null,null,null,null,4]],"expected":92669632,"hidden":true},
+    {"args":[[0,0,0,1,6,6,3,8,0,4,9,8,3,7,9,8,null,6,4,2,7,null,9,8,3,5,8,0,6,9,6,null,null,null,null,null,null,null,null,null,null,null,null,null,6,5,9,9,1,7,3,4,0,6,2,null,6,null,4,2,1,9,0,null,null,5,4,6,8,4,2,null,null,7,null,null,null,4,null,7,null,2,7,null,null,null,null,8,null,0,4,null,null,8,null,null,null,null,null,1,9,6,null,null,null,null,1,5,1,null,null,7,null,0,2,8,2,1,6,null,4,null,9,4,3,null,null,null,null,null,null,null,null,null,null,null,8,null,3]],"expected":64522775,"hidden":true},
+    {"args":[[0,0,0,0,0,0,0,3,5,5,3,0,0,0,2,null,9,7,5,0,4,9,8,4,1,3,0,2,6,5,4,7,0,null,null,null,6,1,4,6,3,3,8,9,6,9,4,0,0,2,7,2,5,1,9,3,8,8,2,2,6,null,2,null,null,9,5,3,2,2,9,null,null,1,2,0,9,4,4,5,0,2,0,1,7,6,6,4,2,6,6,5,7,5,4,7,2,4,0,4,3,0,7,null,null,0,0,1,9,7,0,3,2,6,9,null,null,null,6,3,null,9,9,null,4,null,2,null,null,null,null,null,null,3,null,null,2,1,null,null,null,5,5,null,null,null,1,1,null,8,3,3,5,8,8,7,1,6,9,5,2,2,9,1,5,2,7,9,1,7,6,3,1,1,4,5,6,5,9,5,6,8,9,null,9,1,3,6,5,8,7,5,1,7,5,0,3,4,6,2,3,4,8,9,0,2,9,4,0,null,null,null,1,null,null,4,9,1,2,8,7,null,9,null,null,3,7,null,6,0,2,null,null,null,null,7,5,8,4,6,1,9,6,2,8,3,6,7,1,9,5,8,8,2,0,3,3,0,5,null,3,3,8,8,6,8,6,2,3,0,3,8,8,0,2,8,1,0,2,8,4,3,5,5,2,1,4,6,5,9,0,8,0,7,0,5,4,4,6,4,6,7,null,null,null,4,null,1,9,0,1,6,1,3,1,0,3,7,1,3,null,5,3,4,4,7,7,null,8,9,8,3,7,6,1,0,1,4,9,7,3,4,6,2,9,6,6,7,3,3,7,0,4]],"expected":16204182,"hidden":true},
+    {"args":[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,9,9,7,5,8,8,7,3,1,7,2,6,8,4,2,0,8,0,0,4,6,4,9,2,6,4,6,6,9,5,4,9,7,4,3,6,4,8,9,4,6,0,5,8,3,5,9,5,9,6,9,6,0,8,4,2,6,0,0,6,0,4,4,6,7,0,5,2,3,0,9,0,0,3,0,4,1,4,9,7,0,9,3,9,6,7,3,1,6,7,3,7,4,4,9,4,9,8,4,0,2,4,8,9,8,0,5,4,2,3,8,1,2,9,7,7,7,8,8,5,4,1,6,4,4,1,6,3,7,3,5,3,7,9,4,8,3,1,7,5,5,4,7,9,2,0,2,6,6,6,1,6,2,2,5,3,7,1,4,4,9,3,5,3,2,2,5,7,8,1,5,4,5,8,5,3,0,6,1,1,5,3,5,1,8,4,1,8,4,3,9,6,7,7,8,6,8,8,2,4,8,8,6,7,6,9,5,1,7,7,2,0,4,2,8,4,0,6,4,1,3,0,2,1,6,3,3,null,8,null,null,3,3,9,6,2,2,4,4,6,0,null,8,9,2,8,2,4,8,6,1,6,8,8,9,7,9,9,1,2,1,7,3,7,4,7,1,9,2,9,9,5,4,1,8,8,6,2,6,0,4,3,6,2,6,1,6,2,4,6,8,6,0,1,5,4,5,1,3,0,8,2,7,3,4,6,7,8,4,1,9,7,null,null,5,4,8,4,3,9,1,1,9,3,4,2,7,0,1,0,0,8,8,4,2,6,9,8,2,4,5,5,2,1,7,5,6,4,7,5,7,5,5,8,2,3,4,2,5,1,0,6,6,6,9,9,7,5,4,3,1,1,2,8,0,1,4,1,7,7,9,5,8,null,6,5,6,2,5,6,8,2,0,8,3,1,4,0,5,2,3,6,null,7,9,null,6,2,9,6,6,6,7,4,1,null,5,3,1,3,3,8,8,null,3,3,7,0,1,8,6,6,1,1,6,4,0,9,null,5,9,4,1,8,3,8,8,6,6,5,1,3,0,6,1,3,6,4,4,0,6,6,4,2,null,5,7,null,null,6,3,0,null,2,6,8,2,8,5,4,8,null,9,null,6,8,5,null,3,3,5,8,7,null,null,7,3,9,8,7,6,8,3,9,7,2,1,9,0,4,4,7,4,4,8,7,9,2,6,8,0,5,6,3,1,2,4,9,4,1,8,8,3,9,2,null,6,2,null,7,4,6,2,9,6,8,1,0,5,2,3,0,2,0,1,5,3,1,7,6,2,0,7,3,9,0,6,7,4,1,4,5,6,5,0,1,2,9,2,4,7,1,1,8,9,0,7,3,8,1,7,9,4,4,6,2,9,4,2,2,4,0,4,6,2,8,5,null,4,0,4,0,9,7,7,4,5,9,9,1,9,6,9,1,6,9,2,null,null,3,5,null,null,null,null,8,null,2,3,null,null,null,null,7,7,null,null,1,7,9,0,3,2,5,8,2,4,5,3,null,null,6,5,4,4,7,2,0,9,7,8,6,9,9,2,6,8,5,7,9,1,5,5,7,6,7,8,3,4,5,4,4,2,null,3,4,9,8,4,1,0,4,9,1,8,4,9,4,7,5,4,8,7,5,8,1,2,4,1,8,5,3,5,6,1,1,7,7,7,9,4,1,2,6,3,6,2,8,7,6,3,1,4,6,6,0,8,0,8,7,0,9,9,5,7,9,7,6,4,1,4,5,null,9,5,null,5,0,8,7,7,9,2,9,null,5,null,8,2,0,9,2,2,7,6,8,9,5,9,2,4,0,9,4,5,3,5,5,3,3,8,9,null,4,null,9,null,8,1,2,4,6,2,5,9,5,3,3,1,7,3,8,8,8,4,4,3,0,8,6,4,6,8,4,3,3,1,7,5,5,5,2,4,0,5,2,null,null,null,2,null,3,0,3,1,5,1,2,8,8,0,8,1,9,8,null,null,0,8,6,null,0,5,8,2,7,3,4,0,8,4,5,2,3,5,8,5,9,9,6,4,1,6,3,6,1,5,3,0,9,2,3,1,7,9,9,7,6,3,4,2,3,6,1,1,3,6,null,4,1,5,7,null,1,null,2,null,9,null,null,null,null,0,null,1,null,3,null,4,5,9,5,6,null,null,null,null,null,null,0,0,5,1,0,null,2]],"expected":267678302,"hidden":true}
+  ]
+}

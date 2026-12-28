@@ -13,7 +13,7 @@ page shows are a separate thing: they are in the challenge file, under "solution
 
 --data checks that data/manifest.json, data/categories.json and data/assessment.json fit
 together and agree with the challenge files: every category a problem or a curve names
-exists, slugs and ids are unique, every difficulty is listed, every link and AI site is complete, each
+exists, slugs and ids are unique, every difficulty and list is listed, every link and AI site is complete, each
 problem's id, title and difficulty match its challenge file, every challenge in the
 assessment pool has a file, every image a statement shows exists, every solution has a name,
 time, space and code that compiles, and sitemap.xml lists exactly the home page, the roadmap, every
@@ -168,13 +168,15 @@ def check_data():
         if "ask" in a and "{prompt}" not in a["ask"]:
             fail("ai site %r: ask must contain {prompt}" % a.get("key"))
     for p in items:
-        for k in ("slug", "title", "category", "difficulty"):
+        for k in ("slug", "title", "category", "list", "difficulty"):
             if not p.get(k):
                 fail("problem %r has no %s" % (p.get("slug"), k))
         if p.get("category") not in cat_slugs:
             fail("problem %r: category %r is not a category slug" % (p.get("slug"), p.get("category")))
         if p.get("difficulty") not in manifest["difficulties"]:
             fail("problem %r: difficulty %r is not in difficulties" % (p.get("slug"), p.get("difficulty")))
+        if p.get("list") not in manifest["lists"]:
+            fail("problem %r: list %r is not in lists" % (p.get("slug"), p.get("list")))
         if p.get("slug") in files:
             ch = load("data", "challenges", p["slug"] + ".json")
             for k in ("id", "title", "difficulty"):

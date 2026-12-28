@@ -1,0 +1,74 @@
+{
+  "id": 1750,
+  "title": "Minimum Length of String after Deleting Similar Ends",
+  "difficulty": "Medium",
+  "description": [
+    "You are given a string `s` made only of the letters `a`, `b` and `c`. As often as you like, you may shorten it with this operation:",
+    "- Choose a non-empty prefix in which all letters are equal.\n- Choose a non-empty suffix in which all letters are equal, and equal to the letter of the prefix.\n- The prefix and the suffix must not share any position. Delete both.",
+    "Return the smallest length the string can have after any number of operations, possibly none. The string may disappear completely, giving `0`."
+  ],
+  "examples": [
+    {
+      "input": "s = \"aabcbba\"",
+      "output": "1",
+      "explanation": "Delete the prefix `aa` and the suffix `a` to get `bcbb`, then the prefix `b` and the suffix `bb`. Only `c` is left, and a single letter cannot supply both a prefix and a suffix."
+    },
+    {
+      "input": "s = \"abbc\"",
+      "output": "4",
+      "explanation": "The first and last letters differ, so no operation is possible."
+    },
+    {
+      "input": "s = \"cbbc\"",
+      "output": "0",
+      "explanation": "Remove the outer `c` letters, then split `bb` into a prefix `b` and a suffix `b`."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 10^5`",
+    "`s` contains only `'a'`, `'b'` and `'c'`"
+  ],
+  "function": "minimumLength",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def minimumLength(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "An operation is possible only while the two ends hold the same letter.",
+    "When you remove a letter from the ends, is there any reason to leave some copies of it behind?",
+    "Move two pointers inwards. While the ends match, skip the whole run of that letter on both sides, and take care when a single letter or nothing remains."
+  ],
+  "solutions": [
+    {
+      "name": "Greedy + Two Pointers",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def minimumLength(self, s: str) -> int:\n        l, r = 0, len(s) - 1\n\n        while l < r and s[l] == s[r]:\n            tmp = s[l]\n            while l <= r and s[l] == tmp:\n                l += 1\n            while l <= r and s[r] == tmp:\n                r -= 1\n        return r - l + 1\n"
+    }
+  ],
+  "testcases": [
+    {"args":["aabcbba"],"expected":1,"hidden":false},
+    {"args":["abbc"],"expected":4,"hidden":false},
+    {"args":["cbbc"],"expected":0,"hidden":false},
+    {"args":["a"],"expected":1,"hidden":true},
+    {"args":["ab"],"expected":2,"hidden":true},
+    {"args":["aa"],"expected":0,"hidden":true},
+    {"args":["aaa"],"expected":0,"hidden":true},
+    {"args":["aba"],"expected":1,"hidden":true},
+    {"args":["abca"],"expected":2,"hidden":true},
+    {"args":["bbbbbbb"],"expected":0,"hidden":true},
+    {"args":["aabccabba"],"expected":3,"hidden":true},
+    {"args":["abcabcabca"],"expected":8,"hidden":true},
+    {"args":["acbca"],"expected":1,"hidden":true},
+    {"args":["caabbaac"],"expected":0,"hidden":true},
+    {"args":["ccacbbbcacc"],"expected":0,"hidden":true},
+    {"args":["bbabccabaab"],"expected":3,"hidden":true},
+    {"args":["acabab"],"expected":6,"hidden":true},
+    {"args":["bbcbaabab"],"expected":6,"hidden":true},
+    {"args":["bccbabbbbaaaabbbaaaabbbbaaaacbabcbabaaabbaaaabaaaabcbbbb"],"expected":6,"hidden":true},
+    {"args":["cccaaaccccbbccbaaccccbccabbbbccccaaaabbbbcccbbbbcccbbbbaabbbacaaabbbbbbacccabaabcbbbccbaacccbbbaaccbbbcaaaabbbbcccbbbbcaaacccc"],"expected":0,"hidden":true},
+    {"args":["aaccbbbbccccaaaccccbaaaabaccccbbcccaaabaccbbaabaaabbbbcbbbbccccaaccbbaaaaccabbcccbbbaaaccbaaaabbbcaaacbcaaaabbccbbacccbbbaaabccccbbbbaaabbbcccaabbaaacaaaabbbcccbaabbbbcaccccabbaacaabbbaaabcbbbcbbcabbcccbbaaaabbbaaccccbbbaccbbbccabbccbbbbccaaacaaaaccccaaabbbbaaaabbbaaaabbbbaabbaacccaaacbbabbbaaacccacccbbbaaaabaaaaccaaaccccbaaaccbbaaacccbbbaaaacaaacacccaacbbbbaaaccbbcccbbcccaaabbaaabbcccbbaaabbccccabbccccbaabbbbccaaaccbbbaabcccbbaabbbbaaaabcaacaaccaaaacccaabbbaaabbbbcabbacccbaaaaccccbcaaaacccbbbbcaaccccaabbbaaacbbaaacccbbbacccaaaaccccbaccbbbccccaccaabaabaabbbccbbcccbccbbbbccccbbbbaaabbbccccbbbbaaaabbbcbbbbabbbbcccbbbcbbacccbbbbccccbbbaaaacaabccaaaabaacbccaacbbbbaaaabbbbaaaccccbbbbaaabbbbaaccaabbbbaaaaccccbbbbcccaaabbbbaaabbbcccaababbbcbbaaaccccaaababcccbacccaaabbbccbccccaaabaacbbbaaaacaaabbaacccaaccccaaabcaaaacccbbbbaaaabaaaccccabccccbccccbbbaacbbbaaaaccacccbbbbccbbbbcccacaacccabbbbaaaabbbbaaabbcbbaccccaaaabbbbaccccbbccccaaaabbbbccbbcccbbbccccbaaabccbbbbabccccaccaaaabbaaacaaaacbbbaaabccbccaccccbaaaaccccbabbbbcccaccccaaccbaaaabbcbccccbbbbcbbbcbbbbabbbcaaaacccaaabbaaaacccbbbaacccaacbbbacacccaaaabccbbabbbacccacbabbcccbbbcaaccccaaaabbbbcaaaaccccbbbcccacccbbccbcaaabbbcaaabbcccaacccbbbbaaaabbaaaabbcbbbbacccbccccbaacccabbbaabbbbabbbaccbbbaabbaaacabbcbbccaaabaababbbccbbcccbbbbccbbacccbbbbcccbbbbccaaabbaabbbcccbbbbaaaaccccaaabbbbaacccbcacccaaabbbabbbaabbbccccbbaaabbacccaaabbccaccccaaaccaaacbbbbcaabbbcccbaaabbbbaaacccaaacbbccabccccaaaabbbbaaacccaaacccaabbbaaaabbccbbbbcccaaabbbccccbbaaabbbccccbbbbccaccbbcbbbbcccbbacccbaaaaccccaaccccbbaabbbbabbbbcccbccccbbbbccbbaaaabbbcccbbbccaabbbccccbbbccaaaccbbbaccaaaacaccbbbaabbaaaaccbbccaaaabccbbcbaabbbccacbbbcccbbbbccaabccccabccccaaacaaacaaaabbbaaacaaaacbbbbccccbaaabbbabbbbaaabbbbcbbbbaaaccccbbcccbbbbccccbaaaacccbbaaaaccccbbaaacccbacbabaabbccccaaabbbaaaaccccaabbbbcccaabbbcccaaacaaaacccaaaaccccaabbbaaabbaaccccbaaaabbbcbbbbcaaabbbcacaaaabaaaabaaacacccbbbaaaccaaacccbbbaabbbaabbbaaccaaaccccabcbbbbaccbbbcccabbccccaababbabaaaccaaaccccbbbaaaabbaaabbbaaaabccccaaccccaaabbaaaabbbbaabbbbaabbbbaaccccbbccccbbaabcaacaaabbccccbbbbcbccbcccbbbbcabbbaaaabbbbaabaaaabbcbabbbaccccbbbbaccaaccccbbbbcccbbaccbbbbaaaabbcacbaaabbbccccaaccccbbbaccccbbaabbbaaabbbbcccabbccccbbbcaaaabaabbbbcccaaaaabccabaaaaccccbbbbaaabaacbbbbcccbbaaacbbbbaabbaaaabbcaaabbccccaaaacccbbbaaaabbbbcaaaaccbabcccaaabbbccbbbbcccaaaccccaaaabbbccccaaaabbbbaaaabbbbccbaabbbbaaabbbaaabbbaaacbccccbbccbcccbccbbbbaaacccaaaaccccbbbbaaabbbbcccbbbbcccaaabbaaaabbbbabbbaabaacccaacccbbaaaabbbbaabaaaabccccaaaccccabaabbbbaaaabbacccbaaaacbbbcccaabccbbbbacccaaccccabbbbaabbbbaabbcaaaccaabbbcaaacabbbbabbbbaaaaccccaaaacccbbbbacccbbbbccbbbbaabbbbccccaaaabbbbabbbbaaaacaccaaaccccaaccbaaccbbbbaaccccaaabaacccbaabbbabbccccaaabbbbcabcccabcccabccbbbbccbbbbcaaabbbbcbbbaaaabbababcccbbccaccccabbaaccaccccaaaaccbbbbaaccccbbaaccbbbbcccbbccccaaaacbaabbbbccccbbbccbbaaaaccbcccaabbaabbbccccaaccccacccaaabbcaaaacccbbbcbaaccbbbbcccbbbabbbbcbbbcccbbbbcccbbaaaabbaabbbccaaaacccaaabbbbccccaabccbbbbccbbbbccccacbbbbccbaabbbccccbbaaccbccbaaaabbbaaaaccaccccabbbbaaaacccbaaccccbbbbccccaacccaaabbbbabbbccccbbbaaacccbccccaaaccccaaaacaacccbaccaabbaabbbbccbbbbaabbbaabaccccaacccbbcccaaabacaabbbccbbaabbbbaacccbcccbbbbcccaaaabccccbccccbbbcbbbabbaabbbbaaaccbcbbaacaaabbbbaaaabbcccaabbbababaaccaaabbbbcbbbccccaaabbcccbbbaaaabbaabccccaaaccbbbaccbbbaaaacccbccccbbbbccaaaacccbbbbccaaaaccccbbbacccaaaccbbbccbbaabccacccaaabbbbaabbcbbbaaaccaaacccaaabbccaaacaaabcccaaabbaaacacccbbbabcccbbccccbcccbbbbcbbbabbbccaaaaccaccbbaaaabbcccaaabbccaacccbbccbaabcccacccaaaabbbaaacccaaccbbbbaabbccbbaabbcccbbbccbcccbbbaaaaccccbbcccabacaabccbbaabbabbbbaaaccaaaacaaaaccbccccbbbccaaccccaabccabbbbcccbbbbcccbaaaccaaababccccaaaaccccbbaaacaaaacccaaaabaaaacccabbbbcccaaaabbaacccbbbbcccbaaaccaabbbccbaaabbbaaacaaabcbbbbaabaaacbbbbaabbaaccccbbcccaaabaaaccccaaabbbaaabccaaaabbabbbbccccaccccbbbcaaaabbbbaaccccbaacaaaabbbbcccbbbccaabbbbccccbbbbcccbbbabbbcccbaabbbccccbbbabcbcbbbccbbbbccbbbbaaaabaaabbbaaaaccaacccbbbbcccaaaabcccaaacccaabbbcccaaabccccaaaabbaaaaccccaaaccccbccacccbbbcaabbcabbbbaacccbaaaabbbbacccaaaacccaccccacbbbbaaabbabbbbccccbabbbbccccaaaaccbbbbaaaabbcccbacbbbbabcccbbaaaabbbbaaccccbccbbbbccccaaabcaaaccaaaaccaccccabbbbccaaabccccabbbbccccaccccaaaabbbaaaabbbbcccaaaacccaaabbabbbccaaaaccccaaabbbaaababbbaaaabbaaaaccccaaccacbbbcbbbaaaaccccbbbccabbbccaaabbbbabccccbbaaaccccbbbccccbbbbccccbbaaaabbaacccaaabbaaaccccaaacbabccbbaaacccabbbaaacccbbaaaabccccbbbabcccaaaabbcbbacbccccaaaccbaabbbbcaabbbcccbbaacaaabbbcccaacccbccccbbabbbbaaaabccccaaabbbaaccccbccaabbbbabbbccaaaacbbbcccaa"],"expected":3,"hidden":true},
+    {"args":["ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababa"],"expected":1,"hidden":true}
+  ]
+}

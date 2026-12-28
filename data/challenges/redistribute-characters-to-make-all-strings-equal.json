@@ -1,0 +1,74 @@
+{
+  "id": 1897,
+  "title": "Redistribute Characters to Make All Strings Equal",
+  "difficulty": "Easy",
+  "description": [
+    "You are given an array of strings `words`. In one operation you take any character out of one non-empty string and insert it at any place in another string of the array.",
+    "Return `true` if some number of operations (possibly zero) makes all strings in `words` equal, and `false` otherwise."
+  ],
+  "examples": [
+    {
+      "input": "words = [\"aab\",\"b\"]",
+      "output": "true",
+      "explanation": "Move one `a` to the front of the second string: both become `ab`."
+    },
+    {
+      "input": "words = [\"ab\",\"ac\"]",
+      "output": "false",
+      "explanation": "There is only one `b`, so it cannot be shared between two equal strings."
+    }
+  ],
+  "constraints": [
+    "`1 <= words.length <= 100`",
+    "`1 <= words[i].length <= 100`",
+    "`words[i]` consists of lowercase English letters."
+  ],
+  "function": "makeEqual",
+  "params": [
+    "words"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def makeEqual(self, words: List[str]) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Characters can go anywhere, so where they start does not matter.",
+    "If all strings are equal in the end, how many copies of each letter does every string hold?",
+    "The total count of every letter must be divisible by the number of strings."
+  ],
+  "solutions": [
+    {
+      "name": "Frequency Count (Hash Map)",
+      "time": "O(n * m)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def makeEqual(self, words: List[str]) -> bool:\n        char_cnt = defaultdict(int)\n\n        for w in words:\n            for c in w:\n                char_cnt[c] += 1\n\n        for c in char_cnt:\n            if char_cnt[c] % len(words):\n                return False\n        return True\n"
+    },
+    {
+      "name": "Frequency Count (Array)",
+      "time": "O(n * m)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def makeEqual(self, words: List[str]) -> bool:\n        freq = [0] * 26\n        flag = 0\n        n = len(words)\n\n        for w in words:\n            for c in w:\n                i = ord(c) - ord('a')\n                if freq[i] != 0:\n                    freq[i] += 1\n                    if freq[i] % n == 0:\n                        flag += 1\n                else:\n                    freq[i] += 1\n                    if freq[i] % n != 0:\n                        flag -= 1\n                freq[i] %= n\n\n        return flag == 0\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["aab","b"]],"expected":true,"hidden":false},
+    {"args":[["ab","ac"]],"expected":false,"hidden":false},
+    {"args":[["a"]],"expected":true,"hidden":true},
+    {"args":[["ab","a"]],"expected":false,"hidden":true},
+    {"args":[["a","a"]],"expected":true,"hidden":true},
+    {"args":[["abc","aabc","bc"]],"expected":true,"hidden":true},
+    {"args":[["a","b"]],"expected":false,"hidden":true},
+    {"args":[["aaa","aaa","aaa"]],"expected":true,"hidden":true},
+    {"args":[["aa","bb"]],"expected":true,"hidden":true},
+    {"args":[["aabb","a","b"]],"expected":true,"hidden":true},
+    {"args":[["aaaa","a"]],"expected":false,"hidden":true},
+    {"args":[["xyz"]],"expected":true,"hidden":true},
+    {"args":[["caaaaa","aaaaaaaaa","a","bbb","bbbbbbbbb","bbb","cc","cccccccccccc","ccccccc","ccccccc","cc","cccc","c","cccccccc","c"]],"expected":true,"hidden":true},
+    {"args":[["bhbhh","hehbhbb","bhhhb","hhheeeb"]],"expected":true,"hidden":true},
+    {"args":[["jhbhh","hehbhbb","bhhhb","hhheeeb"]],"expected":false,"hidden":true},
+    {"args":[["cecfaghgheggh","gedfhcgge","dgggchhcg","ghccgfgceagfaf","ffhffggefadd","ghgafhde","hgffhffdfdghfda","chgfghe","ghdhhhadagfg","gcagegahefg"]],"expected":true,"hidden":true},
+    {"args":[["jecfaghgheggh","gedfhcgge","dgggchhcg","ghccgfgceagfaf","ffhffggefadd","ghgafhde","hgffhffdfdghfda","chgfghe","ghdhhhadagfg","gcagegahefg"]],"expected":false,"hidden":true},
+    {"args":[["deeef","fcdcce","fccccd","ce","ffcec","ecdecccedf","ecc","cfefccd","eedcfccc","cffee","ecdee","ceeee","ceecdff","ecedfc","ceecde","ecdeec","cddddcfe","dffdccec","fccceed","ecefd","eccdeccd","eecfcd","fdeceeff","deceed","efeed","cfdecf","fee","ceecee","fefcd","ccdcfec"]],"expected":true,"hidden":true},
+    {"args":[["jeeef","fcdcce","fccccd","ce","ffcec","ecdecccedf","ecc","cfefccd","eedcfccc","cffee","ecdee","ceeee","ceecdff","ecedfc","ceecde","ecdeec","cddddcfe","dffdccec","fccceed","ecefd","eccdeccd","eecfcd","fdeceeff","deceed","efeed","cfdecf","fee","ceecee","fefcd","ccdcfec"]],"expected":false,"hidden":true},
+    {"args":[["bgghbhb","gcbgbbgeggbghe","ggghggbcgdghd","dcbgbgbh","gbcbegbbgggb","hdgbcgbbgegbc","echgghbehhgb","dhcbgbgdbg","bbebcchb","hbcbgbcggebbbh","egbbbgdb","gbbbgb","bcbgbghbe","bgbcebdgb","ddcggcbhhb","egdcdbhgg","hedgbhggcd","ggbggbeb","cgbebgehb","bggedcdbg","ebgcccbb","beggcdbb","ebdeddggbbg","ghgdggeeb","hbggbbeb","bdbbbcbgedbgh","hhchchhbgcb","gbbhggeg","hdggdhg","ghbhbbgghdgbg","ggdgcebbehg","gbgggbggbgg","gbcbcdgbbcbb","ghhhcgbh","bbbgdgbchg","bbhggbedbb","gghggge","hgbegdbbbb","bghbghbhgdc","cbbbggb","ghdbcbcbc","ggbdb","bbdbbedbhd","bgggbbcbcdgbgggeg","gcdb","ghdedegcbb","hggedcggbehbb","gbbgbhebbb","gghgebdgdgb","bbcbgghb","gggbghgegcgghgggbb","bebbbbb","bbdgdbg","ebcgdcebgebd","gdbgbbbgbgde","ggbddhgdb","bgccgdbdg","ggbgb","bggbbdebbd","eecbbeegb","ddbdgegbcd","cgeggbb","bgbdbbcbhdc","gdhegb","ggbgdcbgbedbhgcb","bggbbdbbecgcbcg","bbgdggege","bbbcgggeg","bebeggbbbg","hgggccbebggb","gebegggbggghbde","hcgbgbhhgg","bhggegdbgh","gbbhehdgbc","bgbcdbgcbbbgb","cehcgcggeghbg","bghhebbhb","egedgegcebcb","hgbegbggce","gdhcegbcbcb","bgeggchgecg","bhdedcgebbg","dbgbcdghehbbdb","bccddb","gggehbgbdhccbhb","dbchhhbg","bgcbgbegh","hgbee","dcgc","hbggddhbbeghdb","hbgdgdhdcebgg","cgbgeggdbeg","cdeghgcdbegeh","bbgeb","cbgbh","gebebggdcbccd","gededgbbegbge","cddehg","gbbhdgbbg","gcgggcbggcg"]],"expected":true,"hidden":true},
+    {"args":[["jgghbhb","gcbgbbgeggbghe","ggghggbcgdghd","dcbgbgbh","gbcbegbbgggb","hdgbcgbbgegbc","echgghbehhgb","dhcbgbgdbg","bbebcchb","hbcbgbcggebbbh","egbbbgdb","gbbbgb","bcbgbghbe","bgbcebdgb","ddcggcbhhb","egdcdbhgg","hedgbhggcd","ggbggbeb","cgbebgehb","bggedcdbg","ebgcccbb","beggcdbb","ebdeddggbbg","ghgdggeeb","hbggbbeb","bdbbbcbgedbgh","hhchchhbgcb","gbbhggeg","hdggdhg","ghbhbbgghdgbg","ggdgcebbehg","gbgggbggbgg","gbcbcdgbbcbb","ghhhcgbh","bbbgdgbchg","bbhggbedbb","gghggge","hgbegdbbbb","bghbghbhgdc","cbbbggb","ghdbcbcbc","ggbdb","bbdbbedbhd","bgggbbcbcdgbgggeg","gcdb","ghdedegcbb","hggedcggbehbb","gbbgbhebbb","gghgebdgdgb","bbcbgghb","gggbghgegcgghgggbb","bebbbbb","bbdgdbg","ebcgdcebgebd","gdbgbbbgbgde","ggbddhgdb","bgccgdbdg","ggbgb","bggbbdebbd","eecbbeegb","ddbdgegbcd","cgeggbb","bgbdbbcbhdc","gdhegb","ggbgdcbgbedbhgcb","bggbbdbbecgcbcg","bbgdggege","bbbcgggeg","bebeggbbbg","hgggccbebggb","gebegggbggghbde","hcgbgbhhgg","bhggegdbgh","gbbhehdgbc","bgbcdbgcbbbgb","cehcgcggeghbg","bghhebbhb","egedgegcebcb","hgbegbggce","gdhcegbcbcb","bgeggchgecg","bhdedcgebbg","dbgbcdghehbbdb","bccddb","gggehbgbdhccbhb","dbchhhbg","bgcbgbegh","hgbee","dcgc","hbggddhbbeghdb","hbgdgdhdcebgg","cgbgeggdbeg","cdeghgcdbegeh","bbgeb","cbgbh","gebebggdcbccd","gededgbbegbge","cddehg","gbbhdgbbg","gcgggcbggcg"]],"expected":false,"hidden":true}
+  ]
+}

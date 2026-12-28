@@ -1,0 +1,75 @@
+{
+  "id": 1512,
+  "title": "Number of Good Pairs",
+  "difficulty": "Easy",
+  "description": [
+    "Given an integer array `nums`, count the pairs of positions `(i, j)` with `i < j` and `nums[i] == nums[j]`. Return that count.",
+    "Pairs are counted by position, so equal values at different places give different pairs."
+  ],
+  "examples": [
+    {
+      "input": "nums = [4,2,4,4,2]",
+      "output": "4",
+      "explanation": "The three `4`s form the pairs `(0,2)`, `(0,3)`, `(2,3)`, and the two `2`s form `(1,4)`."
+    },
+    {
+      "input": "nums = [1,5,9]",
+      "output": "0",
+      "explanation": "No value is repeated."
+    }
+  ],
+  "constraints": [
+    "`1 <= nums.length <= 100`",
+    "`1 <= nums[i] <= 100`"
+  ],
+  "function": "numIdenticalPairs",
+  "params": [
+    "nums"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def numIdenticalPairs(self, nums: List[int]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Only equal values form pairs, so each value can be treated alone.",
+    "When you meet a value, with how many earlier positions does it form a pair?",
+    "Keep a count per value and add the current count to the answer before raising it."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def numIdenticalPairs(self, nums: List[int]) -> int:\n        res = 0\n        for i in range(len(nums)):\n            for j in range(i + 1, len(nums)):\n                if nums[i] == nums[j]:\n                    res += 1\n        return res\n"
+    },
+    {
+      "name": "Hash Map (Math)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def numIdenticalPairs(self, nums: List[int]) -> int:\n        count = Counter(nums)\n        res = 0\n        for num, c in count.items():\n            res += c * (c - 1) // 2\n        return res\n"
+    },
+    {
+      "name": "Hash Map",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def numIdenticalPairs(self, nums: List[int]) -> int:\n        count = defaultdict(int)\n        res = 0\n        for num in nums:\n            res += count[num]\n            count[num] += 1\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[4,2,4,4,2]],"expected":4,"hidden":false},
+    {"args":[[1,5,9]],"expected":0,"hidden":false},
+    {"args":[[1]],"expected":0,"hidden":true},
+    {"args":[[1,1]],"expected":1,"hidden":true},
+    {"args":[[1,2]],"expected":0,"hidden":true},
+    {"args":[[1,1,1,1]],"expected":6,"hidden":true},
+    {"args":[[1,2,3,1,1,3]],"expected":4,"hidden":true},
+    {"args":[[2,2,3,3]],"expected":2,"hidden":true},
+    {"args":[[100,1,100]],"expected":1,"hidden":true},
+    {"args":[[5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5]],"expected":4950,"hidden":true},
+    {"args":[[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100]],"expected":0,"hidden":true},
+    {"args":[[1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1,2]],"expected":870,"hidden":true},
+    {"args":[[1,3,1,2,1,2,2,2]],"expected":9,"hidden":true},
+    {"args":[[4,2,1,4,1,4,4,5,1,4,3,2,5,1,3,1,1,1,5,1]],"expected":43,"hidden":true},
+    {"args":[[7,4,7,1,9,4,8,8,9,4,6,4,4,8,5,1,7,9,2,3,5,2,6,9,7,9,4,5,5,10,8,9,7,10,1,8,4,7,7,3,6,9,6,2,8,9,2,3,9,7]],"expected":125,"hidden":true},
+    {"args":[[48,63,94,4,61,6,40,91,79,76,75,51,83,22,22,65,30,2,99,26,70,71,30,52,66,45,74,46,59,35,85,71,78,94,1,50,95,66,17,67,100,72,27,55,8,62,47,73,71,26,65,53,63,46,54,45,1,69,70,80,79,43,59,77,4,30,82,23,71,75,24,12,71,33,5,87,10,11,3,58,2,97,97,36,32,35,15,80,24,45,38,9,22,21,33,68,22,85,35,83]],"expected":44,"hidden":true},
+    {"args":[[6,3,4,6,3,4,4,1,1,3,4,3,4,7,2,3,1,3,6,5,2,5,4,7,1,2,1,4,2,1,6,2,4,6,5,6,4,5,7,2,6,7,6,5,4,2,5,6,1,4,6,5,7,3,6,6,4,1,6,3,2,2,1,3,1,7,1,3,3,6,2,4,5,3,2,1,5,7,1,5,7,2,5,4,2,7,7,7,7,6,5,5,1,4,2,3,1,2,5,6]],"expected":670,"hidden":true}
+  ]
+}

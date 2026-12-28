@@ -1,0 +1,92 @@
+{
+  "id": 909,
+  "title": "Snakes and Ladders",
+  "difficulty": "Medium",
+  "description": [
+    "A board game is played on an `n x n` grid whose squares carry the numbers `1` to `n * n`. Square `1` is the **bottom left** cell. The numbers run along the bottom row from left to right, along the next row up from right to left, and keep changing direction with every row.",
+    "The matrix `board` is given as it looks from above, so `board[0]` is the top row. If the cell of a square holds `-1`, the square is plain. Any other value is the number of the square to which a snake or a ladder starting there takes you.",
+    "You begin on square `1`. In one move from square `s`:",
+    "- You throw a six-sided die, that is, you choose a square `t` with `s + 1 <= t <= min(s + 6, n * n)`.\n- If a snake or ladder starts on `t`, you must take it to its end. Otherwise you stay on `t`.\n- Only one snake or ladder is taken per move: if its end is the start of another one, you do not follow that second one.",
+    "Return the smallest number of moves needed to reach square `n * n`, or `-1` if it can never be reached. Neither square `1` nor square `n * n` is the start of a snake or ladder."
+  ],
+  "examples": [
+    {
+      "input": "board = [[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,14,-1]]",
+      "output": "2",
+      "explanation": "The ladder on square `3` leads to square `14`. The first throw is a 2, the second a 2 again, from `14` to `16`. Without the ladder three moves would be needed."
+    },
+    {
+      "input": "board = [[-1,-1],[-1,-1]]",
+      "output": "1",
+      "explanation": "A throw of 3 goes straight from square `1` to square `4`."
+    },
+    {
+      "input": "board = [[1,-1,-1],[1,1,1],[-1,1,1]]",
+      "output": "-1",
+      "explanation": "Each of the squares `2` to `7` holds a snake back to square `1`, so you never get away from the start."
+    }
+  ],
+  "constraints": [
+    "`n == board.length == board[i].length`",
+    "`2 <= n <= 20`",
+    "`board[i][j]` is `-1` or a number from `1` to `n * n`.",
+    "The cells of squares `1` and `n * n` hold `-1`."
+  ],
+  "function": "snakesAndLadders",
+  "params": [
+    "board"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def snakesAndLadders(self, board: List[List[int]]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Think of the squares as the nodes of a graph. What does one throw of the die connect?",
+    "All moves cost the same, so a breadth first search from square `1` finds the fewest.",
+    "Write a helper that turns a square number into a row and a column: divide `square - 1` by `n`, flip the column in every second row, and count the rows from the bottom."
+  ],
+  "solutions": [
+    {
+      "name": "Breadth First Search - I",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def snakesAndLadders(self, board: List[List[int]]) -> int:\n        n = len(board)\n\n        def intToPos(square):\n            r = (square - 1) // n\n            c = (square - 1) % n\n            if r % 2 == 1:\n                c = n - 1 - c\n            r = n - 1 - r\n            return r, c\n\n        q = deque([(1, 0)])\n        visit = set()\n\n        while q:\n            square, moves = q.popleft()\n\n            for i in range(1, 7):\n                nextSquare = square + i\n                r, c = intToPos(nextSquare)\n                if board[r][c] != -1:\n                    nextSquare = board[r][c]\n\n                if nextSquare == n * n:\n                    return moves + 1\n\n                if nextSquare not in visit:\n                    visit.add(nextSquare)\n                    q.append((nextSquare, moves + 1))\n\n        return -1\n"
+    },
+    {
+      "name": "Breadth First Search - II",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def snakesAndLadders(self, board: List[List[int]]) -> int:\n        n = len(board)\n\n        def intToPos(square):\n            r = (square - 1) // n\n            c = (square - 1) % n\n            if r % 2 == 1:\n                c = n - 1 - c\n            r = n - 1 - r\n            return r, c\n\n        dist = [-1] * (n * n + 1)\n        q = deque([1])\n        dist[1] = 0\n\n        while q:\n            square = q.popleft()\n\n            for i in range(1, 7):\n                nextSquare = square + i\n                if nextSquare > n * n:\n                    break\n\n                r, c = intToPos(nextSquare)\n                if board[r][c] != -1:\n                    nextSquare = board[r][c]\n\n                if dist[nextSquare] == -1:\n                    dist[nextSquare] = dist[square] + 1\n                    if nextSquare == n * n:\n                        return dist[nextSquare]\n                    q.append(nextSquare)\n\n        return -1\n"
+    },
+    {
+      "name": "Breadth First Search - III",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def snakesAndLadders(self, board: List[List[int]]) -> int:\n        n = len(board)\n\n        def intToPos(square):\n            r = (square - 1) // n\n            c = (square - 1) % n\n            if r % 2 == 1:\n                c = n - 1 - c\n            r = n - 1 - r\n            return r, c\n\n        q = deque([1])\n        board[n - 1][0] = 0\n        moves = 0\n\n        while q:\n            for _ in range(len(q)):\n                square = q.popleft()\n\n                for i in range(1, 7):\n                    nextSquare = square + i\n                    if nextSquare > n * n:\n                        break\n\n                    r, c = intToPos(nextSquare)\n                    if board[r][c] != -1:\n                        nextSquare = board[r][c]\n\n                    if board[r][c] != 0:\n                        if nextSquare == n * n:\n                            return moves + 1\n                        q.append(nextSquare)\n                        board[r][c] = 0\n            moves += 1\n\n        return -1\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,14,-1]]],"expected":2,"hidden":false},
+    {"args":[[[-1,-1],[-1,-1]]],"expected":1,"hidden":false},
+    {"args":[[[1,-1,-1],[1,1,1],[-1,1,1]]],"expected":-1,"hidden":false},
+    {"args":[[[-1,-1],[-1,4]]],"expected":1,"hidden":true},
+    {"args":[[[-1,1],[-1,1]]],"expected":1,"hidden":true},
+    {"args":[[[-1,-1,-1],[-1,-1,-1],[-1,-1,-1]]],"expected":2,"hidden":true},
+    {"args":[[[-1,-1,-1],[-1,-1,-1],[-1,9,-1]]],"expected":1,"hidden":true},
+    {"args":[[[2,1,-1],[-1,-1,-1],[-1,-1,-1]]],"expected":2,"hidden":true},
+    {"args":[[[-1,-1,-1,-1],[-1,-1,-1,-1],[16,-1,-1,-1],[-1,8,-1,-1]]],"expected":2,"hidden":true},
+    {"args":[[[-1,-1,-1,3],[-1,-1,-1,-1],[-1,2,15,-1],[-1,-1,-1,-1]]],"expected":2,"hidden":true},
+    {"args":[[[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[1,1,1,-1,-1],[1,1,1,-1,-1],[-1,-1,-1,-1,-1]]],"expected":-1,"hidden":true},
+    {"args":[[[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,2,2,2,2],[-1,-1,-1,-1,2]]],"expected":5,"hidden":true},
+    {"args":[[[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,35,-1,-1,13,-1],[-1,-1,-1,-1,-1,-1],[-1,15,-1,-1,-1,-1]]],"expected":4,"hidden":true},
+    {"args":[[[-1,-1,-1,-1,8,7],[-1,3,-1,-1,-1,36],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1],[-1,-1,-1,25,-1,-1]]],"expected":2,"hidden":true},
+    {"args":[[[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1]]],"expected":67,"hidden":true},
+    {"args":[[[-1,13,-1,-1],[1,-1,-1,-1],[-1,-1,-1,-1],[-1,15,-1,2]]],"expected":2,"hidden":true},
+    {"args":[[[-1,21,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1],[-1,-1,-1,-1,14],[-1,5,-1,1,-1]]],"expected":3,"hidden":true},
+    {"args":[[[-1,-1,23,34,-1,-1],[-1,27,-1,15,-1,-1],[-1,33,-1,11,34,25],[-1,-1,17,-1,-1,-1],[-1,-1,-1,20,-1,-1],[-1,23,-1,-1,-1,-1]]],"expected":4,"hidden":true},
+    {"args":[[[-1,25,-1,-1,17,-1,-1],[-1,46,-1,-1,11,11,19],[-1,45,2,-1,-1,18,41],[-1,-1,6,-1,-1,15,-1],[-1,-1,-1,-1,36,-1,-1],[-1,-1,-1,4,37,-1,-1],[-1,37,-1,-1,-1,-1,-1]]],"expected":3,"hidden":true},
+    {"args":[[[-1,7,38,-1,63,-1,16,22],[51,-1,47,9,35,49,33,-1],[44,-1,-1,7,14,9,-1,-1],[28,32,25,32,41,-1,-1,13],[23,3,-1,-1,-1,6,30,28],[7,-1,3,10,-1,9,18,-1],[10,14,11,1,4,13,-1,-1],[-1,3,-1,1,8,3,10,10]]],"expected":12,"hidden":true},
+    {"args":[[[-1,89,-1,-1,83,63,-1,51,69,70],[-1,-1,27,56,7,-1,-1,9,-1,56],[-1,-1,5,27,-1,-1,-1,14,-1,-1],[32,35,10,-1,2,46,20,42,23,20],[15,39,40,22,60,56,12,20,-1,22],[-1,-1,-1,23,35,13,6,-1,50,42],[-1,14,-1,-1,21,5,26,-1,-1,-1],[25,-1,13,-1,28,9,-1,7,-1,1],[23,4,20,-1,-1,4,1,-1,1,5],[-1,5,2,-1,8,10,2,-1,5,2]]],"expected":-1,"hidden":true},
+    {"args":[[[-1,-1,-1,-1,-1,-1,100,135,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,119,-1,-1,-1,-1],[97,-1,-1,-1,-1,-1,117,-1,-1,-1,-1,-1],[-1,-1,-1,-1,7,4,-1,-1,-1,-1,130,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,63,-1,-1],[-1,-1,-1,-1,-1,85,-1,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,67,-1,-1,-1,-1,21],[-1,-1,-1,-1,-1,-1,66,-1,-1,-1,-1,-1],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,120],[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1],[-1,-1,34,72,-1,-1,-1,-1,137,-1,-1,-1]]],"expected":4,"hidden":true},
+    {"args":[[[-1,-1,5,348,-1,369,205,41,26,128,53,40,-1,74,59,169,-1,369,-1,-1],[-1,110,253,61,72,-1,326,-1,-1,-1,-1,103,-1,-1,168,11,-1,-1,382,349],[167,77,-1,-1,93,174,307,110,-1,246,212,-1,-1,-1,-1,-1,209,67,127,141],[230,261,202,246,198,-1,-1,132,275,253,-1,-1,-1,-1,-1,-1,338,137,321,52],[200,-1,-1,25,-1,-1,-1,-1,-1,-1,53,-1,-1,27,-1,96,51,80,14,77],[191,-1,-1,-1,60,75,10,-1,-1,66,-1,212,264,216,-1,249,252,-1,218,67],[238,-1,-1,-1,10,206,-1,-1,-1,5,-1,-1,-1,-1,68,158,-1,-1,-1,-1],[-1,52,137,-1,-1,104,-1,-1,-1,91,-1,49,-1,-1,-1,-1,-1,-1,-1,145],[-1,-1,-1,-1,234,173,-1,-1,127,229,207,217,152,221,215,-1,19,-1,-1,18],[65,-1,-1,-1,206,-1,119,-1,130,38,57,-1,-1,106,-1,-1,-1,-1,-1,-1],[135,-1,-1,-1,-1,-1,-1,94,72,-1,84,187,32,-1,-1,84,82,-1,167,17],[-1,109,-1,-1,87,-1,150,34,-1,144,-1,-1,-1,-1,-1,-1,41,100,-1,89],[-1,98,34,67,-1,9,-1,65,135,-1,-1,-1,33,137,81,-1,-1,-1,24,-1],[8,-1,-1,55,-1,-1,-1,91,-1,-1,-1,-1,-1,69,-1,-1,-1,25,53,-1],[-1,34,81,-1,-1,-1,36,82,25,-1,36,-1,8,2,109,11,-1,-1,86,50],[23,52,58,22,-1,37,75,58,-1,76,28,-1,1,-1,50,-1,26,99,-1,-1],[36,-1,-1,-1,68,5,-1,3,-1,13,42,14,-1,27,-1,40,-1,18,21,34],[-1,-1,15,26,17,-1,15,40,-1,-1,40,28,-1,18,41,-1,-1,-1,-1,-1],[-1,43,-1,36,-1,-1,-1,5,22,14,-1,18,3,-1,17,15,12,-1,4,-1],[-1,-1,-1,7,6,-1,3,-1,-1,-1,-1,-1,-1,-1,9,-1,19,15,-1,15]]],"expected":-1,"hidden":true},
+    {"args":[[[-1,174,5,11,217,2,-1,-1,150,262,306,119,-1,-1,384,311,257,328,160,220],[-1,-1,-1,119,317,115,203,319,154,185,361,228,346,190,176,-1,163,-1,331,281],[-1,270,151,329,259,94,330,120,-1,151,66,-1,344,42,-1,-1,302,167,157,278],[-1,-1,295,-1,310,138,269,203,133,8,24,235,-1,228,244,-1,321,224,57,5],[282,-1,-1,-1,264,216,174,-1,222,296,54,250,243,-1,153,93,38,167,252,227],[20,162,84,-1,270,102,67,-1,137,29,234,182,5,251,130,-1,118,44,89,271],[-1,227,-1,152,162,-1,105,263,246,51,135,65,-1,-1,88,43,204,-1,127,20],[148,10,4,86,95,9,150,230,217,86,208,237,167,75,-1,56,216,-1,-1,-1],[-1,101,199,156,-1,218,153,82,78,-1,234,13,91,78,216,103,-1,222,150,-1],[12,101,-1,87,-1,174,109,-1,45,49,-1,93,93,151,-1,17,14,214,38,-1],[5,34,127,108,-1,106,142,172,10,158,170,-1,-1,31,187,184,133,99,-1,-1],[52,102,46,37,138,132,-1,119,160,158,114,15,81,34,-1,27,112,63,130,32],[-1,62,140,34,36,104,15,20,51,142,62,51,-1,19,-1,34,4,72,65,-1],[72,105,127,100,80,107,35,-1,82,115,-1,-1,102,52,72,39,72,-1,22,87],[7,16,51,69,79,90,67,102,28,75,-1,72,10,44,-1,-1,32,-1,51,-1],[60,48,86,25,52,74,35,-1,49,4,24,49,37,-1,68,-1,-1,51,-1,103],[32,-1,43,30,23,27,-1,16,-1,63,66,44,67,31,44,38,54,8,45,-1],[28,24,39,7,3,45,3,-1,34,23,52,-1,-1,52,45,52,7,23,-1,3],[28,7,25,-1,1,1,10,-1,25,19,22,-1,30,-1,3,22,20,22,-1,18],[-1,1,7,2,6,10,8,7,4,9,10,3,15,1,9,-1,5,4,3,18]]],"expected":-1,"hidden":true}
+  ]
+}

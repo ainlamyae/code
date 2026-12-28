@@ -1,0 +1,87 @@
+{
+  "id": 2698,
+  "title": "Find the Punishment Number of an Integer",
+  "difficulty": "Medium",
+  "description": [
+    "For a positive integer `i`, write down its square `i * i` in decimal and cut the digits into one or more consecutive pieces. If the pieces, read as numbers, can add up to exactly `i`, then `i` is called **good** here.",
+    "Every digit belongs to exactly one piece, and pieces may begin with zeros. Not cutting at all is allowed as well.",
+    "Given `n`, add up the squares `i * i` of all good numbers `i` with `1 <= i <= n`, and return the sum. This sum is known as the punishment number of `n`."
+  ],
+  "examples": [
+    {
+      "input": "n = 15",
+      "output": "182",
+      "explanation": "The good numbers are `1` (square `1`), `9` (`81`: `8 + 1`) and `10` (`100`: `10 + 0`). The answer is `1 + 81 + 100`."
+    },
+    {
+      "input": "n = 40",
+      "output": "1478",
+      "explanation": "`36` is good too, because `36 * 36 = 1296` and `1 + 29 + 6 = 36`. That adds `1296` to `182`."
+    }
+  ],
+  "constraints": [
+    "`1 <= n <= 1000`"
+  ],
+  "function": "punishmentNumber",
+  "params": [
+    "n"
+  ],
+  "starterCode": "class Solution:\n    def punishmentNumber(self, n: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Check every number up to `n` on its own. The squares have at most seven digits.",
+    "For one square, try every length for the first piece and solve the rest the same way with a smaller target.",
+    "A number and its digit sum leave the same remainder modulo `9`. What does this say about `i` and `i * i`?"
+  ],
+  "solutions": [
+    {
+      "name": "Backtracking (String Partitioning)",
+      "time": "O(n * 2^(2 log10 ) n)",
+      "space": "O(log n)",
+      "code": "class Solution:\n    def punishmentNumber(self, n: int) -> int:\n        def canPartition(s: str, idx: int, curSum: int, target: int) -> bool:\n            if idx == len(s):\n                return curSum == target\n\n            val = 0\n            for j in range(idx, len(s)):\n                val = val * 10 + (ord(s[j]) - ord(\"0\"))\n                if curSum + val > target:\n                    break\n                if canPartition(s, j + 1, curSum + val, target):\n                    return True\n\n            return False\n\n        res = 0\n        for i in range(1, n + 1):\n            sq = i * i\n            if canPartition(str(sq), 0, 0, i):\n                res += sq\n        return res\n"
+    },
+    {
+      "name": "Integer Partitioning with Modulo 9 Pruning",
+      "time": "O(n * 2^(2 log10 ) n)",
+      "space": "O(log n)",
+      "code": "class Solution:\n    def punishmentNumber(self, n: int) -> int:\n        def canPartition(num: int, target: int) -> bool:\n            if target < 0 or num < target:\n                return False\n            if num == target:\n                return True\n\n            power = 10\n            while power <= num:\n                part = num % power\n                if part > target:\n                    break\n                if canPartition(num // power, target - part):\n                    return True\n                power *= 10\n\n            return False\n\n        res = 0\n        for i in range(1, n + 1):\n            if i % 9 != 0 and i % 9 != 1:\n                continue\n            sq = i * i\n            if canPartition(sq, i):\n                res += sq\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[15],"expected":182,"hidden":false},
+    {"args":[40],"expected":1478,"hidden":false},
+    {"args":[1],"expected":1,"hidden":true},
+    {"args":[2],"expected":1,"hidden":true},
+    {"args":[8],"expected":1,"hidden":true},
+    {"args":[9],"expected":82,"hidden":true},
+    {"args":[10],"expected":182,"hidden":true},
+    {"args":[35],"expected":182,"hidden":true},
+    {"args":[36],"expected":1478,"hidden":true},
+    {"args":[37],"expected":1478,"hidden":true},
+    {"args":[44],"expected":1478,"hidden":true},
+    {"args":[45],"expected":3503,"hidden":true},
+    {"args":[54],"expected":3503,"hidden":true},
+    {"args":[55],"expected":6528,"hidden":true},
+    {"args":[81],"expected":6528,"hidden":true},
+    {"args":[82],"expected":13252,"hidden":true},
+    {"args":[90],"expected":13252,"hidden":true},
+    {"args":[91],"expected":21533,"hidden":true},
+    {"args":[99],"expected":31334,"hidden":true},
+    {"args":[100],"expected":41334,"hidden":true},
+    {"args":[235],"expected":96559,"hidden":true},
+    {"args":[297],"expected":184768,"hidden":true},
+    {"args":[369],"expected":320929,"hidden":true},
+    {"args":[500],"expected":772866,"hidden":true},
+    {"args":[657],"expected":1204515,"hidden":true},
+    {"args":[703],"expected":2154349,"hidden":true},
+    {"args":[756],"expected":2725885,"hidden":true},
+    {"args":[792],"expected":3353149,"hidden":true},
+    {"args":[909],"expected":4179430,"hidden":true},
+    {"args":[918],"expected":5022154,"hidden":true},
+    {"args":[945],"expected":5915179,"hidden":true},
+    {"args":[964],"expected":6844475,"hidden":true},
+    {"args":[990],"expected":7824575,"hidden":true},
+    {"args":[999],"expected":9804657,"hidden":true},
+    {"args":[1000],"expected":10804657,"hidden":true}
+  ]
+}

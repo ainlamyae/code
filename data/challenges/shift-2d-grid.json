@@ -1,0 +1,87 @@
+{
+  "id": 1260,
+  "title": "Shift 2D Grid",
+  "difficulty": "Easy",
+  "description": [
+    "You are given a matrix `grid` with `m` rows and `n` columns, and an integer `k`. The grid is shifted `k` times. In one shift every number moves one cell to the right, where:",
+    "- a number in the last column moves to the first column of the next row, and\n- the number in the bottom right corner moves to the top left corner.",
+    "Return the grid after all `k` shifts."
+  ],
+  "examples": [
+    {
+      "input": "grid = [[1,2,3],[4,5,6]], k = 2",
+      "output": "[[5,6,1],[2,3,4]]",
+      "explanation": "After one shift the grid is `[[6,1,2],[3,4,5]]`, and the second shift gives the answer."
+    },
+    {
+      "input": "grid = [[7,8],[9,10]], k = 4",
+      "output": "[[7,8],[9,10]]",
+      "explanation": "With four cells, four shifts bring every number back to its place."
+    }
+  ],
+  "constraints": [
+    "`m == grid.length`",
+    "`n == grid[i].length`",
+    "`1 <= m, n <= 50`",
+    "`-1000 <= grid[i][j] <= 1000`",
+    "`0 <= k <= 100`"
+  ],
+  "function": "shiftGrid",
+  "params": [
+    "grid",
+    "k"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def shiftGrid(self, grid: List[List[int]], k: int) -> List[List[int]]:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Read the grid row by row as one long list. What does a shift do to that list?",
+    "After `m * n` shifts everything is where it started, so only the remainder of `k` matters.",
+    "Cell `(r, c)` has position `r * n + c` in the list. Add `k`, wrap around, and turn the new position back into a row and a column."
+  ],
+  "solutions": [
+    {
+      "name": "Simulation (Extra Space)",
+      "time": "O(k * m * n)",
+      "space": "O(m * n)",
+      "code": "class Solution:\n    def shiftGrid(self, grid: List[List[int]], k: int) -> List[List[int]]:\n        m, n = len(grid), len(grid[0])\n\n        while k:\n            cur = [[0] * n for _ in range(m)]\n\n            for r in range(m):\n                for c in range(n - 1):\n                    cur[r][c + 1] = grid[r][c]\n\n            for r in range(m):\n                cur[(r + 1) % m][0] = grid[r][n - 1]\n\n            grid = cur\n            k -= 1\n\n        return grid\n"
+    },
+    {
+      "name": "Simulation",
+      "time": "O(k * m * n)",
+      "space": "O(m * n) for the output matrix",
+      "code": "class Solution:\n    def shiftGrid(self, grid: List[List[int]], k: int) -> List[List[int]]:\n        m, n = len(grid), len(grid[0])\n\n        while k:\n            prev = grid[m - 1][n - 1]\n            for r in range(m):\n                for c in range(n):\n                    grid[r][c], prev = prev, grid[r][c]\n            k -= 1\n\n        return grid\n"
+    },
+    {
+      "name": "Convert to One Dimensional Array",
+      "time": "O(m * n)",
+      "space": "O(m * n)",
+      "code": "class Solution:\n    def shiftGrid(self, grid: List[List[int]], k: int) -> List[List[int]]:\n        m, n = len(grid), len(grid[0])\n        N = m * n\n        k %= N\n\n        arr = [0] * N\n        for r in range(m):\n            for c in range(n):\n                arr[r * n + c] = grid[r][c]\n\n        def reverse(l, r):\n            while l < r:\n                arr[l], arr[r] = arr[r], arr[l]\n                l += 1\n                r -= 1\n\n        reverse(0, N - 1)\n        reverse(0, k - 1)\n        reverse(k, N - 1)\n\n        for r in range(m):\n            for c in range(n):\n                grid[r][c] = arr[r * n + c]\n\n        return grid\n"
+    },
+    {
+      "name": "Iteration",
+      "time": "O(m * n)",
+      "space": "O(m * n)",
+      "code": "class Solution:\n    def shiftGrid(self, grid: List[List[int]], k: int) -> List[List[int]]:\n        M, N = len(grid), len(grid[0])\n\n        def posToVal(r, c):\n            return r * N + c\n\n        def valToPos(v):\n            return [v // N, v % N]\n\n        res = [[0] * N for _ in range(M)]\n        for r in range(M):\n            for c in range(N):\n                newVal = (posToVal(r, c) + k) % (M * N)\n                newR, newC = valToPos(newVal)\n                res[newR][newC] = grid[r][c]\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[[1,2,3],[4,5,6]],2],"expected":[[5,6,1],[2,3,4]],"hidden":false},
+    {"args":[[[7,8],[9,10]],4],"expected":[[7,8],[9,10]],"hidden":false},
+    {"args":[[[1]],0],"expected":[[1]],"hidden":true},
+    {"args":[[[1]],100],"expected":[[1]],"hidden":true},
+    {"args":[[[1,2,3]],1],"expected":[[3,1,2]],"hidden":true},
+    {"args":[[[1],[2],[3]],1],"expected":[[3],[1],[2]],"hidden":true},
+    {"args":[[[1],[2],[3]],2],"expected":[[2],[3],[1]],"hidden":true},
+    {"args":[[[1,2],[3,4]],0],"expected":[[1,2],[3,4]],"hidden":true},
+    {"args":[[[1,2],[3,4]],1],"expected":[[4,1],[2,3]],"hidden":true},
+    {"args":[[[1,2],[3,4]],7],"expected":[[2,3],[4,1]],"hidden":true},
+    {"args":[[[5,5],[5,-5]],3],"expected":[[5,5],[-5,5]],"hidden":true},
+    {"args":[[[-725,165,735],[643,564,-871],[-478,-759,14]],1],"expected":[[14,-725,165],[735,643,564],[-871,-478,-759]],"hidden":true},
+    {"args":[[[558,-80,-33,334],[-223,615,-571,-808],[-1,-942,829,711]],12],"expected":[[558,-80,-33,334],[-223,615,-571,-808],[-1,-942,829,711]],"hidden":true},
+    {"args":[[[-202,-114,244,561],[571,-996,425,-88],[-455,477,642,-532]],25],"expected":[[-532,-202,-114,244],[561,571,-996,425],[-88,-455,477,642]],"hidden":true},
+    {"args":[[[210,935,-791],[846,-350,-938],[-955,-948,330],[108,-982,923]],11],"expected":[[935,-791,846],[-350,-938,-955],[-948,330,108],[-982,923,210]],"hidden":true},
+    {"args":[[[804,-220,405,-557,984,-136,486],[-941,80,-546,564,-104,923,15]],100],"expected":[[923,15,804,-220,405,-557,984],[-136,486,-941,80,-546,564,-104]],"hidden":true},
+    {"args":[[[132,-523,-293,-528,386],[-552,558,-59,950,-407],[897,-956,-148,715,876],[139,888,315,-796,-620],[288,482,761,-393,-753],[521,-319,834,477,993]],17],"expected":[[715,876,139,888,315],[-796,-620,288,482,761],[-393,-753,521,-319,834],[477,993,132,-523,-293],[-528,386,-552,558,-59],[950,-407,897,-956,-148]],"hidden":true},
+    {"args":[[[456,25,917,980,-136,39,699,864,372,-612,-379,-419,203,993,807,22,733,926,34,-195],[206,747,-930,-17,-503,523,633,-173,-152,361,-646,-249,123,807,439,588,381,511,-233,-823],[-102,359,41,-779,594,-665,66,720,-195,-242,2,500,-940,-39,-911,-369,440,737,259,214],[184,-194,325,-652,-655,28,-536,-975,578,-592,105,884,761,122,-525,-172,52,-296,950,735],[183,-277,-60,863,-449,350,122,247,960,493,-989,-215,604,755,680,955,814,921,516,49],[657,-736,62,592,149,-580,-128,945,-886,-15,781,-254,167,135,-591,927,33,-154,-7,665],[-270,-152,-292,-997,102,106,276,610,254,-322,-62,228,-943,647,-530,301,-638,127,196,-630],[763,-813,635,128,632,743,672,906,-478,-934,723,932,378,-856,-830,777,-966,-73,-971,544],[547,-425,-489,-450,-776,632,279,-622,-295,-406,-858,-658,-674,-478,80,949,-656,344,-442,327],[457,-397,-69,438,-341,16,-30,-767,-952,-362,-209,-297,-138,630,-615,-471,-778,-481,842,495],[44,1000,-572,977,240,-116,673,997,-958,-539,-964,-187,-701,-928,472,965,-672,-88,443,36],[388,-127,115,704,-549,1000,998,291,633,423,57,-77,-543,72,328,-938,-192,382,179,645],[-343,351,292,-127,-880,510,-389,-743,982,-566,793,-903,-373,-856,758,-844,-365,878,923,-390],[523,-676,-148,156,-484,-733,-983,148,799,741,-923,209,678,-555,970,844,167,-57,-649,695],[777,781,994,597,441,275,42,-924,-226,-590,-290,-798,-579,174,380,836,-114,211,-603,8]],99],"expected":[[1000,-572,977,240,-116,673,997,-958,-539,-964,-187,-701,-928,472,965,-672,-88,443,36,388],[-127,115,704,-549,1000,998,291,633,423,57,-77,-543,72,328,-938,-192,382,179,645,-343],[351,292,-127,-880,510,-389,-743,982,-566,793,-903,-373,-856,758,-844,-365,878,923,-390,523],[-676,-148,156,-484,-733,-983,148,799,741,-923,209,678,-555,970,844,167,-57,-649,695,777],[781,994,597,441,275,42,-924,-226,-590,-290,-798,-579,174,380,836,-114,211,-603,8,456],[25,917,980,-136,39,699,864,372,-612,-379,-419,203,993,807,22,733,926,34,-195,206],[747,-930,-17,-503,523,633,-173,-152,361,-646,-249,123,807,439,588,381,511,-233,-823,-102],[359,41,-779,594,-665,66,720,-195,-242,2,500,-940,-39,-911,-369,440,737,259,214,184],[-194,325,-652,-655,28,-536,-975,578,-592,105,884,761,122,-525,-172,52,-296,950,735,183],[-277,-60,863,-449,350,122,247,960,493,-989,-215,604,755,680,955,814,921,516,49,657],[-736,62,592,149,-580,-128,945,-886,-15,781,-254,167,135,-591,927,33,-154,-7,665,-270],[-152,-292,-997,102,106,276,610,254,-322,-62,228,-943,647,-530,301,-638,127,196,-630,763],[-813,635,128,632,743,672,906,-478,-934,723,932,378,-856,-830,777,-966,-73,-971,544,547],[-425,-489,-450,-776,632,279,-622,-295,-406,-858,-658,-674,-478,80,949,-656,344,-442,327,457],[-397,-69,438,-341,16,-30,-767,-952,-362,-209,-297,-138,630,-615,-471,-778,-481,842,495,44]],"hidden":true}
+  ]
+}

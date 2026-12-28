@@ -1,0 +1,78 @@
+{
+  "id": 2220,
+  "title": "Minimum Bit Flips to Convert Number",
+  "difficulty": "Easy",
+  "description": [
+    "A bit flip changes one bit in the binary form of a number from `0` to `1` or from `1` to `0`. Leading zeros may be flipped as well.",
+    "Given two non-negative integers `start` and `goal`, return the smallest number of bit flips that turns `start` into `goal`."
+  ],
+  "examples": [
+    {
+      "input": "start = 9, goal = 14",
+      "output": "3",
+      "explanation": "`1001` and `1110` differ in three positions."
+    },
+    {
+      "input": "start = 1, goal = 8",
+      "output": "2",
+      "explanation": "Clear the last bit of `0001` and set the first one to get `1000`."
+    }
+  ],
+  "constraints": [
+    "`0 <= start, goal <= 10^9`"
+  ],
+  "function": "minBitFlips",
+  "params": [
+    "start",
+    "goal"
+  ],
+  "starterCode": "class Solution:\n    def minBitFlips(self, start: int, goal: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Which bits have to be flipped, and which must stay?",
+    "Which operation gives a `1` exactly where two numbers differ?",
+    "Count the set bits of that result, for example with `x & (x - 1)`, which removes the lowest one."
+  ],
+  "solutions": [
+    {
+      "name": "Bit Manipulation - I",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minBitFlips(self, start: int, goal: int) -> int:\n        res = 0\n        while start > 0 or goal > 0:\n            if (start & 1) != (goal & 1):\n                res += 1\n            start >>= 1\n            goal >>= 1\n        return res\n"
+    },
+    {
+      "name": "Bit Manipulation - II",
+      "time": "O(k)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minBitFlips(self, start: int, goal: int) -> int:\n        x = start ^ goal\n        res = 0\n        while x:\n            x &= x - 1\n            res += 1\n        return res\n"
+    },
+    {
+      "name": "Built-In Function",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minBitFlips(self, start: int, goal: int) -> int:\n        return bin(start ^ goal).count('1')\n"
+    }
+  ],
+  "testcases": [
+    {"args":[9,14],"expected":3,"hidden":false},
+    {"args":[1,8],"expected":2,"hidden":false},
+    {"args":[0,0],"expected":0,"hidden":true},
+    {"args":[0,1],"expected":1,"hidden":true},
+    {"args":[1,0],"expected":1,"hidden":true},
+    {"args":[7,7],"expected":0,"hidden":true},
+    {"args":[8,7],"expected":4,"hidden":true},
+    {"args":[0,1023],"expected":10,"hidden":true},
+    {"args":[1024,1023],"expected":11,"hidden":true},
+    {"args":[536870911,536870912],"expected":30,"hidden":true},
+    {"args":[1000000000,0],"expected":13,"hidden":true},
+    {"args":[0,1000000000],"expected":13,"hidden":true},
+    {"args":[1000000000,1000000000],"expected":0,"hidden":true},
+    {"args":[715827882,357913941],"expected":30,"hidden":true},
+    {"args":[999999999,1000000000],"expected":10,"hidden":true},
+    {"args":[4,18],"expected":3,"hidden":true},
+    {"args":[97,8],"expected":4,"hidden":true},
+    {"args":[2089,965],"expected":8,"hidden":true},
+    {"args":[531969374,817077201],"expected":17,"hidden":true},
+    {"args":[482637352,507069464],"expected":13,"hidden":true}
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": 2706,
+  "title": "Buy Two Chocolates",
+  "difficulty": "Easy",
+  "description": [
+    "A shop sells chocolates at the prices in `prices`, and you have `money` to spend. You want to buy exactly two chocolates, that is, two different positions of the array, and you may not go into debt.",
+    "Return the most money you can have left after buying two of them. If no two chocolates are affordable together, you buy nothing: return `money`."
+  ],
+  "examples": [
+    {
+      "input": "prices = [4,1,3], money = 5",
+      "output": "1",
+      "explanation": "The chocolates for `1` and `3` cost `4` together, which leaves `1`."
+    },
+    {
+      "input": "prices = [5,6], money = 10",
+      "output": "10",
+      "explanation": "The only pair costs `11`, which is too much, so all the money stays."
+    },
+    {
+      "input": "prices = [2,3], money = 5",
+      "output": "0",
+      "explanation": "Spending everything is allowed."
+    }
+  ],
+  "constraints": [
+    "`2 <= prices.length <= 50`",
+    "`1 <= prices[i] <= 100`",
+    "`1 <= money <= 100`"
+  ],
+  "function": "buyChoco",
+  "params": [
+    "prices",
+    "money"
+  ],
+  "starterCode": "class Solution:\n    def buyChoco(self, prices: list[int], money: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The most money is left when the pair is as cheap as possible.",
+    "The cheapest pair consists of the two lowest prices. One pass is enough to find them.",
+    "Compare their sum with `money` before you subtract."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def buyChoco(self, prices: List[int], money: int) -> int:\n        res = -1\n        for i in range(len(prices)):\n            for j in range(i + 1, len(prices)):\n                if prices[i] + prices[j] <= money:\n                    res = max(res, money - prices[i] - prices[j])\n        return res if res != -1 else money\n"
+    },
+    {
+      "name": "Sorting",
+      "time": "O(n log n)",
+      "space": "O(1) or O(n) depending on the sorting algorithm",
+      "code": "class Solution:\n    def buyChoco(self, prices: List[int], money: int) -> int:\n        prices.sort()\n        buy = prices[0] + prices[1]\n        return money if buy > money else money - buy\n"
+    },
+    {
+      "name": "Greedy",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def buyChoco(self, prices: list[int], money: int) -> int:\n        min1 = min2 = float('inf')\n\n        for p in prices:\n            if p < min1:\n                min1, min2 = p, min1\n            elif p < min2:\n                min2 = p\n\n        leftover = money - min1 - min2\n        return leftover if leftover >= 0 else money\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[4,1,3],5],"expected":1,"hidden":false},
+    {"args":[[5,6],10],"expected":10,"hidden":false},
+    {"args":[[2,3],5],"expected":0,"hidden":false},
+    {"args":[[1,1],1],"expected":1,"hidden":true},
+    {"args":[[1,1],2],"expected":0,"hidden":true},
+    {"args":[[1,1],3],"expected":1,"hidden":true},
+    {"args":[[2,2,1],3],"expected":0,"hidden":true},
+    {"args":[[100,100],100],"expected":100,"hidden":true},
+    {"args":[[50,50,50],100],"expected":0,"hidden":true},
+    {"args":[[98,54,6,34,66,63,52,39],62],"expected":22,"hidden":true},
+    {"args":[[1,99],100],"expected":0,"hidden":true},
+    {"args":[[7,3,3,9],6],"expected":0,"hidden":true},
+    {"args":[[9,8,7,6,5],12],"expected":1,"hidden":true},
+    {"args":[[5,4,3,2,1],50],"expected":47,"hidden":true},
+    {"args":[[18,73,98,9,33],60],"expected":33,"hidden":true},
+    {"args":[[45,93,87,90,78,56,42,92,33,79],70],"expected":70,"hidden":true},
+    {"args":[[56,78,98,99,1,90,58,35,93,30,76,14,41,4,3,4,84,70,2,49],100],"expected":97,"hidden":true},
+    {"args":[[88,28,55,93,4,68,29,98,57,64,71,30,45,30,87,29,98,59,38,3,54,72,83,13,24,81,93,38,16,96,43,93,92,65,55,65,86,25,39,37,76,64,65,51,76,5,62,32,96,52],100],"expected":93,"hidden":true},
+    {"args":[[66,82,51,63,75,96,84,89,83,87,63,45,68,82,72,46,89,50,73,93,65,63,71,86,41,70,42,59,85,94,79,77,77,65,81,50,50,72,54,40,89,52,74,98,95,75,54,65,72,62],85],"expected":4,"hidden":true}
+  ]
+}

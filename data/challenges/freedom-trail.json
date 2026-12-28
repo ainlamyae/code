@@ -1,0 +1,103 @@
+{
+  "id": 514,
+  "title": "Freedom Trail",
+  "difficulty": "Hard",
+  "description": [
+    "A lock has a round dial with the letters of the string `ring` written around its edge, in clockwise order. At the start, the letter `ring[0]` is at the 12 o'clock mark.",
+    "To open the lock you must spell the word `key`, one letter after the other. For each letter:",
+    "- Turn the dial until some copy of that letter is at the 12 o'clock mark. Turning by one place, clockwise or counterclockwise, costs one step.\n- Press the button in the middle to enter the letter. This costs one step too.",
+    "The dial stays where it is after a press. A letter can occur several times in `ring`, and you may choose any copy each time. Return the smallest number of steps needed to spell the whole `key`."
+  ],
+  "examples": [
+    {
+      "input": "ring = \"abcde\", key = \"ad\"",
+      "output": "4",
+      "explanation": "`a` is already at the mark: one press. `d` is two places away when turning backward past `e`, so it takes two turns and a press."
+    },
+    {
+      "input": "ring = \"gogo\", key = \"go\"",
+      "output": "3",
+      "explanation": "Press for `g`, turn by one place to a neighboring `o`, and press again."
+    }
+  ],
+  "constraints": [
+    "`1 <= ring.length, key.length <= 100`",
+    "`ring` and `key` contain only lowercase English letters",
+    "Every letter of `key` occurs in `ring`"
+  ],
+  "function": "findRotateSteps",
+  "params": [
+    "ring",
+    "key"
+  ],
+  "starterCode": "class Solution:\n    def findRotateSteps(self, ring: str, key: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The number of presses is fixed. Only the turning can be improved.",
+    "Between positions `i` and `j` of a dial with `n` letters, the cost is the smaller of the direct way and the way around the other side.",
+    "Always taking the nearest copy of a letter can be a bad choice for the letters after it.",
+    "Store the best cost for each pair of dial position and index in `key`, and try every copy of the next letter."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion",
+      "time": "O(n^m)",
+      "space": "O(m) for recursion stack",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def findRotateSteps(self, ring: str, key: str) -> int:\n        def dfs(r, k):\n            if k == len(key):\n                return 0\n\n            res = float(\"inf\")\n            for i, c in enumerate(ring):\n                if c == key[k]:\n                    min_dist = min(abs(r - i), len(ring) - abs(r - i))\n                    res = min(res, min_dist + 1 + dfs(i, k + 1))\n            return res\n\n        return dfs(0, 0)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n^2 * m)",
+      "space": "O(n * m)",
+      "code": "class Solution:\n    def findRotateSteps(self, ring: str, key: str) -> int:\n        n = len(ring)\n        m = len(key)\n        dp = {}\n\n        def dfs(r, k):\n            if k == m:\n                return 0\n            if (r, k) in dp:\n                return dp[(r, k)]\n\n            res = float(\"inf\")\n            for i, c in enumerate(ring):\n                if c == key[k]:\n                    min_dist = min(abs(r - i), n - abs(r - i))\n                    res = min(res, min_dist + 1 + dfs(i, k + 1))\n            dp[(r, k)] = res\n            return res\n\n        return dfs(0, 0)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n^2 * m)",
+      "space": "O(n * m)",
+      "code": "class Solution:\n    def findRotateSteps(self, ring: str, key: str) -> int:\n        n = len(ring)\n        m = len(key)\n        dp = [[float(\"inf\")] * n for _ in range(m + 1)]\n\n        for i in range(n):\n            dp[m][i] = 0\n\n        for k in range(m - 1, -1, -1):\n            for r in range(n):\n                for i in range(n):\n                    if ring[i] == key[k]:\n                        min_dist = min(abs(r - i), n - abs(r - i))\n                        dp[k][r] = min(dp[k][r], min_dist + 1 + dp[k + 1][i])\n\n        return dp[0][0]\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized) - I",
+      "time": "O(n^2 * m)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def findRotateSteps(self, ring: str, key: str) -> int:\n        n = len(ring)\n        m = len(key)\n        dp = [0] * n\n\n        adj = [[] for _ in range(26)]\n        for i in range(n):\n            adj[ord(ring[i]) - ord('a')].append(i)\n\n        for k in range(m - 1, -1, -1):\n            next_dp = [float(\"inf\")] * n\n            for r in range(n):\n                for i in adj[ord(key[k]) - ord('a')]:\n                    min_dist = min(abs(r - i), n - abs(r - i))\n                    next_dp[r] = min(next_dp[r], min_dist + 1 + dp[i])\n            dp = next_dp\n\n        return dp[0]\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized) - II",
+      "time": "O(n^2 * m)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def findRotateSteps(self, ring: str, key: str) -> int:\n        n = len(ring)\n        m = len(key)\n        dp = [min(i, n - i) for i in range(n)]\n\n        adj = [[] for _ in range(26)]\n        for i in range(n):\n            adj[ord(ring[i]) - ord('a')].append(i)\n\n        for k in range(1, m):\n            for r in adj[ord(key[k]) - ord('a')]:\n                min_dist = float(\"inf\")\n                for i in adj[ord(key[k - 1]) - ord('a')]:\n                    min_dist = min(\n                        min_dist,\n                        min(abs(r - i), n - abs(r - i)) + dp[i]\n                    )\n                dp[r] = min_dist\n\n        return min(dp[i] for i in adj[ord(key[-1]) - ord('a')]) + m\n"
+    },
+    {
+      "name": "Dynamic Programming (Optimal)",
+      "time": "O(n * m)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def findRotateSteps(self, ring: str, key: str) -> int:\n        n = len(ring)\n        m = len(key)\n\n        dp = [0] * n\n        next_dp = [0] * n\n\n        adj = [[] for _ in range(26)]\n        for i, c in enumerate(ring):\n            adj[ord(c) - ord('a')].append(i)\n\n        for k in range(m - 1, -1, -1):\n            c = ord(key[k]) - ord('a')\n            it, N = 0, len(adj[c])\n\n            for r in range(n):\n                if ord(ring[r]) - ord('a') != c:\n                    next_dp[r] = float('inf')\n                    while it < N and adj[c][it] < r:\n                        it += 1\n\n                    nextIdx = adj[c][it] if it < N else adj[c][0]\n                    prevIdx = adj[c][it - 1] if it > 0 else adj[c][-1]\n\n                    next_dp[r] = min(\n                        (r - prevIdx if r > prevIdx else n - (prevIdx - r)) + dp[prevIdx],\n                        (nextIdx - r if nextIdx > r else n - (r - nextIdx)) + dp[nextIdx]\n                    )\n                else:\n                    next_dp[r] = dp[r]\n\n            dp, next_dp = next_dp, dp\n\n        return dp[0] + m\n"
+    }
+  ],
+  "testcases": [
+    {"args":["abcde","ad"],"expected":4,"hidden":false},
+    {"args":["gogo","go"],"expected":3,"hidden":false},
+    {"args":["a","a"],"expected":1,"hidden":true},
+    {"args":["a","aaaaa"],"expected":5,"hidden":true},
+    {"args":["ab","b"],"expected":2,"hidden":true},
+    {"args":["ab","ababab"],"expected":11,"hidden":true},
+    {"args":["abcdefgh","h"],"expected":2,"hidden":true},
+    {"args":["abcdefgh","e"],"expected":5,"hidden":true},
+    {"args":["zab","baz"],"expected":6,"hidden":true},
+    {"args":["aabbcc","cba"],"expected":8,"hidden":true},
+    {"args":["caotcmcc","oatmcc"],"expected":14,"hidden":true},
+    {"args":["iotfo","fioot"],"expected":11,"hidden":true},
+    {"args":["xaybxzzza","bax"],"expected":9,"hidden":true},
+    {"args":["abcba","cac"],"expected":9,"hidden":true},
+    {"args":["acabab","bbbbc"],"expected":8,"hidden":true},
+    {"args":["ababbcacbb","bbbcaaab"],"expected":14,"hidden":true},
+    {"args":["adbdaebddebcbbd","adabbdddbdbb"],"expected":20,"hidden":true},
+    {"args":["fcafcffedefbccededeadbfddfbcef","dbdbaebefdfebcbddfdcefcaeecdff"],"expected":85,"hidden":true},
+    {"args":["idadiidgifjfheijagiciidgahfjidighfgfaiijjfhjadcijcbieabbahae","jggijfdiijjafjhgfdidaigigdcaifbhadahcheijedidhfacjidhjjgaiji"],"expected":232,"hidden":true},
+    {"args":["wqohquamvszkvunbxjegbjccjjxfnsiearbsgsofywtqbmgldgsvnsgpdvmjqpaktmjafgkzszekngivdmrlvrpyrhcxbceffrgi","rtntalqqnsigixajekguwunsdexqnikdszknszbgssfnmsuusqirqknnujiksbnvjyibfupdgskaxpyvxlyuhqsbnyvsyvvvynmn"],"expected":814,"hidden":true},
+    {"args":["bacccbcbbacabaabababacccbabbababcbabaccccaaaaababcacaacabbbbaacbaccaaaabbacccbaaaccabcccccaabbcaacca","cabcbaacababaaacbcccaacbcacbcabbbabccaabcbcacaabccbaacbcaaaaabababcacacccaaccbccccaaccccbccbbcabcbcc"],"expected":186,"hidden":true}
+  ]
+}

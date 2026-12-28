@@ -1,0 +1,78 @@
+{
+  "id": 2864,
+  "title": "Maximum Odd Binary Number",
+  "difficulty": "Easy",
+  "description": [
+    "You are given a binary string `s` that contains at least one `'1'`. Rearrange its characters so that the result, read as a binary number, is **odd** and as large as possible.",
+    "Return the rearranged string. It has the same length as `s`, uses every character of `s` exactly once, and may begin with zeros."
+  ],
+  "examples": [
+    {
+      "input": "s = \"0110\"",
+      "output": "\"1001\"",
+      "explanation": "One `1` has to be last to make the number odd. The other one is worth the most in front."
+    },
+    {
+      "input": "s = \"100\"",
+      "output": "\"001\"",
+      "explanation": "The only `1` must go to the end, so the leading zeros stay in the result."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 100`",
+    "`s` consists of `0` and `1` only",
+    "`s` contains at least one `1`"
+  ],
+  "function": "maximumOddBinaryNumber",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def maximumOddBinaryNumber(self, s: str) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "What decides whether a binary number is odd?",
+    "One `1` is reserved for the last place. Where do the remaining ones add the most?",
+    "The number of ones and the length of the string are all you need to know."
+  ],
+  "solutions": [
+    {
+      "name": "Sorting",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maximumOddBinaryNumber(self, s: str) -> str:\n        s = sorted(s)\n        s.reverse()\n        i = len(s) - 1\n        while i >= 0 and s[i] == \"0\":\n            i -= 1\n\n        s[i], s[len(s) - 1] = s[len(s) - 1], s[i]\n        return ''.join(s)\n"
+    },
+    {
+      "name": "Greedy",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maximumOddBinaryNumber(self, s: str) -> str:\n        count = 0\n        for c in s:\n            if c == \"1\":\n                count += 1\n\n        return (count - 1) * \"1\" + (len(s) - count) * \"0\" + \"1\"\n"
+    },
+    {
+      "name": "Two Pointers",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maximumOddBinaryNumber(self, s: str) -> str:\n        s = [c for c in s]\n        left = 0\n\n        for i in range(len(s)):\n            if s[i] == \"1\":\n                s[i], s[left] = s[left], s[i]\n                left += 1\n        s[left - 1], s[len(s) - 1] = s[len(s) - 1], s[left - 1]\n        return \"\".join(s)\n"
+    }
+  ],
+  "testcases": [
+    {"args":["0110"],"expected":"1001","hidden":false},
+    {"args":["100"],"expected":"001","hidden":false},
+    {"args":["1"],"expected":"1","hidden":true},
+    {"args":["01"],"expected":"01","hidden":true},
+    {"args":["10"],"expected":"01","hidden":true},
+    {"args":["11"],"expected":"11","hidden":true},
+    {"args":["010"],"expected":"001","hidden":true},
+    {"args":["0101"],"expected":"1001","hidden":true},
+    {"args":["111"],"expected":"111","hidden":true},
+    {"args":["1110"],"expected":"1101","hidden":true},
+    {"args":["0001"],"expected":"0001","hidden":true},
+    {"args":["1000000"],"expected":"0000001","hidden":true},
+    {"args":["0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"],"expected":"0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001","hidden":true},
+    {"args":["1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"],"expected":"1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111","hidden":true},
+    {"args":["1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110"],"expected":"1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111101","hidden":true},
+    {"args":["10010111"],"expected":"11110001","hidden":true},
+    {"args":["110010110110010"],"expected":"111111100000001","hidden":true},
+    {"args":["1000101001101001101001011011110101101101"],"expected":"1111111111111111111110000000000000000001","hidden":true},
+    {"args":["1001110101100000011111010010110111110110000010000101010011000101111110011110101010001000110100111010"],"expected":"1111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000001","hidden":true}
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "id": 2375,
+  "title": "Construct Smallest Number From DI String",
+  "difficulty": "Medium",
+  "description": [
+    "You are given a string `pattern` of length `n` made of the letters `I` (increasing) and `D` (decreasing). Build a string `num` of length `n + 1` that obeys these rules:",
+    "- `num` consists of digits from `1` to `9`, and no digit appears twice.\n- If `pattern[i]` is `I`, then `num[i] < num[i + 1]`.\n- If `pattern[i]` is `D`, then `num[i] > num[i + 1]`.",
+    "Return the lexicographically smallest string `num` that fits. Such a string always exists."
+  ],
+  "examples": [
+    {
+      "input": "pattern = \"DDI\"",
+      "output": "\"3214\"",
+      "explanation": "Two falls follow the first digit, so it is at least `3`."
+    },
+    {
+      "input": "pattern = \"IDID\"",
+      "output": "\"13254\"",
+      "explanation": "The digits go up to `3`, down to `2`, up to `5` and down to `4`."
+    },
+    {
+      "input": "pattern = \"II\"",
+      "output": "\"123\""
+    }
+  ],
+  "constraints": [
+    "`1 <= pattern.length <= 8`",
+    "`pattern` consists of the letters `I` and `D` only."
+  ],
+  "function": "smallestNumber",
+  "params": [
+    "pattern"
+  ],
+  "starterCode": "class Solution:\n    def smallestNumber(self, pattern: str) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The answer always uses exactly the digits `1` to `n + 1`. Why would a larger digit never help?",
+    "If the pattern contains only `I`, the answer is `123...`. What has to change when a single `D` appears?",
+    "Each run of `D` turns a block of the ascending sequence around. Collect digits on a stack and empty it at every `I` and at the end."
+  ],
+  "solutions": [
+    {
+      "name": "Backtracking",
+      "time": "O((n + 1)!)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def smallestNumber(self, pattern: str) -> str:\n        n = len(pattern)\n        used = [False] * (n + 2)\n        cur = []\n\n        def backtrack(i):\n            if i == n + 1:\n                return True\n            for d in range(1, n + 2):\n                if used[d]:\n                    continue\n                if i > 0:\n                    if pattern[i - 1] == \"I\" and cur[-1] >= d:\n                        continue\n                    if pattern[i - 1] == \"D\" and cur[-1] <= d:\n                        continue\n                used[d] = True\n                cur.append(d)\n                if backtrack(i + 1):\n                    return True\n                cur.pop()\n                used[d] = False\n            return False\n\n        backtrack(0)\n        return \"\".join(str(d) for d in cur)\n"
+    },
+    {
+      "name": "Greedy with Stack",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def smallestNumber(self, pattern: str) -> str:\n        stack = []\n        res = []\n        for i in range(len(pattern) + 1):\n            stack.append(str(i + 1))\n            if i == len(pattern) or pattern[i] == \"I\":\n                while stack:\n                    res.append(stack.pop())\n        return \"\".join(res)\n"
+    },
+    {
+      "name": "Greedy (Two Pointers)",
+      "time": "O(n)",
+      "space": "O(1) extra space, O(n) for the output string",
+      "code": "class Solution:\n    def smallestNumber(self, pattern: str) -> str:\n        res = []\n        start = 0\n        for i in range(len(pattern) + 1):\n            if i == len(pattern) or pattern[i] == \"I\":\n                for d in range(i + 1, start, -1):\n                    res.append(str(d))\n                start = i + 1\n        return \"\".join(res)\n"
+    }
+  ],
+  "testcases": [
+    {"args":["DDI"],"expected":"3214","hidden":false},
+    {"args":["IDID"],"expected":"13254","hidden":false},
+    {"args":["II"],"expected":"123","hidden":false},
+    {"args":["I"],"expected":"12","hidden":true},
+    {"args":["D"],"expected":"21","hidden":true},
+    {"args":["ID"],"expected":"132","hidden":true},
+    {"args":["DI"],"expected":"213","hidden":true},
+    {"args":["DD"],"expected":"321","hidden":true},
+    {"args":["DDD"],"expected":"4321","hidden":true},
+    {"args":["IIDD"],"expected":"12543","hidden":true},
+    {"args":["DDII"],"expected":"32145","hidden":true},
+    {"args":["IIIDIDDD"],"expected":"123549876","hidden":true},
+    {"args":["DIDIDIDI"],"expected":"214365879","hidden":true},
+    {"args":["IDIDIDID"],"expected":"132547698","hidden":true},
+    {"args":["IIIIIIII"],"expected":"123456789","hidden":true},
+    {"args":["DDDDDDDD"],"expected":"987654321","hidden":true},
+    {"args":["DDDIDDDI"],"expected":"432187659","hidden":true},
+    {"args":["IDDDDDDI"],"expected":"187654329","hidden":true},
+    {"args":["DIIIIIID"],"expected":"213456798","hidden":true},
+    {"args":["DDIIDDI"],"expected":"32147658","hidden":true},
+    {"args":["IDDID"],"expected":"143265","hidden":true}
+  ]
+}

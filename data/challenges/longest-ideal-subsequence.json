@@ -1,0 +1,96 @@
+{
+  "id": 2370,
+  "title": "Longest Ideal Subsequence",
+  "difficulty": "Medium",
+  "description": [
+    "The distance between two lowercase letters is the difference of their places in the alphabet. For example, `a` and `d` have distance 3. The alphabet does not wrap around, so `a` and `z` have distance 25.",
+    "Given a string `s` and an integer `k`, call a string **ideal** if it is a subsequence of `s` (some characters may be deleted, the others keep their order) and any two **neighbouring** letters in it have distance at most `k`.",
+    "Return the length of the longest ideal string."
+  ],
+  "examples": [
+    {
+      "input": "s = \"bzcad\", k = 2",
+      "output": "3",
+      "explanation": "`bca` works: its neighbouring letters have distances 1 and 2. The `z` is too far from everything, and `ad` has distance 3."
+    },
+    {
+      "input": "s = \"azaz\", k = 25",
+      "output": "4",
+      "explanation": "With `k = 25` every pair of letters is allowed, so the whole string is ideal."
+    },
+    {
+      "input": "s = \"abbcb\", k = 0",
+      "output": "3",
+      "explanation": "With `k = 0` all letters must be equal, and `b` occurs three times."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 10^5`",
+    "`0 <= k <= 25`",
+    "`s` consists of lowercase English letters."
+  ],
+  "function": "longestIdealString",
+  "params": [
+    "s",
+    "k"
+  ],
+  "starterCode": "class Solution:\n    def longestIdealString(self, s: str, k: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "When you append a letter, only the last letter chosen so far matters.",
+    "There are just 26 possible last letters. For each, remember the longest ideal string ending with it.",
+    "For the next letter of `s`, take the best result among the letters within distance `k` and add 1. The stored value for this letter never gets smaller."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion",
+      "time": "O(2^n)",
+      "space": "O(n) for recursion stack",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def longestIdealString(self, s: str, k: int) -> int:\n        def dfs(i, prev):\n            if i == len(s):\n                return 0\n            skip = dfs(i + 1, prev)\n            include = 0\n            if prev == \"\" or abs(ord(s[i]) - ord(prev)) <= k:\n                include = 1 + dfs(i + 1, s[i])\n            return max(skip, include)\n\n        return dfs(0, \"\")\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "note": "may exceed the recursion limit",
+      "code": "class Solution:\n    def longestIdealString(self, s: str, k: int) -> int:\n        cache = [[-1] * 27 for _ in range(len(s))]\n\n        def dfs(i, prev):\n            if i == len(s):\n                return 0\n            if cache[i][prev + 1] != -1:\n                return cache[i][prev + 1]\n\n            skip = dfs(i + 1, prev)\n            include = 0\n            c = ord(s[i]) - ord('a')\n            if prev == -1 or abs(c - prev) <= k:\n                include = 1 + dfs(i + 1, c)\n            cache[i][prev + 1] = max(skip, include)\n            return cache[i][prev + 1]\n\n        return dfs(0, -1)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def longestIdealString(self, s: str, k: int) -> int:\n        dp = [[0] * 26 for _ in range(len(s) + 1)]\n\n        for i in range(1, len(s) + 1):\n            curr = ord(s[i - 1]) - ord('a')\n            for prev in range(26):\n                dp[i][prev] = max(dp[i][prev], dp[i - 1][prev])\n                if abs(curr - prev) <= k:\n                    dp[i][curr] = max(dp[i][curr], 1 + dp[i - 1][prev])\n\n        return max(dp[len(s)])\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized)",
+      "time": "O(n)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def longestIdealString(self, s: str, k: int) -> int:\n        dp = [0] * 26\n\n        for c in s:\n            curr = ord(c) - ord('a')\n            longest = 1\n            for prev in range(26):\n                if abs(curr - prev) <= k:\n                    longest = max(longest, 1 + dp[prev])\n            dp[curr] = max(dp[curr], longest)\n\n        return max(dp)\n"
+    }
+  ],
+  "testcases": [
+    {"args":["bzcad",2],"expected":3,"hidden":false},
+    {"args":["azaz",25],"expected":4,"hidden":false},
+    {"args":["abbcb",0],"expected":3,"hidden":false},
+    {"args":["a",0],"expected":1,"hidden":true},
+    {"args":["z",25],"expected":1,"hidden":true},
+    {"args":["az",24],"expected":1,"hidden":true},
+    {"args":["az",25],"expected":2,"hidden":true},
+    {"args":["acfgbd",2],"expected":4,"hidden":true},
+    {"args":["abcd",3],"expected":4,"hidden":true},
+    {"args":["abcdefgh",0],"expected":1,"hidden":true},
+    {"args":["aaaa",0],"expected":4,"hidden":true},
+    {"args":["zyxwv",1],"expected":5,"hidden":true},
+    {"args":["acegikmoqs",1],"expected":1,"hidden":true},
+    {"args":["acegikmoqs",2],"expected":10,"hidden":true},
+    {"args":["pvjcci",4],"expected":2,"hidden":true},
+    {"args":["mnazmnaz",1],"expected":4,"hidden":true},
+    {"args":["eszycidpyopu",3],"expected":4,"hidden":true},
+    {"args":["mzgdpamntyyawoixzhsdkaaau",5],"expected":10,"hidden":true},
+    {"args":["azbzabzzbybbzyazabyayzbyyzzazbzzbyyazabzyzazayzbbbabbzyyzyaz",2],"expected":33,"hidden":true},
+    {"args":["zxqzeqyrgnbplsrgqnplnlarrtztkotazhufrsfczrzibvccaoayyihidztfljcffiqfviuwjowkppdajmknzgidixqgtnahamebxfowqvnrhuzwqohquamvszkvunbxjegbjccjjxfnsiearbsgsofywtqbmgldgsvnsgpdvmjqpaktmjafgkzszekngivdmrlvrpyrhcxbceffrgiyktqilkkdjhtywpesrydkbncmzeekdtszmcsrhsciljsrdoidzbjatvacndzbghzsnfdofvhfxdnmzrjriwpkdgukbaazjxtkomkmccktodigztyrwpvlifrgjghlcicyocusukhmjbkfkzsjhkdrtsztchhazhmcircxcauajyzlppedqyzkcqvffyeekjdwqtjegerxbyktzvrxwgfjnrfbwvhiycvoznriroroamkfipazunsabwlseseeiimsmftchpafqkquovuxhhkpvphwnkrtxuiuhbcyqulfqyzgjjwjrlfwwxotcdtqsmfeingsxyzbpvmwulmqfrxbqcziudixceytvvwcohmznmfkoetpgdntrndvjihmxragqosaauthigfjergijsyivozzfrlpndygsmgjzdzadsxarjvyxuecqlszjnqvlyqkadowoljrmkzxvspdummgraiutxxxqgotqnxwjwfotvqglqavmsnmktsxwxcpxhuujuanxueuymzifycytalizwnvrjeoipfoqbiqdxsnclcvoafqwfwcmuwitjgqghkiccwqvloqrxbfjuxwriltxhmrmfpzitkwhitwhvatmknyhzigcuxfsosxetioqfeyewoljymhdwgwvjcdhmkpdfbbztaygvbpwqxtokvidtwfdhmh",1],"expected":127,"hidden":true},
+    {"args":["pomyfhhjorsmgowikpsdgcbazapkmsjgmfyuezaamevrbsmiecoujabrbqebiydncgapuexivgvomkuiiuuhhbszsflntwruqblrnrgwrnvcwixtxycifdebgnbbucqpqldkberbovemywoaxqicizkcjbmbxikxeizmzdvjdnhqrgkkqzmspdeuoqrxswqrajxfglmqkdnlescbjzurknjklikxxqqaqdekxkzkscoipolxmcszbebqpsizhwsxklzulmjotkrqfaeivhsedfynxtbzdrviwdgicusqucczgufqnaslpwzjhgtphnovlrgzpxcingaxrymqpcmtqzssnbloagjwwuardjqxkyrusrjqnrqntusjojeqoseryfiuanxvsblnmjvyvaccamioizzluxpykmozdpleneafileszjniqjxnwinkypgwpmwnccegehxadiepydmuxfacntbrgrnlbudxrvnvxdivifpzzwbzgvucmdvojvqpmdtpdemtwgfqinxrjpuzrgzytkpdayxvlwibruojydhqiiwhneeignrutbrtqeniipwjipgpltphkftyfxsworebqkqweuyzgktppkdeewihcurwbsfvdhsgqsvjnkayajthcxhivukitxqmadklediyevsblccxdjkhiqblacemlxuwhdvkiaqkdlzzuxetimcvstxqpsnrmjhujrebtqdfhgnirairiqipemwdxlcurlrrzxqvsatjoveecsevgpzykljfezmomdteijvvzutarauemxrdoayntvnilnmtobdpybuwwazbdseqqylrizsulzpwhzthdrlfdybwknxlivuybtnnmljykozwhutqebkvdqfruupkywdsapgmufmwhdhkkvhzvoxplpuyvxgnomrdspieeamndzaucfoymvqzjeeqdiaomzuwxzhrwmarzhnfvfkvhcyrrffmsaqgnhzbqxgwqwturchmyodsubmcrdupbqhyaajoixnfterwkyruoqznrfwmwmzgpileisifyxtcxlkeiiilmisoaeeihgczsrtgrnwhseromwgcucezvbaxmmnvestevrrchmejgvxmlxfhjwelprjcqjgwoajzztsdtlyoitbbzkfzeuddnushxgqqmdwgmvqewsixawdzgysmvprthibufvvrqhniyvnmipdvefraoybpgmxrkhdcvxbnogftqgqmqlghlvsyyckbobtfejpbsqcsmcmzqsujmilpbrpanjsxkzetsrictzzylnmqzassdbsqadkklyrbulscpucrokqzrafklgesesdmkqnlkitlbwcyuhziymrjsztccwfincejrxuihgdixpbxqjzzgrcrkkjqebolzxbaknxfrbwswvuqnfghdsesqdxiogzbloktxlhuaapbfirbahycqfbqggojhpqlkmucgtfgvtjsntplapadvusvtnwskkcungwqzptsvrqptvxsyotpfivqjsyzmtriijatybzoolhqogwpkwuemnbudlzaiyrxbjmakkjszbgwckdvuceywjntkhauwwfyyyqxsuljjmnqozcgnhtbthuhhwmmgtexjxxlawwvjopfvealnrkzqpktdsujzrvinajycupdqhtxuxinlzhbdtqqqfejbcgavbnxwacbabrkkzatargpgijsrqihfgmbhrwobkkndasfqucyfghfjzdbzkxecoehbxjlbscogzhvfdbgbxxdczzxhjwiqnhxbxiygklloyvtmvmcnhpkftudhcyznirjkylnollkmpqalejfjserwxefouueefctihlukfipjcnerlodevkcvfprbbxgulxlqlzquzvlkudfmbitwzgbhjksmhlybhjwsagdehlqiefhcjsqqrtrznosqpfqlgnzcighyeeygafplfbzlcthvwgcouugtkfswvwagkprbblprlepcqkvxsvjtkzscpkncicvukafkhkiijpnajfujbdnntgilyuxspsjtivfkeldmlqxswgmoepwhbxuhcxcbqqpspwkqzfswpmamrxrxofsslbxllohwuvrjcoylgfeoblskzfsppashtboufqgmodkiefkefzxtqjhrwnooqrjfqtqjszgjvevakdnmwuqxftoorolgbcxddrmeomfpoqsbsgsopmjlyyftifyarbzvcrhokokxdmbxoinokqdfmrntxpqekeletghzzgouedwdnboelrkimampwojxwjusmkyjfdpfoeodrdrkkpvrukxskrszokpwmrgfhrgthbyktybknalllttvngzjhkmwmvyfamultzythhctkmgwjdnazlcznedrzxfykemnkruwqiggffrfedosqenektzxwvktealyfhhwpspbucerpseglweixlcmpaqogxhgwzaxwjbiqgczdzydmkdowsqwupvienlulymnnlrggcehhahvmoztosdbfqabnzinehwyvlnyksxbqoewqlsbldhuudnezaleejapuapcyzsncprtqdervwmutrnhqmpxkodcgstwlddldgdwuscaqnhcjptbsnrjmubvtaitpohikyporbiqfxwoojssfkqvmyvwnvrtmpyuhjacepdlijzrjedqeobopxskrlewargyitzczojauixqwasmddvkttuwwsoctpqksvbgfbtdzbdrqjyzgfrehgcqlwsnitejszhctibantjpnnzcfgyvbuynnllqefzhhzblcokghiewwqmdpvxztapjiyzwjgzewumvbzymoraehpudjwtngqkdhhpsdfplwututnmrnyaumenebjmtnudgtiptniqydkzerwrzivvarvxdyloiydjezcnwmapsxeyyrmpzyhqamzbntchvbocjtblybccbsjljcrptlkyfulqhkthhuywgjjrkwjsavpivzhehfcimgefrztc",7],"expected":1770,"hidden":true},
+    {"args":["kmwgfbogmzdwjyhxujqzuokccchdqowroatfonrdgahjgqtjjilijbaauyobgckovjdhvdgaguettvvaoxarhpfrahecaekscqrigmarilirmmqqroicfypsmetgqaqbkehkmbnxspqzczwbernrmrisbggjwmjqasigrqxrfhcgpfbvmjaezdbwsnpfgsozvdvmhcekqppqvlnshoimlmzshmtdfvtuzlcanspbyoduuyholqckvbisqytkesfnvjwoxhpxmaqidjiasckuqvfhjxcfolmuyozvpvvdspscvbbaibijfrptwvkaokhhlxwbaoqgmefhcmbfkaortqfbnhivqogbtwmnmqnioksacpxxnfnfrqyqxqtfinxpjlwomrmjhlrrzwwqhiavciwmfiyzsipafpdhedmbfcdorxuozabibqpxugltodkkmumjchxorlnnwxxnsifebklmcuszksfeyxudrgpwhltquwfygjfxeumnplwybrcalhegmoqsintkpkcstbyerxpfcacafigxomwrqiwvirmdwmohcxxkevtauwmubjlyvawtoksayrkxzmwyxbsvovwudnmxdsaayrtnylfmxbezjqwtnufzspxjsztixvbymrsnekfomsrvequctstmimpxbzuxjfuimidiadvzdoeohzhbhcddxbsvdbineldbzmztthfrspfltmqzzsvfkqcuzybazsjdocavbxirjstyziomdzuhjuvyeqqxalwodnzveidliygkterhtahwpluenvkntodibqjwqkgghxhmliapyqenypcqzidhdnmedvoqvzgfgilwklxisyeahipytrakazfwgiuhcnwlwlyygdamkskvznkszwimytiyltcznhtplyjwadtqbftyhyrojnmtacmexsgpvmpdnzufwvpgujrybjjzeiuqjpenkqkgibjqsjpjifjizkeimvovpxfmbcsgkbqxjbnzdtuwkealhtlqnwhqcbkauoafzxizvtgznjufbbpmrvvdmjnbhknssptgsqvckzumufyhqpczunvmgiyajbiycftiyownjdjzbpfirgebvmrasqjaxmkdiftwgcfywvsumqsxahmvavaqnytzyfbxymungfhctorrkvvigqtimhvjtiwewuilsxiquhygrvadgifxkhfuubthmiiguimbybexpnjlmyltgjiziptezslembcicypgojbikawvtpznnnyltxpygxnmjdcxfwklsnwmdmbntgdhwpmfvehtdwlkqozyfmupsfbqgvhyediraaljgbjvveecwfsniyzecgyftngzmrpftczphgcvehgttwericyyslclqifvspnzrswrhersdznxnlhovrmkvsfbybltofvxoslleogrprjtgethjdvcuhnqgvjpwbmguwbjxjtgnayoknhudfqbxmfaqpplrnautvnmhqarubugukbeowfoeeiqmwcqdcwmplgbqnhpgfhgqvkuwjpzytszqhygjdysaybtkczquforcnxerbzwekvxloxgmozcmlajgslluadozymjwfjxuhxkkgbbawftokwbizsqicwuhaeynlizpbmdjwnyhhqsnsiaazeypwyelcthrureemetwxkgeetwdeybtiilaewaczownwmjvemnylzoljpfiajhwbpbzactoazuhewmzxtmhstifxgfcklcdzrhgkzrrozywcnslfftdlfvptcongccvuikmlsknqttucgnlqxplwdokahjnvvegiwqtbfsjbvdiusdfwuroshonbepzlqjxmcsnevwqhnpcsxlrqfbwggalhhwqqunrnfzhahqrbuerczaerihlkxedinltbrbvobxukjjvxmjzmpjvdsvuawdncgduahpcgkgjjoowrswqgwomcxacjxtogxjnfutvmmxohhpajipplydsxwvydgwomgnbxfywvmnlqezcqwfbsygyqrxoujjpeawonvvslnwlgyigvospivtnjiocdkovvjqhqkhefiwhnavnmheccfotxmzzhjtmiajedxnjxvjwnrbvxvedyfqpndblukjbjzobljrugixifjqkrcwbeemkkzpfjayiarutsanroyaztqmddssazmcpglsbnprkgaeppinuqdnorqjzcbnelzygcoldstkzvdgtkffkycgxzjrscpsoqomlqyuqpzfveafjfuuegyewhozecpqrmmtuxnruqvvnpipevvgmbitzeogemouvblwhvejsyvsypkeztuxcvtmvccaavcceribgnkvivlgvfncldnokqdavbenytwggcvfoqakwztjvjzeobbjfyatkaeidhizusppgcejauhfyvfhstodagsluufidcjhmzjrejejrdjqdyygomuydazmpuajwpplfgprgqxzruhenwxgwlphbhdlcwbgnkxnooovtxtuuolbgvieqyxdzyngkdaxuhgwzmgjjvylhavhtijfzvwdalxewsympoyvdhtlbchfgnexmmslcbrozsljwlxzkladmjibvyqpibpkwnxosrqhfqbmigkgxdtfnnsitxecihwisfonaejqeenboqxpqxbmdwzxjnodurnznaitbjikqaerbgkxdfjxnqyecqpqcnluezomtkvjprcqeaucgttwlpqeyfwenybcluxwzjvixlljnmpolktwnezewpiuwinsptbjqzplpeoeuwpehkycvrsslfznunjihtauplcipxmobnipqekegxmddzkepuqzoqepebgwmkuxipjbncgaskmzjhjnlokvxidvlbjgxsdtxiaikdmojrilepbdmokaouhekegpfjlhuywvgtbtozivvooplnnchlbkdvmrwwpkegczippokorcptixrudwszencxemdnxrgearvtddcukdvsrulnvmcnuojxynomtrteotpmdkiueivbdyfxvbakkbfnotanrsmdvmbaehqpumkejtessereyeshxgagprozlpunqanhwmitayqkdzqyhnieqosyrlidxxxcwlmolnvqopmrabpkyhdalcwfwpdheoxcfuiypwlfhbjuorrotjhajpeggfjcifmuzyszjxyfomvczltlhazrtfotejmekkiaegiguabubojhqyudxctegfanffokbotqlwjsertqbhdophqkdvjeiunidaalqfbkfbbaihaxjpxxtupkscgflwxczlelgomoltschhdhcxjqlcdstlhrjyujzdfwngoeygcncmeshjitqxspmddvlopvmgskeuikugtbvmikzdueglpuksbbwoeopqygziitejdkhkkgydngnyeqrcmamemltyqmtexvcyvqhygppmywkiraqyqwxxiamxqmeftidndwpmbpcschkmtvvklwvyihneyhvmtxbhgseskfdygnbqkrywllvwnhlymchoelulcoqznmyicooveiwwazqlnhlwozkoqyaezwyhzwdhilhsfollwbwvfmrllvrsnjqiocbdrixjzgnrszghicnmvqjjtpcnhwgpdqlsyrcbckhocgboecvpczbepewpnpjatirudtcurrtlbhrvreaymbekvmrzctyojkgnpcmyizauvudjxhssmamcuschcnqorjqybepptlerdgirzapuvsoeekmoitoszlwmyvtscagrhhtvlnrydcayhukhxgqfrcqfbjuiswvklnlygatspefmafailygnvgzhnvsgnsmbfsaugdbjermtlfsyvffqepucofzyjilohswbxhugzzihzxwnxwiwhlzpnzgoqvqzkbhhrendrcynnqmtodzgbmgrwgnqxqwtqtpyludmuvyjqzlkfnvzrhgchcivnxhpuibmlmongbjheekvvxrvjtsonvjlxkihomxkbsygzyvdvuehlewqoymiankekcgmgmtqrcvuogdezmdmyqsxzyhoyprcfyalbsoeypmgxgtbkgpixfrpqxqnbegajnwcfuamjqejefjqhzzvjzotgqgwbgtmklvmybvmcfpeljfbwpollltqxrgyrehnzvchijrokuoapwpeanmfjrwmgsvmzxwahupklojcbqkfeblphtuwbbapooynhmfdhjjhadgnvjpyizjduoeikzjsrkbjgioqxqhyakodcnlibewwuqjlzkmfybokfthpftnrmdjyctofsnpuexcarwrpstrehbrzjnzvsoislrkqlsbfnhpulvixxyhctijqybjppwfcvsqrgbssqkjcrthsufevxnutkuwgtyovfaygbacmzlngfanbhbmdllrtemqudxkpuaohmrcntsmalqjhmpmlbbntnsfwekgepnkyyalllxczymewubebxjikbceehkgyfognlejzsfoasfxudbxenvjqygbctqyqrwnxiwprooustcskdjhybhdgfuymymueshrugpwsuevxuydmolvatzpupybhtjfqtpcxkciwzqjverubkceqwefvyatrabcyrlpbvquvrcoosvailoclcffysasmgsvhepdlqvptdxtrvfqjdjctdskrosxsjojyqozzrosejsicvjbsmwepsuyxwkvidsjnhhmrscmveibviyhkcimdehpkonycqsobngmssvyittyeembauboalqokzfwvgxotgvgmkywoiifjvcyttrcqtpssrhdpdoqrfdwukqwzmshqdzohdycpisqjaktzvzmhneqsocpinxzrsrcwdmdimbcrlcmvppxvuufmbimvmmoawvhrecpmgdywwogmumnaziaybpxneytfxgqmjcrbnweofjbujsjbtqkjbpcfxuyvytmwupiozanbjyblgkfhecbdejkpsstpamsrmhxqerydnrmhratsrknzmruvgenfdsdxjflppyqfsiuwhicw",0],"expected":229,"hidden":true}
+  ]
+}

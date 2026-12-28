@@ -1,0 +1,95 @@
+{
+  "id": 389,
+  "title": "Find the Difference",
+  "difficulty": "Easy",
+  "description": [
+    "You are given two strings `s` and `t`. The string `t` was made by putting the letters of `s` into some random order and then inserting **one more letter** at a random place.",
+    "Return the inserted letter. It may be a letter that already occurs in `s`."
+  ],
+  "examples": [
+    {
+      "input": "s = \"note\", t = \"tonne\"",
+      "output": "\"n\"",
+      "explanation": "`t` has two `n`, but `s` has only one."
+    },
+    {
+      "input": "s = \"\", t = \"k\"",
+      "output": "\"k\"",
+      "explanation": "`s` is empty, so the only letter of `t` was inserted."
+    }
+  ],
+  "constraints": [
+    "`0 <= s.length <= 1000`",
+    "`t.length == s.length + 1`",
+    "`s` and `t` consist of lowercase English letters."
+  ],
+  "function": "findTheDifference",
+  "params": [
+    "s",
+    "t"
+  ],
+  "starterCode": "class Solution:\n    def findTheDifference(self, s: str, t: str) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Compare how often each letter occurs in the two strings.",
+    "Every letter has a numeric code. What is the difference between the sums of the codes?",
+    "XOR all characters of both strings. What happens to letters that occur in pairs?"
+  ],
+  "solutions": [
+    {
+      "name": "Two Hash Maps",
+      "time": "O(n)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def findTheDifference(self, s: str, t: str) -> str:\n        count_s, count_t = Counter(s), Counter(t)\n        for c in count_t:\n            if c not in count_s or count_s[c] < count_t[c]:\n                return c\n"
+    },
+    {
+      "name": "One Hash Map",
+      "time": "O(n)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def findTheDifference(self, s: str, t: str) -> str:\n        count = Counter(t)\n        for c in s:\n            count[c] -= 1\n        for c in count:\n            if count[c] == 1:\n                return c\n"
+    },
+    {
+      "name": "Sorting",
+      "time": "O(n log n)",
+      "space": "O(1) or O(n) depending on the sorting algorithm",
+      "code": "class Solution:\n    def findTheDifference(self, s: str, t: str) -> str:\n        s, t = sorted(s), sorted(t)\n        for c1, c2 in zip(s, t):\n            if c1 != c2:\n                return c2\n        return t[-1]\n"
+    },
+    {
+      "name": "Difference Between ASCII Values",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def findTheDifference(self, s: str, t: str) -> str:\n        sum_s, sum_t = 0, 0\n        for c in s:\n            sum_s += ord(c)\n        for c in t:\n            sum_t += ord(c)\n        return chr(sum_t - sum_s)\n"
+    },
+    {
+      "name": "Difference Between ASCII Values (Optimal)",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def findTheDifference(self, s: str, t: str) -> str:\n        res = 0\n        for c in s:\n            res -= ord(c)\n        for c in t:\n            res += ord(c)\n        return chr(res)\n"
+    },
+    {
+      "name": "Bitwise XOR",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def findTheDifference(self, s: str, t: str) -> str:\n        res = 0\n        for c in s:\n            res ^= ord(c)\n        for c in t:\n            res ^= ord(c)\n        return chr(res)\n"
+    }
+  ],
+  "testcases": [
+    {"args":["note","tonne"],"expected":"n","hidden":false},
+    {"args":["","k"],"expected":"k","hidden":false},
+    {"args":["a","aa"],"expected":"a","hidden":true},
+    {"args":["a","ba"],"expected":"b","hidden":true},
+    {"args":["z","zy"],"expected":"y","hidden":true},
+    {"args":["ab","bca"],"expected":"c","hidden":true},
+    {"args":["aabb","babab"],"expected":"b","hidden":true},
+    {"args":["zzz","zzzz"],"expected":"z","hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyz","zyxwvutsrqponmlkjihgfedcbaq"],"expected":"q","hidden":true},
+    {"args":["level","velvel"],"expected":"v","hidden":true},
+    {"args":["acaba","caaabb"],"expected":"b","hidden":true},
+    {"args":["yxyyzxz","yyzyyxxz"],"expected":"y","hidden":true},
+    {"args":["aafeadfbdf","fafdfaaabed"],"expected":"a","hidden":true},
+    {"args":["yojanrudfuxjdxkxwqnqvgjjsp","vwnuykaqugjsfxjjpqjrxqdxond"],"expected":"q","hidden":true},
+    {"args":["pnnnmnnpoopompnnpmponppopomopmnnnmommmmpmonomnoomnnonoopoppm","nnpmpopnommnommnompomnnnnmmopppmmpmnoooppnooonnompnoonpmnmppo"],"expected":"m","hidden":true},
+    {"args":["fywtqbmgldgsvnsgpdvmjqpaktmjafgkzszekngivdmrlvrpyrhcxbceffrgiyktqilkkdjhtywpesrydkbncmzeekdtszmcsrhsciljsrdoidzbjatvacndzbghzsnfdofvhfxdnmzrjriwpkdgukbaazjxtkomkmccktodigztyrwpvlifrgjghlcicyocusukhmjbkfkzsjhkdrtsztchhazhmcircxcauajyzlppedqyzkcqvffyeekjdwqtjegerxbyktzvrxwgfjnrfbwvhiycvoznriroroamkfip","vzvmvdvlfrcprdeqishzvnsrlnobfyugoyphiavdmrbaefpqlipgzddmsifpcfhgzsikipohxswdaolviktuwriyrjkmmfakqcobtkgczfdmseyzplmarfsqyezzhtkrkfijfbtjbjcdmzrocycmjrzufbjostwrtckydczntlxlkeagbugdyywvthpgtbngkgczrzrnxizryajfpikjenkktrihaxgcrmhyhkcgcwnnkshkedaizsdvjxafhqedcozamstkcxkkjjysbfwkgvcjcwdtedvejrzrhmqjgkdrt"],"expected":"a","hidden":true},
+    {"args":["itwhvatmknyhzigcuxfsosxetioqfeyewoljymhdwgwvjcdhmkpdfbbztaygvbpwqxtokvidtwfdhmhpomyfhhjorsmgowikpsdgcbazapkmsjgmfyuezaamevrbsmiecoujabrbqebiydncgapuexivgvomkuiiuuhhbszsflntwruqblrnrgwrnvcwixtxycifdebgnbbucqpqldkberbovemywoaxqicizkcjbmbxikxeizmzdvjdnhqrgkkqzmspdeuoqrxswqrajxfglmqkdnlescbjzurknjklikxxqqaqdekxkzkscoipolxmcszbebqpsizhwsxklzulmjotkrqfaeivhsedfynxtbzdrviwdgicusqucczgufqnaslpwzjhgtphnovlrgzpxcingaxrymqpcmtqzssnbloagjwwuardjqxkyrusrjqnrqntusjojeqoseryfiuanxvsblnmjvyvaccamioizzluxpykmozdpleneafileszjniqjxnwinkypgwpmwnccegehxadiepydmuxfacntbrgrnlbudxrvnvxdivifpzzwbzgvucmdvojvqpmdtpdemtwgfqinxrjpuzrgzytkpdayxvlwibruojydhqiiwhneeignrutbrtqeniipwjipgpltphkftyfxsworebqkqweuyzgktppkdeewihcurwbsfvdhsgqsvjnkayajthcxhivukitxqmadklediyevsblccxdjkhiqblacemlxuwhdvkiaqkdlzzuxetimcvstxqpsnrmjhujrebtqdfhgnirairiqipemwdxlcurlrrzxqvsatjoveecsevgpzykljfezmomdteijvvzutarauemxrdoayntvnilnmtobdpybuwwazbdseqqylrizsulzpwhzthdrlfdybwknxlivuybtnnmljykozwhutqebkvdqfruupkywdsapgmufmwhdhkkvhzvoxplpuyvxgno","owvdbijpgdecgjzdyikqgddkhzcrzhbnvgklleetbybwhluectwbzcmttyepbbbkwycejsckmbirietwqzqovshecnsjuiodipuhqrkrjtczkkvucqgqjzdwensbvrpkekmkzktdvxuiqoneojysdskfzlwrnvxzogurmywtfnaedcwwbledoxexazprnikdrklixeipjzdhsqrndqsqlfevldwjrpxueprsybidauymykszdyqelrjwtxlrylfjusaiuqadhqpkhvqlfjrasvuiusrfkazwdiymaghvfrbvetoldglfutvefibtyawfeyjhptndkecakkquzyqxccokkainpnxsfrluzaobqivvpvilrrskyjowpsiemcidisxpztbzwikiqygzcpqvdmidvgrhsqxdfoicznmimatgbqextmiuhlkmynsowqriueozsvxkzaxwtznuzuojzroxfqhzrqxztoxllqcztsyihcmimadzgplwovgwxaskuenmsbuatjxawpfowfnidqaitqsvmnvakbiradsgxeuupylfqfewmklsjmueboiqyuodnxuvyrrfagqhixoqwilmghpxrzwukujojtemoegjvchmzgpjmzdqtcrtwxobiizeeqswxznpctcukopaicsedmjamvgibhmetqwjytjgpnranlcuuvehehlepypcfufxtycaqgwtdzxmlzgenhfiulpmpwpomhydlewrvenspwhergbjevnbhbbgxzjfoprwkxnhrkwmxfnfuidcwhvudeqncjddbnkarxyhxhpxyywdkpehnuqsmnmvqkruhbtmtbjpbgiygvtyseqpkgchiljvbirmdcaiqrvuxntxadnoqxxbvxzqunldsvmosljnndlupppgnkivvjunkpgtbdjaiymgizqagxwanbianmdyirbhbaqxnarscmlrktrrimsdsexuiblviielmxwuhfopmbszvcmjzdvbg"],"expected":"m","hidden":true}
+  ]
+}

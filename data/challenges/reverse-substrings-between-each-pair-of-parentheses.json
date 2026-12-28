@@ -1,0 +1,80 @@
+{
+  "id": 1190,
+  "title": "Reverse Substrings Between Each Pair of Parentheses",
+  "difficulty": "Medium",
+  "description": [
+    "The string `s` contains lower-case English letters and correctly matched parentheses. Every pair of parentheses means: reverse the text between them.",
+    "Carry this out for all pairs, starting with the innermost ones, so that text inside several pairs is reversed several times. Return the resulting string without any parentheses."
+  ],
+  "examples": [
+    {
+      "input": "s = \"(ab)cd\"",
+      "output": "\"bacd\"",
+      "explanation": "Only `ab` is reversed; the letters outside stay as they are."
+    },
+    {
+      "input": "s = \"x(yz(pq)r)\"",
+      "output": "\"xrpqzy\"",
+      "explanation": "First `pq` becomes `qp`. The outer pair then holds `yzqpr`, which is reversed to `rpqzy`."
+    },
+    {
+      "input": "s = \"((abc))\"",
+      "output": "\"abc\"",
+      "explanation": "Two reversals cancel each other."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 2000`",
+    "`s` contains only lower-case English letters and the characters `(` and `)`",
+    "All parentheses are correctly matched"
+  ],
+  "function": "reverseParentheses",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def reverseParentheses(self, s: str) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The pair that closes first is an innermost one. Which data structure gives you the text that belongs to it?",
+    "With a stack, start a new piece at `(`; at `)` reverse the finished piece and append it to the one below.",
+    "For linear time, find the partner of every parenthesis. Then walk through the string, and at each parenthesis jump to its partner and turn round."
+  ],
+  "solutions": [
+    {
+      "name": "Stack",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def reverseParentheses(self, s: str) -> str:\n        res = []\n        open_indices = []\n\n        for c in s:\n            if c == \"(\":\n                open_indices.append(len(res))\n            elif c == \")\":\n                start = open_indices.pop()\n                res[start:] = reversed(res[start:])\n            else:\n                res.append(c)\n\n        return \"\".join(res)\n"
+    },
+    {
+      "name": "Wormhole Teleportation (Two-Pass Pairing)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def reverseParentheses(self, s: str) -> str:\n        n = len(s)\n        pair = [0] * n\n        stack = []\n\n        for i, c in enumerate(s):\n            if c == \"(\":\n                stack.append(i)\n            elif c == \")\":\n                j = stack.pop()\n                pair[i] = j\n                pair[j] = i\n\n        res = []\n        i, direction = 0, 1\n        while i < n:\n            if s[i] == \"(\" or s[i] == \")\":\n                i = pair[i]\n                direction = -direction\n            else:\n                res.append(s[i])\n            i += direction\n\n        return \"\".join(res)\n"
+    }
+  ],
+  "testcases": [
+    {"args":["(ab)cd"],"expected":"bacd","hidden":false},
+    {"args":["x(yz(pq)r)"],"expected":"xrpqzy","hidden":false},
+    {"args":["((abc))"],"expected":"abc","hidden":false},
+    {"args":["a"],"expected":"a","hidden":true},
+    {"args":["(a)"],"expected":"a","hidden":true},
+    {"args":["(abcd)"],"expected":"dcba","hidden":true},
+    {"args":["(u(love)i)"],"expected":"iloveu","hidden":true},
+    {"args":["(ed(et(oc))el)"],"expected":"leetcode","hidden":true},
+    {"args":["a(bcdefghijkl(mno)p)q"],"expected":"apmnolkjihgfedcbq","hidden":true},
+    {"args":["(ab)(cd)"],"expected":"badc","hidden":true},
+    {"args":["a(b)c(de)f"],"expected":"abcedf","hidden":true},
+    {"args":["((ab)(cd))"],"expected":"cdab","hidden":true},
+    {"args":["(((abcd)))"],"expected":"dcba","hidden":true},
+    {"args":["abc"],"expected":"abc","hidden":true},
+    {"args":["((a)bc(de(f)))"],"expected":"defcba","hidden":true},
+    {"args":["(y((pz)mywxsk((m))))"],"expected":"zpmywxskmy","hidden":true},
+    {"args":["nqorhyjnrdxdxqnvjpqbxnlwxodqlajtmfarrqsi"],"expected":"nqorhyjnrdxdxqnvjpqbxnlwxodqlajtmfarrqsi","hidden":true},
+    {"args":["taxerblgnlatkausczi(c(((h)fc))v)opakgiqtam(fqruqqmzuxgj((jne(bgsyq()(np(jama)zz(imlvyh((()it))))))))"],"expected":"taxerblgnlatkausczivcfhcopakgiqtambgsyqimlvyhitzzjamapnenjjgxuzmqqurqf","hidden":true},
+    {"args":["ik()yp(dn(z(((m(s()sdi((tcz()n)v)dmrjwd)a(jkkctd)yrpi)))i(cuhj()sj)(zh)m(cajle(k(f)((j(tg(btrxg)f(h)(zirmf)(na(ee)mfhfqouhvhkxih((l)gwrwodqf)sz(wmfbcu(cetvchmnktg(nvhr()a(hg)()y)zfpdsgda(rvu(snlk(orzsum)()xq)tnwjoq)vnkswx(huau)mfylzveioixcvffmighi(qox(xr)hm)th)hatnhg(sx(oewjh()c(pf(agpxtvdf(py))om)kdc(pmjm)u)avse(jbqby(((x)gmiuh(s)wqlr)ncxy()(()b((pdb((mo(c)j(x)iz(dhgkmseorsr(jgqns(zkkkqq(xkoplmcz((iwkzmtra(s((xz(ig)qcgfn(pj))hvgx(iayp(qslo(wajxysjrquoqef)(vljycao)upmdeaiejn)xiygpmc()(d)dx)(brbdvvifzbvm(vm(d(w)nrpzgtp(xw)od))n()ubtn)j))p))xwe(w(gpd(()(w()(qjajh()k)m(e(ebcdh)(((xh(akdzxtivxsmhr(d))r(q)(xulzvtv((vgzkj)mm(ivtru(dyvltdbw((((lzupht)ldwxvytmyohq(dfukdagfh(kzxpvgmsie(z(()vjedazxhmrnv)crfan)(gwr(o(m((bhajxt(kuqr)mplift(e))sei)(t)hrw)c)ameer()j)mf)lj(gazdyt(k)(d(s))dw)ves)(()mri()rnym)(e)(p)rkd(ngtql)syko(ejssmsm)bp(xeri(znqsba(lbs(cozfl)emqlibyz)rzciexh))xzgckq(lb(x)wvqg)sx))(kthu(b)b(cf(ghlu(gjspp((vnscgztrpxyp))jzr)tzl)wku(bla)bajzb)((u(jtawyqujqzcnt())m))xl(jfanzkdjv)(cdtxiz)(q)bc)na((kt())rh)b)o(d()y))z(x(e)l(()))((czjqhx))ovmm(pfd)nrkllmq(()re)e((hk)j()oecpbgxqlzzkfbtz))khb)s(((i()qrrop)gc))(a)bcvg(gfva)r((rp(xvtzpc)uak))jnj)dt)upt))((xgo)w)h((pwqsm(ro)blo)rcl)(bsz)at(q)o()k(xj)orqjz)v(dwx)oog(defqbsmlfi)r(r)ox((nq(ntpk(t)gudn()km(owsydo)((prkkzprf))h(tkalvgjkwy)lyh)kwdzze(fekuqg))e(ekxkaf)su(sgexcaggz(b)czdk(sui(lmlg)())zs()q(z)()lyx(wll(unz((pp(spq(vmrhqxd(wdg(c(h(bru(ipikpb))os)vvvmu)(pdijre(oosrwr))zaxw(dtwo(kv()z(jg))cwn)(h(bajnz()uynlez)bog))wdxzpyjgwv(oa(u(tqh)fwttry(ebtd))iy(ervaxyij((m(erpy)(nho(lc((j(ly)q)hw)jks(vef(e)zt(w)()wy)quc(dwo(od)))j)j(uo((j(d))tvoap)a)(kci)())mrc)m(q((hbxpz(erig)jai)rh(bma)(wpgzdvh(pvs)ilzmd)uc(p(dyhq(b)yk()whm(dakv)c)uovvds(b((rwak)lw(gf)fotbhio)(mqoa(xn)yqixlorhrwh)c)f)s)(d)(((xz()xldkuc)rnxs))(m(kf(u()hqw)))upy((e)qnkk(y(xf(())wiv)do)k(uu(vaoakxwx(ownda(ryfb(jtu)xzibmseorv(ctmbxum))((zoo)))(x(b)(bmth)ftqskczaj((brtz)zhvqxlo(v)()ket(pekti(qg)maynci((dqz))wx)a)yaz))h(wyg((sz)))))))))))))))))))))))))))))))))))))))))"],"expected":"ikypzipryjkkctdassdivtczndmrjwdmijsjhuchzmkfjnaeemfhfqouhvhkxihfqdowrwglszsxupmjmcdkpfpyfdvtxpgaomchjweoavserlqwshuimgxncxydhgkmseorsrzkkkqqwfekuqgezzdwkntpktgudnkmodyswoprkkzprfhywkjgvlaktlyhqnefakxkesuwllspqoaebtdyrttwftqhuiyqspcdakvmhwkybqhyduovvdscmqoanxyqixlorhrwhkawrlwfgfotbhiobfcuwpgzdvhsvpilzmdbmahrhbxpzgirejaidcukdlxzxrnxskfwqhumupyuuxbhtmbftqskczajapektigqmayncidqzwxtekvolxqvhzbrtzyazowndactmbxumvroesmbizxjtubfyrzooxwxkaoavhzsgywkyviwfxdokknqemkciuopaovtjdajnhodwodocuqvefeztwwyskjqlyjhwcljerpymmrcjiyxavrevwgjypzxdwwdgumvvvhipikpburboscoosrwrerjidpzaxwnwckvzgjowtdgobbajnzuynlezhdxqhrmvppznuxylzqszsuiglmlkdzcbzggacxegsxorrdefqbsmlfigoodwxvehdcbetdxulzvtvbhkivtrudyothpuzlldwxvytmyohqsevgazdytksddwjlkzxpvgmsienafrcvjedazxhmrnvzjreemaowrhtetfilpmkuqrtxjahbseimcrwgmfhfgadkufdmynrirmeprkdlqtgnsykomsmssjebpznqsbazybilqmecozflsblrzciexhirexxzgckqgqvwxblsxcbqcdtxizjfanzkdjvlxmjtawyqujqzcntucflztgjsppvnscgztrpxypjzrulhgwkualbbajzbbbuhtknahrktbwbdtlvydzlexczjqhxovmmdfpnrkllmqereztbfkzzlqxgbpceojhkmmvgzkjsporrqigcabcvgavfgrrpcpztvxuakjnjqrakdzxtivxsmhrdhxuptwxgohlcrpwqsmorblozsbatqokjxorqjzmqjajhkwdpgewxpsjbrbdvvifzbvmdwnrpzgtpwxodmvnubtniaypnjeiaedmpuvljycaowajxysjrquoqefolsqxiygpmcddxxgvhxzgiqcgfnjpartmzkwizcmlpokxsnqgjzixjcombdpbybqbjghntahcetvchmnktgyhgarhvnzfpdsgdaqojwntsnlkmuszroxquvrvnkswxuauhmfylzveioixcvffmighimhxrxoqthucbfmwzirmfhfbtrxggteljacnd","hidden":true},
+    {"args":["siyycnpya(b)yona()pmnuwgrjeup(k)(sj)zevvpm(k(bduel)nhbufxvgnf(rv(bksgv(mfhpzvij(fynjp)))(aj(d)g(vmx(v((tybyn))rvgiht)eix)yrd))fbm)iy()nlljzpzecyobavznlxgmd(wlwm(dwfhwqympf())()a(g(v(()ycy)zp)(g()tecyllfprwednl)msbbtvserjej(u)gjbujt)(ku(xfapn(vhabuubew)()w((ml)hg))kjzshgyatzfcebwkxx)z(asu(yw)u)k)(w)w(qiwa(l)p((y)na()wel(hr)((k)(d(())((cwmeyop))wp((o(h(xm)t)f(kc(r)rzclf)(vpoc(klntglpda)ve)t(j(idwohn(lxcewnslf()()qrz))br((hx()lbvxjvmmv(u(((((ck)orq)ccxo)nuvxhaplsvgm)(fwneqbgroje(vllygsitic(vjhk))ham)()mhm)e(xwbv(fn((j(zlu)i)qcb((zj(atnoaqm(s(plnra(ndrz(n)zg(szgfkgjcooqqz)e(ugeocqmxuvivm(to)ov(v)vyk)xvmc(v((r))kvgfl(kdv(tg(fq(tjo(yte))sgeah)hoaguicmjj(rjyoy(mu(pf)rgzh(x)h(l((xovtogv)qdnk((h)zgjlhvhj)dleypvhb()xsc(oswzladi(qbworh)()x()ie()soa(eoxqbwjdnn()()a((d)qe(q(uztjr((gwq(w(cxjxjpktewuisbzp((pehcsl)nhucpon)k(d(k(zq)egkibg(mhnovdbgs(i(k(jl((oaoegfl)vttiolchbvwk()por(xu(ecm(r)(t(cdrncuxoromk)ib(xak(tnm(b()pk(sey()ggopq(hiak(yheoyixxcmnqmbkd(()h(c))wf)ooh(g)imyjfmzl)rfemkag)a(bj)u((())()k(ls(th(hde)d((f()()(xus()ceolc)((l(thyudwoy)(())txpd(omsekgbm)u(ps(eqzi))(ky(nqcamyt(yq)pyiaqxi(qfdwbs(mvkwi)y)tb)sdy)(rlwhyho(l(ni(e)aqhwky(y)h))ow(mlrnib()z)zh)vjtcw)(sr(()go(cb((pt)tuthvam(mcogp(yz(dhm(uh(qjb(l(()pseo)ozwyta))lrd(uxq)()iwly)pff(y)zns)b)u)((l)v)eu(zj)sxu)zhwxwlpz)qb)n((ntz)rnxttldvqlfnr))c)himobh)vxvsnli)xszde)woineggqvg(mmszyor(lsyggk)fqqb)(w(mefq)joq)(kvbc))f(ltr)hv()rkope(jm)mw(kj(qf(htw((pohd)a(vpzdezsk()xq)(d(b(qzfbk))tm(y(fnearth(jvso)ks(puixcjbpfvr)qchf(ukw)ofy)(lgf(h(lt(u(u()ctaj)mbnfk)ny(lzebbic()go)jfs)d((qbtywirucdhh(uyms)psexdltub)fp(ciqv(bew(aa(lbqr(v(cf)sselvpxrqdct(osjoreicj(w(uxkdn)s(i())()()ocon)vte(b(baoz)gtv)yo))yr(sh((f(kzhzdcijkvhqcizr((dmccvpufimahcg(wmn(y(efqjcnoj(j(j(()vmuon(bk)(((jstmm)rdm)tskmuef((fpq)ih)qur)fe(t)nx(mvuj)qlyhwl)(rvsq(as)(q()diz)dcm))d(ag(oteldtk(g)o)c)ez)lagd)(ph)zfr)yzgh((fnjar)b)(umr)dgu))i(vaquyemm((x)p(g(wnhx)s)sdlnp))tb(mgpvtqs(ii(dgf)s(uneer)p)z(g)g)n())))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))"],"expected":"siyycnpyabyonapmnuwgrjeupkjszevvpmmbfrvmfhpzvijpjnyfvgskbdryvmxthigvrnybytveixgdjafngvxfubhnbduelkiynlljzpzecyobavznlxgmdkasuwyuzkulmhgwvhabuubewnpafxkjzshgyatzfcebwkxxgpzycyvlndewrpfllycetgmsbbtvserjejugjbujtadwfhwqympfmwlwwwynawelrhdcwmeyopwpotxmhfflczrrckevklntglpdacopvtumhmfwneqbgrojevjhkcitisgyllvhamoxcckcorqnuvxhaplsvgmefnatnoaqmplnravrkvgfltghaegstjoetyqfhoaguicmjjmufprgzhxhvgotvoxqdnkjhvhljgzhdleypvhbxsceoxqbwjdnnaqwdmhnovdbgsklfgeoaovttiolchbvwkporecmrxakbpkgakmefrhiakfwhcdkbmqnmcxxiyoehyoohgimyjfmzlqpoggyesajbukjhtwdqzfbkbtmlgfbutldxespuymshhdcuriwytbqfpbewlbqrosjoreicjnocoisuxkdnwvtevtgbaozbyotcdqrxpvlesscfvyrkzhzdcijkvhqcizrnmgpvtqspuneersdgfiizggbtvaquyemmpnldsgxhnwspxidmccvpufimahcgugdumrrajnfbhgzyydgaljrvsqsazidqdcmvmuonkbruqqpfihfeumkstmmtsjrdmfetnxjuvmqlyhwljdcoteldtkgogaezjoncjqfehpzfrnmwfhsaavqicdltkfnbmuctajunyogcibbezljfshfnearthosvjksrvfpbjcxiupqchfwkuofyyvpzdezskxqapohdfqwmjmepokrvhltrflsedzsxhbomihwctjvrlwhyhonieaqhwkyyhlowzbinrlmzhkybtqfdwbsiwkvmyixqaiypyqtymacqnsdypsizqeuomsekgbmdpxtthyudwoylztnrnxttldvqlfnrngozplwxwhztptuthvamuyzsnzyffpuhloespozwytabjqlrdqxuiwlymhdbpgocmvleujzsxubcqbrscxusceolcfvxvsnlidhdehtwoineggqvgbqqflsyggkroyzsmmqojmefqwcbvkkmntbicdrncuxoromktuxljigbikgezqkklschepnhucponpzbsiuwetkpjxjxcqwgrjtzueqdaoseixqbworhidalzwsolyoyjrvdkcmvxugeocqmxuvivmotovvvykeszgfkgjcooqqzgznzrdnsjzbcqjulzivbwxvmmvjxvblxhrbidwohnzrqflsnwecxljkplawiq","hidden":true},
+    {"args":["(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(ab)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)b)"],"expected":"babababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababa","hidden":true},
+    {"args":["((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((xyz))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))"],"expected":"xyz","hidden":true}
+  ]
+}

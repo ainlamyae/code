@@ -1,0 +1,63 @@
+{
+  "id": 3110,
+  "title": "Score of a String",
+  "difficulty": "Easy",
+  "description": [
+    "You are given a string `s`. For each pair of neighbouring characters, take the absolute difference of their ASCII codes. The **score** of the string is the sum of these differences.",
+    "Return the score of `s`."
+  ],
+  "examples": [
+    {
+      "input": "s = \"cat\"",
+      "output": "21",
+      "explanation": "The codes are `99`, `97`, `116`, so the score is `|99 - 97| + |97 - 116| = 2 + 19 = 21`."
+    },
+    {
+      "input": "s = \"abba\"",
+      "output": "2",
+      "explanation": "Only the steps `a` to `b` and `b` to `a` contribute, `1` each; the equal pair `bb` adds `0`."
+    }
+  ],
+  "constraints": [
+    "`2 <= s.length <= 100`",
+    "`s` contains only lowercase English letters."
+  ],
+  "function": "scoreOfString",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def scoreOfString(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "A string of length `n` has `n - 1` neighbouring pairs. Each contributes on its own.",
+    "`ord` turns a character into its code; add up the absolute differences in one pass."
+  ],
+  "solutions": [
+    {
+      "name": "Iteration",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def scoreOfString(self, s: str) -> int:\n        res = 0\n        for i in range(len(s) - 1):\n            res += abs(ord(s[i]) - ord(s[i + 1]))\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["cat"],"expected":21,"hidden":false},
+    {"args":["abba"],"expected":2,"hidden":false},
+    {"args":["aa"],"expected":0,"hidden":true},
+    {"args":["az"],"expected":25,"hidden":true},
+    {"args":["za"],"expected":25,"hidden":true},
+    {"args":["hello"],"expected":13,"hidden":true},
+    {"args":["zaz"],"expected":50,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyz"],"expected":25,"hidden":true},
+    {"args":["zzzzzzzz"],"expected":0,"hidden":true},
+    {"args":["zyxw"],"expected":3,"hidden":true},
+    {"args":["mnmnmn"],"expected":5,"hidden":true},
+    {"args":["azazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazazaz"],"expected":2475,"hidden":true},
+    {"args":["qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqr"],"expected":1,"hidden":true},
+    {"args":["esz"],"expected":21,"hidden":true},
+    {"args":["ycidp"],"expected":45,"hidden":true},
+    {"args":["yopumzgdpa"],"expected":86,"hidden":true},
+    {"args":["mntyyawoixzhsdkaaauramvgnxaqhyoprhlhvhyo"],"expected":394,"hidden":true},
+    {"args":["janrudfuxjdxkxwqnqvgjjspqmsbphxzmnvflrwyvxlcovqdyfqmlpxapbjwtssmuffqhaygrrhmqlsloivrtxamzxqzeqyrgnbp"],"expected":850,"hidden":true}
+  ]
+}

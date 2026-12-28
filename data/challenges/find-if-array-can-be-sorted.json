@@ -1,0 +1,85 @@
+{
+  "id": 3011,
+  "title": "Find if Array Can Be Sorted",
+  "difficulty": "Medium",
+  "description": [
+    "You are given a list `nums` of positive integers. You may swap two **neighbouring** elements if their binary forms contain the same number of `1` bits, and you may do so any number of times, including zero.",
+    "Return `true` if the list can be brought into ascending order this way, and `false` otherwise. Equal numbers may stand next to each other in the final list."
+  ],
+  "examples": [
+    {
+      "input": "nums = [6,5,3,7]",
+      "output": "true",
+      "explanation": "`6`, `5` and `3` have two `1` bits each, so they can be sorted among themselves. `7` is already in its place."
+    },
+    {
+      "input": "nums = [3,16,9,8]",
+      "output": "false",
+      "explanation": "`8` would have to pass `9`, but `8` has one `1` bit and `9` has two, so these neighbours cannot be swapped."
+    }
+  ],
+  "constraints": [
+    "`1 <= nums.length <= 100`",
+    "`1 <= nums[i] <= 2^8`"
+  ],
+  "function": "canSortArray",
+  "params": [
+    "nums"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def canSortArray(self, nums: List[int]) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "An element can never pass a neighbour with a different number of `1` bits. What does that mean for the order of the groups?",
+    "Split the list into the longest runs of elements with the same number of `1` bits. Inside a run, every order can be reached.",
+    "The whole list can be sorted exactly if the largest number of each run is not larger than the smallest number of the next run."
+  ],
+  "solutions": [
+    {
+      "name": "Bubble Sort",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def canSortArray(self, nums: List[int]) -> bool:\n        n = len(nums)\n        for i in range(n):\n            for j in range(n - i - 1):\n                if nums[j] > nums[j + 1]:\n                    if nums[j].bit_count() == nums[j + 1].bit_count():\n                        nums[j], nums[j + 1] = nums[j + 1], nums[j]\n                    else:\n                        return False\n        return True\n"
+    },
+    {
+      "name": "Sort Segments by Set Bits",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def canSortArray(self, nums: List[int]) -> bool:\n        n = len(nums)\n        i = 0\n        while i < n:\n            bits = nums[i].bit_count()\n            j = i + 1\n            while j < n and nums[j].bit_count() == bits:\n                j += 1\n            nums[i:j] = sorted(nums[i:j])\n            i = j\n\n        for k in range(1, n):\n            if nums[k - 1] > nums[k]:\n                return False\n        return True\n"
+    },
+    {
+      "name": "Track Segment Maximum (One Pass)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def canSortArray(self, nums: List[int]) -> bool:\n        prevMax = 0\n        curMax = 0\n        prevBits = -1\n\n        for num in nums:\n            bits = num.bit_count()\n            if bits != prevBits:\n                prevMax = curMax\n                curMax = num\n                prevBits = bits\n            else:\n                curMax = max(curMax, num)\n\n            if num < prevMax:\n                return False\n\n        return True\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[6,5,3,7]],"expected":true,"hidden":false},
+    {"args":[[3,16,9,8]],"expected":false,"hidden":false},
+    {"args":[[1]],"expected":true,"hidden":true},
+    {"args":[[2,1]],"expected":true,"hidden":true},
+    {"args":[[1,2]],"expected":true,"hidden":true},
+    {"args":[[2,3,1]],"expected":false,"hidden":true},
+    {"args":[[256,1]],"expected":true,"hidden":true},
+    {"args":[[256,255]],"expected":false,"hidden":true},
+    {"args":[[3,3,3]],"expected":true,"hidden":true},
+    {"args":[[7,3]],"expected":false,"hidden":true},
+    {"args":[[1,3,2]],"expected":false,"hidden":true},
+    {"args":[[8,4,2,1,12,10,24]],"expected":true,"hidden":true},
+    {"args":[[1,2,3,4,5]],"expected":true,"hidden":true},
+    {"args":[[12,9,7,14,13]],"expected":false,"hidden":true},
+    {"args":[[4,2,6,5,8]],"expected":true,"hidden":true},
+    {"args":[[128,64,32,192,96]],"expected":false,"hidden":true},
+    {"args":[[16,8,24,17,31,30]],"expected":false,"hidden":true},
+    {"args":[[255,256,1]],"expected":false,"hidden":true},
+    {"args":[[69,33,131,61,254,231]],"expected":false,"hidden":true},
+    {"args":[[242,195,108,49,250,15]],"expected":false,"hidden":true},
+    {"args":[[200,222,2,229,137,118]],"expected":false,"hidden":true},
+    {"args":[[53,163,16,12,14,5]],"expected":false,"hidden":true},
+    {"args":[[15,111,113,114,119,177,120,196,217,225,236,254]],"expected":true,"hidden":true},
+    {"args":[[7,16,18,23,45,52,56,62,84,87,88,89,96,98,103,117,125,119,146,152,156,171,158,177,188,190,192,202,202,202,207,208,217,213,214,225,241,246,251,256]],"expected":true,"hidden":true},
+    {"args":[[1,5,8,9,10,13,11,15,16,17,19,20,20,25,31,36,37,37,40,43,47,51,54,56,57,59,65,67,75,82,82,86,83,87,88,93,91,95,97,100,103,103,106,108,109,112,113,115,116,118,128,130,130,140,131,138,133,131,144,149,151,152,153,153,157,159,160,165,165,170,176,177,178,178,187,183,194,198,200,203,212,204,214,213,216,219,222,222,219,229,231,232,233,235,236,243,247,249,253,255]],"expected":true,"hidden":true},
+    {"args":[[6,7,8,22,21,14,21,21,33,33,24,38,40,42,42,46,47,47,52,53,54,56,58,59,59,59,59,60,65,76,70,82,86,86,83,94,96,97,102,107,110,107,111,115,121,117,123,124,127,130,129,138,133,137,131,142,144,150,151,152,152,152,156,158,158,162,161,163,163,163,164,165,168,174,171,174,175,175,183,185,189,187,194,194,195,200,201,205,212,216,209,223,230,231,231,234,235,241,245,251]],"expected":true,"hidden":true},
+    {"args":[[6,7,8,22,21,14,21,21,33,33,24,38,40,42,42,46,47,47,52,53,54,56,58,59,59,59,59,60,65,76,70,82,86,86,83,94,96,97,102,107,110,107,111,115,121,117,123,124,127,130,1,138,133,137,131,142,144,150,151,152,152,152,156,158,158,162,161,163,163,163,164,165,168,174,171,174,175,175,183,185,189,187,194,194,195,200,201,205,212,216,209,223,230,231,231,234,235,241,245,251]],"expected":false,"hidden":true}
+  ]
+}

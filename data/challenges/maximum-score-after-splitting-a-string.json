@@ -1,0 +1,89 @@
+{
+  "id": 1422,
+  "title": "Maximum Score After Splitting a String",
+  "difficulty": "Easy",
+  "description": [
+    "You are given a string `s` of zeros and ones. Cut it once into a left and a right part, both **non-empty**.",
+    "The score of a cut is the number of zeros in the left part plus the number of ones in the right part. Return the highest score over all possible cuts."
+  ],
+  "examples": [
+    {
+      "input": "s = \"01001\"",
+      "output": "4",
+      "explanation": "Cutting into `0100` and `1` gives three zeros on the left and a single one on the right."
+    },
+    {
+      "input": "s = \"11\"",
+      "output": "1",
+      "explanation": "The only cut is `1` and `1`. The left part has no zero, the right part has one `1`."
+    },
+    {
+      "input": "s = \"10\"",
+      "output": "0"
+    }
+  ],
+  "constraints": [
+    "`2 <= s.length <= 500`",
+    "`s` consists of the characters `'0'` and `'1'` only."
+  ],
+  "function": "maxScore",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def maxScore(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "When the cut moves one place to the right, a single character changes sides. How does that change the score?",
+    "Start with all ones on the right, then adjust two counters as you go through the string.",
+    "Both parts must be non-empty, so the last character never joins the left part."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def maxScore(self, s: str) -> int:\n        n, res = len(s), 0\n        for i in range(1, n):\n            left_zero = 0\n            for j in range(i):\n                if s[j] == '0':\n                    left_zero += 1\n            right_one = 0\n            for j in range(i, n):\n                if s[j] == '1':\n                    right_one += 1\n            res = max(res, left_zero + right_one)\n        return res\n"
+    },
+    {
+      "name": "Prefix & Suffix Arrays",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maxScore(self, s: str) -> int:\n        n = len(s)\n        left_zero = [0] * n\n        right_one = [0] * n\n\n        if s[0] == '0':\n            left_zero[0] = 1\n        for i in range(1, n):\n            left_zero[i] = left_zero[i - 1]\n            if s[i] == '0':\n                left_zero[i] += 1\n\n        if s[n - 1] == '1':\n            right_one[n - 1] = 1\n        for i in range(n - 2, -1, -1):\n            right_one[i] = right_one[i + 1]\n            if s[i] == '1':\n                right_one[i] += 1\n\n        res = 0\n        for i in range(1, n):\n            res = max(res, left_zero[i - 1] + right_one[i])\n        return res\n"
+    },
+    {
+      "name": "Iteration (Two Pass)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def maxScore(self, s: str) -> int:\n        zero = 0\n        one = s.count('1')\n        res = 0\n\n        for i in range(len(s) - 1):\n            if s[i] == '0':\n                zero += 1\n            else:\n                one -= 1\n            res = max(res, zero + one)\n\n        return res\n"
+    },
+    {
+      "name": "Iteration (One Pass)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def maxScore(self, s: str) -> int:\n        # res = Max of all (left_zeros + right_ones)\n        # res = Max of all (left_zeros + (total_ones - left_ones))\n        # res = total_ones (constant) + Max of all (left_zeros - left_ones)\n\n        zeros = 0\n        ones = 0\n\n        if s[0] == '0':\n            zeros += 1\n        else:\n            ones += 1\n\n        res = float('-inf')\n        for i in range(1, len(s)):\n            res = max(res, zeros - ones)\n            if s[i] == '0':\n                zeros += 1\n            else:\n                ones += 1\n\n        return res + ones\n"
+    }
+  ],
+  "testcases": [
+    {"args":["01001"],"expected":4,"hidden":false},
+    {"args":["11"],"expected":1,"hidden":false},
+    {"args":["10"],"expected":0,"hidden":false},
+    {"args":["00"],"expected":1,"hidden":true},
+    {"args":["01"],"expected":2,"hidden":true},
+    {"args":["011101"],"expected":5,"hidden":true},
+    {"args":["00111"],"expected":5,"hidden":true},
+    {"args":["1111"],"expected":3,"hidden":true},
+    {"args":["0000"],"expected":3,"hidden":true},
+    {"args":["111000"],"expected":2,"hidden":true},
+    {"args":["000111"],"expected":6,"hidden":true},
+    {"args":["100"],"expected":1,"hidden":true},
+    {"args":["110"],"expected":1,"hidden":true},
+    {"args":["00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],"expected":499,"hidden":true},
+    {"args":["11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"],"expected":499,"hidden":true},
+    {"args":["11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],"expected":299,"hidden":true},
+    {"args":["10011100"],"expected":5,"hidden":true},
+    {"args":["11010110100110011111"],"expected":12,"hidden":true},
+    {"args":["00111011000100100000000000001100100000000001100001"],"expected":38,"hidden":true},
+    {"args":["100101101111010000011110111111111111110000101111011111111101111111101110111010111001111111110010100111010011000111111111"],"expected":86,"hidden":true},
+    {"args":["11100111001100010010101101000111000010111000100101110001100101101101111010100111101101011100011000001011110100011110011000111101101010100101000110010101100000011100110000011111010111110110110001001111100010110010010010000000111001001010100010010000100101111001011110111100011010100000100011101000001001010111110010111100000101001100111110000010000100000000110001011100110100010011011001001000101010011000100110010101000101101010011111110011000010101111110101010001001100100101101111001101111100000100"],"expected":267,"hidden":true}
+  ]
+}

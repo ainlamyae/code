@@ -1,0 +1,92 @@
+{
+  "id": 1813,
+  "title": "Sentence Similarity III",
+  "difficulty": "Medium",
+  "description": [
+    "A sentence here is one or more words separated by single spaces, with no space at either end. Words consist of upper-case and lower-case English letters, and case matters.",
+    "Two sentences `sentence1` and `sentence2` are called similar when they can be made equal by inserting **one** block of consecutive words, possibly empty, into just **one** of them. The block may go in front, at the end or between two words, and it must be separated from its neighbours by spaces, so a word can never be cut in two.",
+    "Return `true` if the sentences are similar and `false` otherwise."
+  ],
+  "examples": [
+    {
+      "input": "sentence1 = \"The train to Oslo leaves now\", sentence2 = \"The train leaves now\"",
+      "output": "true",
+      "explanation": "Insert `to Oslo` between `train` and `leaves` in the second sentence."
+    },
+    {
+      "input": "sentence1 = \"cat\", sentence2 = \"A black cat sat here\"",
+      "output": "false",
+      "explanation": "Words are missing on both sides of `cat`, which would need two separate insertions."
+    },
+    {
+      "input": "sentence1 = \"Good morning\", sentence2 = \"Good\"",
+      "output": "true",
+      "explanation": "Insert `morning` at the end of the second sentence."
+    }
+  ],
+  "constraints": [
+    "`1 <= sentence1.length, sentence2.length <= 100`",
+    "Both sentences contain only English letters and spaces",
+    "Words are separated by exactly one space, with no leading or trailing space"
+  ],
+  "function": "areSentencesSimilar",
+  "params": [
+    "sentence1",
+    "sentence2"
+  ],
+  "starterCode": "class Solution:\n    def areSentencesSimilar(self, sentence1: str, sentence2: str) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Compare whole words, not characters.",
+    "If one block is inserted, the shorter sentence must split into a beginning and an end of the longer one.",
+    "Count how many words match from the front, then how many of the remaining ones match from the back. Together they must cover the whole shorter sentence."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def areSentencesSimilar(self, sentence1: str, sentence2: str) -> bool:\n        s1, s2 = sentence1.split(\" \"), sentence2.split(\" \")\n        if len(s1) > len(s2):\n            s1, s2 = s2, s1\n        m, n = len(s1), len(s2)\n\n        for i in range(m + 1):\n            if s1[:i] == s2[:i] and s1[i:] == s2[n - m + i:]:\n                return True\n        return False\n"
+    },
+    {
+      "name": "Deque",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def areSentencesSimilar(self, sentence1: str, sentence2: str) -> bool:\n        dq1 = deque(sentence1.split(\" \"))\n        dq2 = deque(sentence2.split(\" \"))\n\n        while dq1 and dq2 and dq1[0] == dq2[0]:\n            dq1.popleft()\n            dq2.popleft()\n        while dq1 and dq2 and dq1[-1] == dq2[-1]:\n            dq1.pop()\n            dq2.pop()\n        return not dq1 or not dq2\n"
+    },
+    {
+      "name": "Two Pointers",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def areSentencesSimilar(self, sentence1: str, sentence2: str) -> bool:\n        s1, s2 = sentence1.split(\" \"), sentence2.split(\" \")\n        if len(s1) > len(s2):\n            s1, s2 = s2, s1\n        m, n = len(s1), len(s2)\n\n        l = 0\n        while l < m and s1[l] == s2[l]:\n            l += 1\n        r = 0\n        while r < m - l and s1[m - 1 - r] == s2[n - 1 - r]:\n            r += 1\n        return l + r == m\n"
+    }
+  ],
+  "testcases": [
+    {"args":["The train to Oslo leaves now","The train leaves now"],"expected":true,"hidden":false},
+    {"args":["cat","A black cat sat here"],"expected":false,"hidden":false},
+    {"args":["Good morning","Good"],"expected":true,"hidden":false},
+    {"args":["a","a"],"expected":true,"hidden":true},
+    {"args":["a","A"],"expected":false,"hidden":true},
+    {"args":["a","b"],"expected":false,"hidden":true},
+    {"args":["a b","a c b"],"expected":true,"hidden":true},
+    {"args":["a b","a b a b"],"expected":true,"hidden":true},
+    {"args":["a a","a a a"],"expected":true,"hidden":true},
+    {"args":["a a a","a"],"expected":true,"hidden":true},
+    {"args":["a b a","a a"],"expected":true,"hidden":true},
+    {"args":["Hello","Hell o"],"expected":false,"hidden":true},
+    {"args":["Frog cool","Frogs are cool"],"expected":false,"hidden":true},
+    {"args":["one two three","one x two y three"],"expected":false,"hidden":true},
+    {"args":["x two","one two"],"expected":false,"hidden":true},
+    {"args":["one two","two"],"expected":true,"hidden":true},
+    {"args":["b a","a b"],"expected":false,"hidden":true},
+    {"args":["of the","of all the best"],"expected":false,"hidden":true},
+    {"args":["This is my car","This is car my"],"expected":false,"hidden":true},
+    {"args":["a b c d","a d"],"expected":true,"hidden":true},
+    {"args":["a b c d","b c"],"expected":false,"hidden":true},
+    {"args":["a ab a a b b b ab b a a","a ab a b a b b b ab b a a"],"expected":true,"hidden":true},
+    {"args":["b b ab a ab b b ab a ab a b","ba ab a ab b b ab a ab a b"],"expected":false,"hidden":true},
+    {"args":["ab ab a b ab a b ab a ab a b","ab ab a a ab a b"],"expected":true,"hidden":true},
+    {"args":["a ba b b a b ab ab a","a b a ab a b b a b ab ab a"],"expected":false,"hidden":true},
+    {"args":["ab b ab ab ab b ab ab a b b ab","ab b ab a b b ab"],"expected":true,"hidden":true}
+  ]
+}

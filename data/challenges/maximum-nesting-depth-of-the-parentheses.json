@@ -1,0 +1,82 @@
+{
+  "id": 1614,
+  "title": "Maximum Nesting Depth of the Parentheses",
+  "difficulty": "Easy",
+  "description": [
+    "You are given an arithmetic expression as a string `s`. It contains digits, the operators `+`, `-`, `*`, `/` and round brackets, and its brackets are correctly matched.",
+    "The depth of a place in the expression is the number of bracket pairs around it. Return the greatest depth that occurs in `s`, or `0` if there are no brackets."
+  ],
+  "examples": [
+    {
+      "input": "s = \"(1+(2*3))-((4))\"",
+      "output": "2",
+      "explanation": "`2*3` and `4` are each surrounded by two pairs of brackets, and nothing lies deeper."
+    },
+    {
+      "input": "s = \"((1)+((2)))\"",
+      "output": "3",
+      "explanation": "The digit `2` is inside three pairs."
+    },
+    {
+      "input": "s = \"7-2\"",
+      "output": "0",
+      "explanation": "There are no brackets."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 100`",
+    "`s` contains only the digits `0` to `9` and the characters `+`, `-`, `*`, `/`, `(`, `)`",
+    "The brackets of `s` are correctly matched"
+  ],
+  "function": "maxDepth",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def maxDepth(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Read the string from left to right. What changes at `(` and what at `)`?",
+    "Count how many brackets are open right now and remember the highest count seen."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion",
+      "time": "O(n)",
+      "space": "O(n) for recursion stack",
+      "code": "class Solution:\n    def maxDepth(self, s: str) -> int:\n        res = 0\n\n        def dfs(i):\n            nonlocal res\n            if i == len(s):\n                return 0\n\n            cur = dfs(i + 1)\n            if s[i] == '(':\n                cur += 1\n            elif s[i] == ')':\n                cur -= 1\n\n            res = max(res, abs(cur))\n            return cur\n\n        dfs(0)\n        return res\n"
+    },
+    {
+      "name": "Stack",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maxDepth(self, s: str) -> int:\n        res, stack = 0, []\n\n        for c in s:\n            if c == \"(\":\n                stack.append(c)\n                res = max(res, len(stack))\n            elif c == \")\":\n                stack.pop()\n\n        return res\n"
+    },
+    {
+      "name": "Iteration",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def maxDepth(self, s: str) -> int:\n        res = 0\n        cur = 0\n\n        for c in s:\n            if c == \"(\":\n                cur += 1\n            elif c == \")\":\n                cur -= 1\n            res = max(res, cur)\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["(1+(2*3))-((4))"],"expected":2,"hidden":false},
+    {"args":["((1)+((2)))"],"expected":3,"hidden":false},
+    {"args":["7-2"],"expected":0,"hidden":false},
+    {"args":["1"],"expected":0,"hidden":true},
+    {"args":["(1)"],"expected":1,"hidden":true},
+    {"args":["()"],"expected":1,"hidden":true},
+    {"args":["()()()"],"expected":1,"hidden":true},
+    {"args":["((()))"],"expected":3,"hidden":true},
+    {"args":["(1)+((2))+(((3)))"],"expected":3,"hidden":true},
+    {"args":["(((3)))+(1)"],"expected":3,"hidden":true},
+    {"args":["1+(2*3)/(2-1)"],"expected":1,"hidden":true},
+    {"args":["(1+(2*3)+((8)/4))+1"],"expected":3,"hidden":true},
+    {"args":["(((((((((((((((((((((((((((((((((((((((((((((((((())))))))))))))))))))))))))))))))))))))))))))))))))"],"expected":50,"hidden":true},
+    {"args":["(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)(5)"],"expected":1,"hidden":true},
+    {"args":["8*((1*(5+6))*(8/6))"],"expected":3,"hidden":true},
+    {"args":["(+()(333))"],"expected":2,"hidden":true},
+    {"args":["3((3(33+(3)(+()(((+(3()))))))))"],"expected":9,"hidden":true},
+    {"args":["3(+(33+()((3)(3+(()()+3+())+3+3+(3(33()+)(3+((+3)3(3))))))))"],"expected":8,"hidden":true},
+    {"args":["()+++3((+(((++(3+)+)3)++(3+(++(3(3)++(+33)3)(++++)3+(((++((+)((((3()()(+())())))))))))))))"],"expected":15,"hidden":true}
+  ]
+}

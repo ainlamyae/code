@@ -1,0 +1,86 @@
+{
+  "id": 408,
+  "title": "Valid Word Abbreviation",
+  "difficulty": "Easy",
+  "description": [
+    "A word can be **abbreviated** by choosing some non-empty pieces of it and writing the length of each piece in its place. No two chosen pieces may be directly next to each other. For example, `kitten` can become `k4n`, `ki2en`, `6`, or stay `kitten`.",
+    "Given a string `word` and a string `abbr`, return `true` if `abbr` is a correct abbreviation of `word`, and `false` otherwise.",
+    "Digits that stand next to each other are read as **one** number. A number may not begin with `0`, so neither `04` nor `0` is allowed."
+  ],
+  "examples": [
+    {
+      "input": "word = \"keyboard\", abbr = \"k3o2d\"",
+      "output": "true",
+      "explanation": "`k`, then three letters `eyb`, `o`, two letters `ar`, and `d`."
+    },
+    {
+      "input": "word = \"planet\", abbr = \"p5t\"",
+      "output": "false",
+      "explanation": "After `p` and five more letters the word is finished, so there is nothing left for `t`."
+    },
+    {
+      "input": "word = \"planet\", abbr = \"p04t\"",
+      "output": "false",
+      "explanation": "`p4t` would be right, but a number must not begin with `0`."
+    }
+  ],
+  "constraints": [
+    "`1 <= word.length <= 20`",
+    "`word` consists of lowercase English letters.",
+    "`1 <= abbr.length <= 10`",
+    "`abbr` consists of lowercase English letters and digits.",
+    "All numbers in `abbr` fit into a 32-bit integer."
+  ],
+  "function": "validWordAbbreviation",
+  "params": [
+    "word",
+    "abbr"
+  ],
+  "starterCode": "class Solution:\n    def validWordAbbreviation(self, word: str, abbr: str) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Walk through both strings at the same time, with one position in each.",
+    "A letter in `abbr` must equal the current letter of `word`. A number must be read completely before you use it.",
+    "Move forward in `word` by the number. In the end both positions must be exactly at the end of their strings."
+  ],
+  "solutions": [
+    {
+      "name": "Two Pointers",
+      "time": "O(n + m)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def validWordAbbreviation(self, word: str, abbr: str) -> bool:\n        n, m = len(word), len(abbr)\n        i = j = 0\n\n        while i < n and j < m:\n            if abbr[j] == '0':\n                return False\n\n            if word[i] == abbr[j]:\n                i, j = i + 1, j + 1\n            elif abbr[j].isalpha():\n                return False\n            else:\n                subLen = 0\n                while j < m and abbr[j].isdigit():\n                    subLen = subLen * 10 + int(abbr[j])\n                    j += 1\n                i += subLen\n\n        return i == n and j == m\n"
+    }
+  ],
+  "testcases": [
+    {"args":["keyboard","k3o2d"],"expected":true,"hidden":false},
+    {"args":["planet","p5t"],"expected":false,"hidden":false},
+    {"args":["planet","p04t"],"expected":false,"hidden":false},
+    {"args":["a","a"],"expected":true,"hidden":true},
+    {"args":["a","1"],"expected":true,"hidden":true},
+    {"args":["a","0"],"expected":false,"hidden":true},
+    {"args":["a","b"],"expected":false,"hidden":true},
+    {"args":["a","2"],"expected":false,"hidden":true},
+    {"args":["a","a0"],"expected":false,"hidden":true},
+    {"args":["internationalization","i12iz4n"],"expected":true,"hidden":true},
+    {"args":["apple","a2e"],"expected":false,"hidden":true},
+    {"args":["substitution","s10n"],"expected":true,"hidden":true},
+    {"args":["substitution","s55n"],"expected":false,"hidden":true},
+    {"args":["substitution","12"],"expected":true,"hidden":true},
+    {"args":["substitution","sub4u4"],"expected":true,"hidden":true},
+    {"args":["substitution","13"],"expected":false,"hidden":true},
+    {"args":["abc","abc"],"expected":true,"hidden":true},
+    {"args":["abc","ab"],"expected":false,"hidden":true},
+    {"args":["abc","abcd"],"expected":false,"hidden":true},
+    {"args":["abc","a1c"],"expected":true,"hidden":true},
+    {"args":["abc","a01c"],"expected":false,"hidden":true},
+    {"args":["hello","h2l1"],"expected":true,"hidden":true},
+    {"args":["hello","4o"],"expected":true,"hidden":true},
+    {"args":["hello","1a3"],"expected":false,"hidden":true},
+    {"args":["abcdefghijklmnopqrst","20"],"expected":true,"hidden":true},
+    {"args":["abcdefghijklmnopqrst","2147483647"],"expected":false,"hidden":true},
+    {"args":["abcdefghijklmnopqrst","a10l7t"],"expected":true,"hidden":true},
+    {"args":["word","w0rd"],"expected":false,"hidden":true},
+    {"args":["aa","1a"],"expected":true,"hidden":true},
+    {"args":["ab","1a"],"expected":false,"hidden":true}
+  ]
+}

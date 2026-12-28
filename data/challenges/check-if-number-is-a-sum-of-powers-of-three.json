@@ -1,0 +1,94 @@
+{
+  "id": 1780,
+  "title": "Check if Number is a Sum of Powers of Three",
+  "difficulty": "Medium",
+  "description": [
+    "The powers of three are `1, 3, 9, 27, 81, ...`. Given a positive integer `n`, return `true` if `n` can be written as a sum of one or more **different** powers of three, and `false` otherwise. No power may be used twice."
+  ],
+  "examples": [
+    {
+      "input": "n = 37",
+      "output": "true",
+      "explanation": "`37 = 27 + 9 + 1`."
+    },
+    {
+      "input": "n = 15",
+      "output": "false",
+      "explanation": "`9 + 3 + 1` is only `13`, and `27` is already too large. Reaching `15` would need a power twice."
+    },
+    {
+      "input": "n = 81",
+      "output": "true",
+      "explanation": "`81` is a power of three itself."
+    }
+  ],
+  "constraints": [
+    "`1 <= n <= 10^7`"
+  ],
+  "function": "checkPowersOfThree",
+  "params": [
+    "n"
+  ],
+  "starterCode": "class Solution:\n    def checkPowersOfThree(self, n: int) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The largest power of three that fits into `n` has to be used. Why can the smaller ones together not replace it?",
+    "Write `n` in base 3. What does a digit `2` mean?",
+    "Look at `n % 3`, then continue with `n // 3`."
+  ],
+  "solutions": [
+    {
+      "name": "Backtracking",
+      "time": "O(2^(log3 n))",
+      "space": "O(log3 n)",
+      "code": "class Solution:\n    def checkPowersOfThree(self, n: int) -> bool:\n        def backtrack(power: int, curSum: int) -> bool:\n            if curSum == n:\n                return True\n            if curSum + power > n:\n                return False\n            return backtrack(power * 3, curSum + power) or backtrack(\n                power * 3, curSum\n            )\n\n        return backtrack(1, 0)\n"
+    },
+    {
+      "name": "Greedy (Largest Powers of Three)",
+      "time": "O(log3 n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def checkPowersOfThree(self, n: int) -> bool:\n        power = 1\n        while power <= n // 3:\n            power *= 3\n\n        while power > 0:\n            if n >= power:\n                n -= power\n            power //= 3\n\n        return n == 0\n"
+    },
+    {
+      "name": "Base-3 Representation (Ternary)",
+      "time": "O(log3 n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def checkPowersOfThree(self, n: int) -> bool:\n        while n > 0:\n            if n % 3 == 2:\n                return False\n            n //= 3\n        return True\n"
+    }
+  ],
+  "testcases": [
+    {"args":[37],"expected":true,"hidden":false},
+    {"args":[15],"expected":false,"hidden":false},
+    {"args":[81],"expected":true,"hidden":false},
+    {"args":[1],"expected":true,"hidden":true},
+    {"args":[2],"expected":false,"hidden":true},
+    {"args":[3],"expected":true,"hidden":true},
+    {"args":[4],"expected":true,"hidden":true},
+    {"args":[5],"expected":false,"hidden":true},
+    {"args":[6],"expected":false,"hidden":true},
+    {"args":[8],"expected":false,"hidden":true},
+    {"args":[9],"expected":true,"hidden":true},
+    {"args":[10],"expected":true,"hidden":true},
+    {"args":[12],"expected":true,"hidden":true},
+    {"args":[13],"expected":true,"hidden":true},
+    {"args":[18],"expected":false,"hidden":true},
+    {"args":[21],"expected":false,"hidden":true},
+    {"args":[26],"expected":false,"hidden":true},
+    {"args":[27],"expected":true,"hidden":true},
+    {"args":[39],"expected":true,"hidden":true},
+    {"args":[40],"expected":true,"hidden":true},
+    {"args":[54],"expected":false,"hidden":true},
+    {"args":[91],"expected":true,"hidden":true},
+    {"args":[243],"expected":true,"hidden":true},
+    {"args":[364],"expected":true,"hidden":true},
+    {"args":[4782969],"expected":true,"hidden":true},
+    {"args":[9565938],"expected":false,"hidden":true},
+    {"args":[7174453],"expected":true,"hidden":true},
+    {"args":[6377293],"expected":true,"hidden":true},
+    {"args":[4782971],"expected":false,"hidden":true},
+    {"args":[4785165],"expected":true,"hidden":true},
+    {"args":[9999999],"expected":false,"hidden":true},
+    {"args":[10000000],"expected":false,"hidden":true},
+    {"args":[59133],"expected":true,"hidden":true}
+  ]
+}

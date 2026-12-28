@@ -1,0 +1,99 @@
+{
+  "id": 837,
+  "title": "New 21 Game",
+  "difficulty": "Medium",
+  "description": [
+    "Alice plays a card game and starts with `0` points. As long as she has **fewer than** `k` points she draws a card. Each draw adds a whole number from `1` to `maxPts` to her points; all these values are equally likely and the draws are independent.",
+    "As soon as she has `k` or more points she stops.",
+    "Return the probability that she stops with at most `n` points. Results within `10^-5` of the exact value are accepted."
+  ],
+  "examples": [
+    {
+      "input": "n = 4, k = 1, maxPts = 8",
+      "output": "0.5",
+      "explanation": "She draws exactly once, and four of the eight values (`1` to `4`) keep her at `4` or less."
+    },
+    {
+      "input": "n = 5, k = 0, maxPts = 3",
+      "output": "1.0",
+      "explanation": "With `k = 0` she never draws, so she stops with `0` points."
+    },
+    {
+      "input": "n = 2, k = 2, maxPts = 2",
+      "output": "0.75",
+      "explanation": "She ends above `2` only by drawing `1` and then `2`, which has probability `1/4`."
+    }
+  ],
+  "constraints": [
+    "`0 <= k <= n <= 10^4`",
+    "`1 <= maxPts <= 10^4`"
+  ],
+  "function": "new21Game",
+  "params": [
+    "n",
+    "k",
+    "maxPts"
+  ],
+  "compare": "float",
+  "starterCode": "class Solution:\n    def new21Game(self, n: int, k: int, maxPts: int) -> float:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "If she has `s` points and `s >= k`, the result is already decided. What is the chance from a smaller `s`?",
+    "From `s < k` the chance is the average of the chances at `s + 1` to `s + maxPts`.",
+    "Neighbouring points average almost the same values. Keep the sum of the current window and update it in constant time while going down from `k - 1` to `0`."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(k * m)",
+      "space": "O(k)",
+      "note": "may exceed the recursion limit",
+      "code": "class Solution:\n    def new21Game(self, n: int, k: int, maxPts: int) -> float:\n        cache = {}\n\n        def dfs(score):\n            if score >= k:\n                return 1 if score <= n else 0\n            if score in cache:\n                return cache[score]\n\n            prob = 0\n            for i in range(1, maxPts + 1):\n                prob += dfs(score + i)\n\n            cache[score] = prob / maxPts\n            return cache[score]\n\n        return dfs(0)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down Optimized)",
+      "time": "O(k + m)",
+      "space": "O(n)",
+      "note": "may exceed the recursion limit",
+      "code": "class Solution:\n    def new21Game(self, n: int, k: int, maxPts: int) -> float:\n        cache = {}\n\n        def dfs(score):\n            if score == k - 1:\n                return min(n - k + 1, maxPts) / maxPts\n            if score > n:\n                return 0\n            if score >= k:\n                return 1.0\n\n            if score in cache:\n                return cache[score]\n\n            cache[score] = dfs(score + 1)\n            cache[score] -= (dfs(score + 1 + maxPts) - dfs(score + 1)) / maxPts\n            return cache[score]\n\n        return dfs(0)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n * m)",
+      "space": "O(n)",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def new21Game(self, n: int, k: int, maxPts: int) -> float:\n        dp = [0] * (n + 1)\n        dp[0] = 1.0\n\n        for score in range(1, n + 1):\n            for draw in range(1, maxPts + 1):\n                if score - draw >= 0 and score - draw < k:\n                    dp[score] += dp[score - draw] / maxPts\n\n        return sum(dp[k:n + 1])\n"
+    },
+    {
+      "name": "Dynamic Programming (Sliding Window)",
+      "time": "O(k + m)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def new21Game(self, n: int, k: int, maxPts: int) -> float:\n        if k == 0:\n            return 1.0\n\n        windowSum = 0\n        for i in range(k, k + maxPts):\n            windowSum += 1 if i <= n else 0\n\n        dp = {}\n        for i in range(k - 1, -1, -1):\n            dp[i] = windowSum / maxPts\n            remove = 0\n            if i + maxPts <= n:\n                remove = dp.get(i + maxPts, 1)\n            windowSum += dp[i] - remove\n        return dp[0]\n"
+    }
+  ],
+  "testcases": [
+    {"args":[4,1,8],"expected":0.5,"hidden":false},
+    {"args":[5,0,3],"expected":1.0,"hidden":false},
+    {"args":[2,2,2],"expected":0.75,"hidden":false},
+    {"args":[0,0,1],"expected":1.0,"hidden":true},
+    {"args":[10,1,10],"expected":1.0,"hidden":true},
+    {"args":[6,1,10],"expected":0.6,"hidden":true},
+    {"args":[21,17,10],"expected":0.7327777870686075,"hidden":true},
+    {"args":[1,1,1],"expected":1.0,"hidden":true},
+    {"args":[1,1,2],"expected":0.5,"hidden":true},
+    {"args":[5,5,1],"expected":1.0,"hidden":true},
+    {"args":[5,5,5],"expected":0.41472,"hidden":true},
+    {"args":[10,10,3],"expected":0.49795932191908426,"hidden":true},
+    {"args":[12,10,3],"expected":1.0,"hidden":true},
+    {"args":[11,10,3],"expected":0.8325289166624327,"hidden":true},
+    {"args":[30,20,4],"expected":1.0,"hidden":true},
+    {"args":[100,80,50],"expected":0.6676769347571689,"hidden":true},
+    {"args":[185,183,2],"expected":1.0,"hidden":true},
+    {"args":[421,400,47],"expected":0.7118794328537466,"hidden":true},
+    {"args":[200,199,150],"expected":0.02546012720790511,"hidden":true},
+    {"args":[3000,2990,20],"expected":0.7857142857145363,"hidden":true},
+    {"args":[9000,8000,3000],"expected":0.5552505268131285,"hidden":true},
+    {"args":[10000,10000,10000],"expected":0.0002717874139411285,"hidden":true},
+    {"args":[9999,9000,5000],"expected":0.3610945287874364,"hidden":true}
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": 1545,
+  "title": "Find Kth Bit in Nth Binary String",
+  "difficulty": "Medium",
+  "description": [
+    "The binary strings `S1, S2, S3, ...` are built step by step:",
+    "- `S1 = \"0\"`.\n- For `i > 1`, `Si` consists of `S(i-1)`, then a `\"1\"`, then `S(i-1)` with all bits inverted (`0` becomes `1` and `1` becomes `0`) and written in reverse order.",
+    "The first strings are `\"0\"`, `\"011\"` and `\"0111001\"`.",
+    "Given `n` and `k`, return the `k`-th bit of `Sn` as the string `\"0\"` or `\"1\"`. Positions start at `1`, and `k` never exceeds the length of `Sn`, which is `2^n - 1`."
+  ],
+  "examples": [
+    {
+      "input": "n = 3, k = 6",
+      "output": "\"0\"",
+      "explanation": "`S3 = \"0111001\"`, and its sixth bit is `0`."
+    },
+    {
+      "input": "n = 4, k = 10",
+      "output": "\"1\"",
+      "explanation": "`S4 = \"011100110110001\"`, and its tenth bit is `1`."
+    }
+  ],
+  "constraints": [
+    "`1 <= n <= 20`",
+    "`1 <= k <= 2^n - 1`"
+  ],
+  "function": "findKthBit",
+  "params": [
+    "n",
+    "k"
+  ],
+  "starterCode": "class Solution:\n    def findKthBit(self, n: int, k: int) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The bit in the middle of `Sn` is always `1` for `n > 1`. Where exactly is it?",
+    "If `k` is in the left half, the bit is the same as in `S(n-1)`.",
+    "In the right half, position `k` mirrors position `2^n - k` of the left half, with the bit inverted. Reduce the problem until you reach the middle or `S1`."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion (Divide and Conquer)",
+      "time": "O(n)",
+      "space": "O(n) due to the recursion call stack",
+      "code": "class Solution:\n    def findKthBit(self, n: int, k: int) -> str:\n        if n == 1:\n            return \"0\"\n\n        mid = 1 << (n - 1)\n        if k == mid:\n            return \"1\"\n        if k < mid:\n            return self.findKthBit(n - 1, k)\n\n        bit = self.findKthBit(n - 1, 2 * mid - k)\n        return \"1\" if bit == \"0\" else \"0\"\n"
+    },
+    {
+      "name": "Iterative Divide and Conquer",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def findKthBit(self, n: int, k: int) -> str:\n        invert = False\n        while n > 1:\n            mid = 1 << (n - 1)\n            if k == mid:\n                return \"0\" if invert else \"1\"\n            if k > mid:\n                k = 2 * mid - k\n                invert = not invert\n            n -= 1\n        return \"1\" if invert else \"0\"\n"
+    },
+    {
+      "name": "Bit Manipulation",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def findKthBit(self, n: int, k: int) -> str:\n        lowbit = k & -k\n        is_inverted = ((k // lowbit) >> 1) & 1\n        original_bit = 1 - (k & 1)\n        return \"1\" if (original_bit ^ is_inverted) else \"0\"\n"
+    }
+  ],
+  "testcases": [
+    {"args":[3,6],"expected":"0","hidden":false},
+    {"args":[4,10],"expected":"1","hidden":false},
+    {"args":[1,1],"expected":"0","hidden":true},
+    {"args":[2,1],"expected":"0","hidden":true},
+    {"args":[2,2],"expected":"1","hidden":true},
+    {"args":[2,3],"expected":"1","hidden":true},
+    {"args":[3,1],"expected":"0","hidden":true},
+    {"args":[3,4],"expected":"1","hidden":true},
+    {"args":[3,5],"expected":"0","hidden":true},
+    {"args":[3,7],"expected":"1","hidden":true},
+    {"args":[4,8],"expected":"1","hidden":true},
+    {"args":[4,11],"expected":"1","hidden":true},
+    {"args":[4,14],"expected":"0","hidden":true},
+    {"args":[5,20],"expected":"1","hidden":true},
+    {"args":[10,1023],"expected":"1","hidden":true},
+    {"args":[10,512],"expected":"1","hidden":true},
+    {"args":[20,1],"expected":"0","hidden":true},
+    {"args":[20,524288],"expected":"1","hidden":true},
+    {"args":[20,1048575],"expected":"1","hidden":true},
+    {"args":[20,1048574],"expected":"0","hidden":true},
+    {"args":[8,35],"expected":"1","hidden":true},
+    {"args":[12,2332],"expected":"0","hidden":true},
+    {"args":[16,55538],"expected":"1","hidden":true},
+    {"args":[20,841236],"expected":"1","hidden":true},
+    {"args":[20,800876],"expected":"0","hidden":true}
+  ]
+}

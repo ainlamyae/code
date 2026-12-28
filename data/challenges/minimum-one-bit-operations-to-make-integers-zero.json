@@ -1,0 +1,101 @@
+{
+  "id": 1611,
+  "title": "Minimum One Bit Operations to Make Integers Zero",
+  "difficulty": "Hard",
+  "description": [
+    "You are given a non-negative integer `n` and look at its binary form. Bits are numbered from the right, starting with bit `0`, and there are as many leading zeros as you like. Two operations are allowed, each any number of times:",
+    "- flip bit `0`;\n- flip bit `i` for some `i >= 1`, but only if bit `i - 1` is `1` and all bits below it, `i - 2` down to `0`, are `0`.",
+    "Return the smallest number of operations that turns `n` into `0`."
+  ],
+  "examples": [
+    {
+      "input": "n = 2",
+      "output": "3",
+      "explanation": "In binary: `10`, then `11`, then `01`, then `00`."
+    },
+    {
+      "input": "n = 6",
+      "output": "4",
+      "explanation": "Bit 1 of `110` is `1` and bit 0 is `0`, so bit 2 may be flipped at once, which gives `010`. From there three more operations are needed."
+    },
+    {
+      "input": "n = 0",
+      "output": "0",
+      "explanation": "Nothing has to be done."
+    }
+  ],
+  "constraints": [
+    "`0 <= n <= 10^9`"
+  ],
+  "function": "minimumOneBitOperations",
+  "params": [
+    "n"
+  ],
+  "starterCode": "class Solution:\n    def minimumOneBitOperations(self, n: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Work out by hand how many operations the powers of two `1, 2, 4, 8` need. Do you see a pattern?",
+    "Clearing a single bit `k` takes `2^(k+1) - 1` operations. If lower bits are set as well, part of that work is already done.",
+    "This gives `f(n) = 2^(k+1) - 1 - f(n without its highest bit k)`. The order in which numbers are visited is also known as the Gray code."
+  ],
+  "solutions": [
+    {
+      "name": "Math (Recursion)",
+      "time": "O(log n)",
+      "space": "O(log n) for recursion stack",
+      "code": "class Solution:\n    def minimumOneBitOperations(self, n: int) -> int:\n        if n == 0:\n            return 0\n\n        k = 1\n        while (k << 1) <= n:\n            k <<= 1\n\n        return (k << 1) - 1 - self.minimumOneBitOperations(k ^ n)\n"
+    },
+    {
+      "name": "Math (Iteration) - I",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minimumOneBitOperations(self, n: int) -> int:\n        res = 0\n        k = 1 << 30\n        sign = 1\n\n        while n:\n            while k > n:\n                k >>= 1\n\n            res += (sign * ((k << 1) - 1))\n            sign *= -1\n            n ^= k\n\n        return res\n"
+    },
+    {
+      "name": "Math (Iteration) - II",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minimumOneBitOperations(self, n: int) -> int:\n        res, sign = 0, 1\n        while n:\n            res += sign * (n ^ (n - 1))\n            n &= (n - 1)\n            sign *= -1\n        return abs(res)\n"
+    },
+    {
+      "name": "Math (Grey Code)",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minimumOneBitOperations(self, n: int) -> int:\n        res = n\n        while n:\n            n >>= 1\n            res ^= n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[2],"expected":3,"hidden":false},
+    {"args":[6],"expected":4,"hidden":false},
+    {"args":[0],"expected":0,"hidden":false},
+    {"args":[1],"expected":1,"hidden":true},
+    {"args":[3],"expected":2,"hidden":true},
+    {"args":[4],"expected":7,"hidden":true},
+    {"args":[5],"expected":6,"hidden":true},
+    {"args":[7],"expected":5,"hidden":true},
+    {"args":[8],"expected":15,"hidden":true},
+    {"args":[9],"expected":14,"hidden":true},
+    {"args":[10],"expected":12,"hidden":true},
+    {"args":[11],"expected":13,"hidden":true},
+    {"args":[15],"expected":10,"hidden":true},
+    {"args":[16],"expected":31,"hidden":true},
+    {"args":[21],"expected":25,"hidden":true},
+    {"args":[37],"expected":57,"hidden":true},
+    {"args":[100],"expected":71,"hidden":true},
+    {"args":[255],"expected":170,"hidden":true},
+    {"args":[256],"expected":511,"hidden":true},
+    {"args":[333],"expected":393,"hidden":true},
+    {"args":[1023],"expected":682,"hidden":true},
+    {"args":[1024],"expected":2047,"hidden":true},
+    {"args":[65535],"expected":43690,"hidden":true},
+    {"args":[123456],"expected":82816,"hidden":true},
+    {"args":[1000000],"expected":687231,"hidden":true},
+    {"args":[536870912],"expected":1073741823,"hidden":true},
+    {"args":[536870911],"expected":357913941,"hidden":true},
+    {"args":[536870913],"expected":1073741822,"hidden":true},
+    {"args":[715827882],"expected":858993459,"hidden":true},
+    {"args":[987654321],"expected":747917089,"hidden":true},
+    {"args":[999999999],"expected":756248917,"hidden":true},
+    {"args":[1000000000],"expected":756249599,"hidden":true}
+  ]
+}

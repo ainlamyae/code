@@ -1,0 +1,79 @@
+{
+  "id": 1518,
+  "title": "Water Bottles",
+  "difficulty": "Easy",
+  "description": [
+    "You own `numBottles` full bottles of water. A shop hands out one full bottle for every `numExchange` empty ones you bring back.",
+    "Drinking a full bottle makes it an empty one, and bottles received from the shop can be drunk and returned as well. Return the largest number of bottles you can drink."
+  ],
+  "examples": [
+    {
+      "input": "numBottles = 10, numExchange = 4",
+      "output": "13",
+      "explanation": "After 10 bottles, 8 empties buy 2 more and 2 empties stay. After drinking those you hold 4 empties, which buy one last bottle: `10 + 2 + 1 = 13`."
+    },
+    {
+      "input": "numBottles = 5, numExchange = 6",
+      "output": "5",
+      "explanation": "Five empties are never enough for an exchange."
+    }
+  ],
+  "constraints": [
+    "`1 <= numBottles <= 100`",
+    "`2 <= numExchange <= 100`"
+  ],
+  "function": "numWaterBottles",
+  "params": [
+    "numBottles",
+    "numExchange"
+  ],
+  "starterCode": "class Solution:\n    def numWaterBottles(self, numBottles: int, numExchange: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Keep track of two numbers: bottles drunk so far and empties in hand.",
+    "Trade as many empties as possible at once. Which empties are left over, and which are added by drinking the new bottles?",
+    "Seen as a whole, each extra bottle costs `numExchange - 1` empties, because you get one back."
+  ],
+  "solutions": [
+    {
+      "name": "Simulation - I",
+      "time": "O(n/m)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def numWaterBottles(self, numBottles: int, numExchange: int) -> int:\n        res = numBottles\n        empty = numBottles\n        while empty >= numExchange:\n            empty -= numExchange\n            res += 1\n            empty += 1\n        return res\n"
+    },
+    {
+      "name": "Simulation - II",
+      "time": "O(logm n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def numWaterBottles(self, numBottles: int, numExchange: int) -> int:\n        res = numBottles\n        empty = numBottles\n        while empty >= numExchange:\n            full = empty // numExchange\n            res += full\n            empty = empty % numExchange + full\n        return res\n"
+    },
+    {
+      "name": "Math",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def numWaterBottles(self, numBottles: int, numExchange: int) -> int:\n        return numBottles + (numBottles - 1) // (numExchange - 1)\n"
+    }
+  ],
+  "testcases": [
+    {"args":[10,4],"expected":13,"hidden":false},
+    {"args":[5,6],"expected":5,"hidden":false},
+    {"args":[1,2],"expected":1,"hidden":true},
+    {"args":[2,2],"expected":3,"hidden":true},
+    {"args":[3,2],"expected":5,"hidden":true},
+    {"args":[3,3],"expected":4,"hidden":true},
+    {"args":[4,3],"expected":5,"hidden":true},
+    {"args":[5,5],"expected":6,"hidden":true},
+    {"args":[9,3],"expected":13,"hidden":true},
+    {"args":[15,4],"expected":19,"hidden":true},
+    {"args":[17,17],"expected":18,"hidden":true},
+    {"args":[16,17],"expected":16,"hidden":true},
+    {"args":[100,2],"expected":199,"hidden":true},
+    {"args":[100,100],"expected":101,"hidden":true},
+    {"args":[99,100],"expected":99,"hidden":true},
+    {"args":[1,100],"expected":1,"hidden":true},
+    {"args":[64,8],"expected":73,"hidden":true},
+    {"args":[97,3],"expected":145,"hidden":true},
+    {"args":[28,10],"expected":31,"hidden":true},
+    {"args":[50,7],"expected":58,"hidden":true}
+  ]
+}

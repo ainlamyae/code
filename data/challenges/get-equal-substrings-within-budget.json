@@ -1,0 +1,87 @@
+{
+  "id": 1208,
+  "title": "Get Equal Substrings Within Budget",
+  "difficulty": "Medium",
+  "description": [
+    "Two strings `s` and `t` of the same length and an integer `maxCost` are given. Changing `s[i]` into `t[i]` costs the distance between the two letters in the alphabet, that is the absolute difference of their character codes. Equal letters cost nothing.",
+    "Pick a contiguous range of indices and change every character of `s` in it into the character of `t` at the same index. The total cost of the range may not exceed `maxCost`.",
+    "Return the length of the longest range you can afford, or `0` if there is none."
+  ],
+  "examples": [
+    {
+      "input": "s = \"hello\", t = \"jfmlq\", maxCost = 2",
+      "output": "3",
+      "explanation": "The costs per index are 2, 1, 1, 0, 2. Changing `ell` into `fml` costs 1 + 1 + 0 = 2, and every longer range costs more than 2."
+    },
+    {
+      "input": "s = \"az\", t = \"za\", maxCost = 10",
+      "output": "0",
+      "explanation": "Each position alone costs 25."
+    },
+    {
+      "input": "s = \"abc\", t = \"abc\", maxCost = 0",
+      "output": "3",
+      "explanation": "The strings are equal already, so the full range is free."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 10^5`",
+    "`t.length == s.length`",
+    "`0 <= maxCost <= 10^6`",
+    "`s` and `t` consist of lower-case English letters"
+  ],
+  "function": "equalSubstring",
+  "params": [
+    "s",
+    "t",
+    "maxCost"
+  ],
+  "starterCode": "class Solution:\n    def equalSubstring(self, s: str, t: str, maxCost: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Turn the two strings into one array of costs per index.",
+    "The question becomes: what is the longest subarray whose sum is at most `maxCost`?",
+    "Costs are never negative. Extend a window to the right, and move its left end forward whenever the sum is too large."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def equalSubstring(self, s: str, t: str, maxCost: int) -> int:\n        n = len(s)\n        res = 0\n\n        for i in range(n):\n            cur_cost = 0\n            for j in range(i, n):\n                cur_cost += abs(ord(t[j]) - ord(s[j]))\n                if cur_cost > maxCost:\n                    break\n                res = max(res, j - i + 1)\n\n        return res\n"
+    },
+    {
+      "name": "Sliding Window",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def equalSubstring(self, s: str, t: str, maxCost: int) -> int:\n        curCost = 0\n        l = 0\n        res = 0\n\n        for r in range(len(s)):\n            curCost += abs(ord(s[r]) - ord(t[r]))\n            while curCost > maxCost:\n                curCost -= abs(ord(s[l]) - ord(t[l]))\n                l += 1\n            res = max(res, r - l + 1)\n\n        return res\n"
+    },
+    {
+      "name": "Sliding Window (Optimal)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def equalSubstring(self, s: str, t: str, maxCost: int) -> int:\n        l = 0\n        for r in range(len(s)):\n            maxCost -= abs(ord(s[r]) - ord(t[r]))\n            if maxCost < 0:\n                maxCost += abs(ord(s[l]) - ord(t[l]))\n                l += 1\n        return len(s) - l\n"
+    }
+  ],
+  "testcases": [
+    {"args":["hello","jfmlq",2],"expected":3,"hidden":false},
+    {"args":["az","za",10],"expected":0,"hidden":false},
+    {"args":["abc","abc",0],"expected":3,"hidden":false},
+    {"args":["a","a",0],"expected":1,"hidden":true},
+    {"args":["a","b",0],"expected":0,"hidden":true},
+    {"args":["a","b",1],"expected":1,"hidden":true},
+    {"args":["abcd","bcdf",3],"expected":3,"hidden":true},
+    {"args":["abcd","cdef",3],"expected":1,"hidden":true},
+    {"args":["abcd","acde",0],"expected":1,"hidden":true},
+    {"args":["krrgw","zjxss",19],"expected":2,"hidden":true},
+    {"args":["aaaa","zzzz",100],"expected":4,"hidden":true},
+    {"args":["aaaa","zzzz",74],"expected":2,"hidden":true},
+    {"args":["zaaaz","azaaa",0],"expected":2,"hidden":true},
+    {"args":["pxezla","loewbi",25],"expected":4,"hidden":true},
+    {"args":["eszycidpyopu","mzgdpamntyya",40],"expected":5,"hidden":true},
+    {"args":["woixzhsdkaaauramvgnxaqhyo","prhlhvhyojanrudfuxjdxkxwq",60],"expected":10,"hidden":true},
+    {"args":["nqvgjjspqmsbphxzmnvflrwyvxlcovqdyfqmlpxapbjwtssmuf","fqhaygrrhmqlsloivrtxamzxqzeqyrgnbplsrgqnplnlarrtzt",1000],"expected":50,"hidden":true},
+    {"args":["kotazhufrsfczrzibvccaoayyihidztfljcffiqfviuwjowkppdajmknzgidixqgtnahamebxfowqvnrhuzwqohquamvszkvunbxjegbjccjjxfnsiearbsgsofywtqbmgldgsvnsgpdvmjqpaktmjafgkzszekngivdmrlvrpyrhcxbceffrgiyktqilkkdjhtywpesrydkbncmzeekdtszmcsrhsciljsrdoidzbjatvacndzbghzsnfdofvhfxdnmzrjriwpkdgukbaazjxtkomkmccktodigztyrwpvlifrgjghlcicyocusukhmjbkfkzsjhkdrtsztchhazhmcircxcauajyzlppedqyzkcqvffyeekjdwqtjegerxbyktzvrxwgfjnrfbwvhiycvoznriroroamkfipazunsabwlseseeiimsmftchpafqkquovuxhhkpvphwnkrtxuiuhbcyqulfqyzgjjwjrlfwwxotcdtqsmfeingsxyzbpvmwulmqfrxbqcziudixceytvvwcohmznmfkoetpgdntrndvjihmxragqosaauthigfjergijsyivozzfrlpndygsmgjzdzadsxarjvyxuecqlszjnqvlyqkadowoljrmkzxvspdummgraiutxxxqgotqnxwjwfotvqglqavmsnmktsxwxcpxhuujuanxueuymzifycytalizwnvrjeoipfoqbiqdxsnclcvoafqwfwcmuwitjgqghkiccwqvloqrxbfjuxwriltxhmrmfpzitkwhitwhvatmknyhzigcuxfsosxetioqfeyewoljymhdwgwvjcdhmkpdfbbztaygvbpwqxtokvidtwfdhmhpomyfhhjorsmgowikpsdgcbazapkmsjgmfyuezaamevrbsmiecoujabrbqebiydncgapuexivgvomkuiiuuhhbszsflntwruqblrnrgwrnvcwixtxycifdebgnbbucqpqldkberbovemywoaxqicizkcjbmbxikxeizmzdvjdnhqrgkkqzmspdeuoqrxswqrajxfglmqkdnlescbjzurknjklikxxqqaqdekxkzkscoipolxmcszbebqpsizhwsxklzulmjotkrqfaeivhsedfynxtbzdrviwdgicusqucczgufqnaslpwzjhgtphnovlrgzpxcingaxrymqpcmtqzssnbloagjwwuardjqxkyrusrjqnrqntusjojeqoseryfiuanxvsblnmjvyvaccamioizzluxpykmozdpleneafileszjniqjxnwinkypgwpmwnccegehxadiepydmuxfacntbrgrnlbudxrvnvxdivifpzzwbzgvucmdvojvqpmdtpdemtwgfqinxrjpuzrgzytkpdayxvlwibruojydhqiiwhneeignrutbrtqeniipwjipgpltphkftyfxsworebqkqweuyzgktppkdeewihcurwbsfvdhsgqsvjnkayajthcxhivukitxqmadklediyevsblccxdjkhiqblacemlxuwhdvkiaqkdlzzuxetimcvstxqpsnrmjhujrebtqdfhgnirairiqipemwdxlcurlrrzxqvsatjoveecsevgpzykljfezmomdteijvvzutarauemxrdoayntvnilnmtobdpybuwwazbdseqqylrizsulzpwhzthdrlfdybwknxlivuybtnnmljykozwhutqebkvdqfruupkywdsapgmufmwhdhkkvhzvoxplpuyvxgnomrdspieeamndzaucfoymvqzjeeqdiaomzuwxzhrwmarzhnfvfkvhcyrrffmsaqgnhzbqxgwqwturchmyodsubmcrdupbqhyaajoixnfterwkyruoqznrfwmwmzgpileisifyxtcxlkeiiilmisoaeeihgczsrtgrnwhseromwgcucezvbaxmmnvestevrrchmejgvxmlxfhjwelprjcqjgwoajzztsdtlyoitbbzkfzeuddnushxgqqmdwgmvqewsixawdzgysmvprthibufvvrqhniyvnmipdvefraoybpgmxrkhdcvxbnogftqgqmqlghlvsyyckbobtfejpbsqcsmcmzqsujmilpbrpanjsxkzetsrictzzylnmqzassdbsqadkklyrbulscpucrokqzrafklgesesdmkqnlkitlbwcyuhziymrjsztccwfincejrxuihgdixpbxqjzzgrcrkkjqebolzxbaknxfrbwswvuqnfghdsesqdxiogzbloktxlhuaapbfirbahycqfbqggojhpqlkmucgtfgvtjsntplapadvusvtnwskkcungwqzptsvrqptvxsyotpfivqjsyzmtriijatybzoolhqogwpkwuemnbudlzaiyrxbjmakkjszbgwckdvuceywjntkhauwwfyyyqxsuljjmnqozcgnhtbthuhhwmmgtexjxxl","awwvjopfvealnrkzqpktdsujzrvinajycupdqhtxuxinlzhbdtqqqfejbcgavbnxwacbabrkkzatargpgijsrqihfgmbhrwobkkndasfqucyfghfjzdbzkxecoehbxjlbscogzhvfdbgbxxdczzxhjwiqnhxbxiygklloyvtmvmcnhpkftudhcyznirjkylnollkmpqalejfjserwxefouueefctihlukfipjcnerlodevkcvfprbbxgulxlqlzquzvlkudfmbitwzgbhjksmhlybhjwsagdehlqiefhcjsqqrtrznosqpfqlgnzcighyeeygafplfbzlcthvwgcouugtkfswvwagkprbblprlepcqkvxsvjtkzscpkncicvukafkhkiijpnajfujbdnntgilyuxspsjtivfkeldmlqxswgmoepwhbxuhcxcbqqpspwkqzfswpmamrxrxofsslbxllohwuvrjcoylgfeoblskzfsppashtboufqgmodkiefkefzxtqjhrwnooqrjfqtqjszgjvevakdnmwuqxftoorolgbcxddrmeomfpoqsbsgsopmjlyyftifyarbzvcrhokokxdmbxoinokqdfmrntxpqekeletghzzgouedwdnboelrkimampwojxwjusmkyjfdpfoeodrdrkkpvrukxskrszokpwmrgfhrgthbyktybknalllttvngzjhkmwmvyfamultzythhctkmgwjdnazlcznedrzxfykemnkruwqiggffrfedosqenektzxwvktealyfhhwpspbucerpseglweixlcmpaqogxhgwzaxwjbiqgczdzydmkdowsqwupvienlulymnnlrggcehhahvmoztosdbfqabnzinehwyvlnyksxbqoewqlsbldhuudnezaleejapuapcyzsncprtqdervwmutrnhqmpxkodcgstwlddldgdwuscaqnhcjptbsnrjmubvtaitpohikyporbiqfxwoojssfkqvmyvwnvrtmpyuhjacepdlijzrjedqeobopxskrlewargyitzczojauixqwasmddvkttuwwsoctpqksvbgfbtdzbdrqjyzgfrehgcqlwsnitejszhctibantjpnnzcfgyvbuynnllqefzhhzblcokghiewwqmdpvxztapjiyzwjgzewumvbzymoraehpudjwtngqkdhhpsdfplwututnmrnyaumenebjmtnudgtiptniqydkzerwrzivvarvxdyloiydjezcnwmapsxeyyrmpzyhqamzbntchvbocjtblybccbsjljcrptlkyfulqhkthhuywgjjrkwjsavpivzhehfcimgefrztckmwgfbogmzdwjyhxujqzuokccchdqowroatfonrdgahjgqtjjilijbaauyobgckovjdhvdgaguettvvaoxarhpfrahecaekscqrigmarilirmmqqroicfypsmetgqaqbkehkmbnxspqzczwbernrmrisbggjwmjqasigrqxrfhcgpfbvmjaezdbwsnpfgsozvdvmhcekqppqvlnshoimlmzshmtdfvtuzlcanspbyoduuyholqckvbisqytkesfnvjwoxhpxmaqidjiasckuqvfhjxcfolmuyozvpvvdspscvbbaibijfrptwvkaokhhlxwbaoqgmefhcmbfkaortqfbnhivqogbtwmnmqnioksacpxxnfnfrqyqxqtfinxpjlwomrmjhlrrzwwqhiavciwmfiyzsipafpdhedmbfcdorxuozabibqpxugltodkkmumjchxorlnnwxxnsifebklmcuszksfeyxudrgpwhltquwfygjfxeumnplwybrcalhegmoqsintkpkcstbyerxpfcacafigxomwrqiwvirmdwmohcxxkevtauwmubjlyvawtoksayrkxzmwyxbsvovwudnmxdsaayrtnylfmxbezjqwtnufzspxjsztixvbymrsnekfomsrvequctstmimpxbzuxjfuimidiadvzdoeohzhbhcddxbsvdbineldbzmztthfrspfltmqzzsvfkqcuzybazsjdocavbxirjstyziomdzuhjuvyeqqxalwodnzveidliygkterhtahwpluenvkntodibqjwqkgghxhmliapyqenypcqzidhdnmedvoqvzgfgilwklxisyeahipytrakazfwgiuhcnwlwlyygdamkskvznkszwimytiyltcznhtplyjwadtqbftyhyrojnmtacmexsgpvmpdnzufwvpgujrybjjzeiuqjpenkqkgibjqsjpjifjizkeimvovpxfmbcsgkbqxjbnzdtuwkealhtlqnwhqcbkauoafzxizvtgznjufbbpmrvvdmjnbhknssptgsqvckzumufyhqpczunvmgiyajbiycftiyownjdjzbpfirgebvmrasqjaxmkdiftwgcfywvsu",900],"expected":126,"hidden":true},
+    {"args":["dabdaadbaddbbbadccbcdbccbcccbbaabcbcbbabdccbcdaabddccdcbcccdbcbdaacadbdcaccaddddcdbddcaabccddadadbabddbbbaccdbddbabbbacaaccbacbbabdcbabbdbddbadbbabbbbcacaccbddbbaddcbddcbaacdbdccbdbdcbbbcaabdbcdadbaccbdadcdbabadbaddcdaddbaabcabdbdbbcdaaaddcbadbdbbbbccdbbcaaacabdadbabccdbddadcacbccaaddcbcbccbaaabdcaccababdccdadacdbbdcaabdbcabbbdbcbbbabacccabaadddcbddcdccdbcacbadaaadabbddbcbbbaccaabbcdadcbbacbdaddbaaccdccdabdcdcadcabcdbbcabcaacabdbddabdccdadbbddacbabbacbbddbbababaabcbccbacdcaadacccdcddcaaadabaabdabcbccddbddaaacdbcdbdddbbdaccddcaabddbdabddcbababdccdbaddcdcbcbddcdccdaacdcbcbbbcbdaddbbaabddbcdcacbadccdababddaacccacdaccbccbccaabbdccdbcacaaddadaaadadbcaddcbabddcdaddcaadbcbadcacabcbbcabcaddddcdbbabcbbbbbdbaddddddcdbbdacbdbbddacbbcdcbadaaaaaabcabdcccbbdacaddcaaabdbbabdacccbdaacbacabcabcddbabcabbbbdaabcbcaacbdcbcbcacabddaaddacddcbbdbbbdbcdbabacaabdcdddddcabcbadbcaabbdbcccbabccbaacbdddabcaabbbdbddcaadcccccaadccadcadcddbbadcbcbabddcbacbcbddabcbbdaddadacddaddacacccababcabcdbadadcbddccdabaabcdbbbdaaccccccddddccdbbdccddacdcdbdbdbbcacbddccbadcacdddadcdbcbbdaacbddbdbabdccdcadabacdcbcdcdccacacbacaccaddcccbdaaddcadbbcbbdbccbbadcdddcddabcacaddcbbacdddcdadcabdabdadbbaaaacacddaddcdddbdddaccbcaabaaccabddaddadaabbddcbcbbbbbbabddcddadbdcacabdcbdccaacddcddddaadcbaacabdabbdabcdcbbacddcbacdbbbbcacbdcbddaccbabdbcdbcccabbcbaaadcbaabbbadbbdcadccbabaddbcacbcdcaaacbacbaaacbacddcabbcacbcbdddcabbabaccaacbccabdbdbbadadbbccddaacdddbcbccbadccabbcdcaadbddbccbcacbccbadbdbadadbdcdbabbdddccacaddbbcadaddadaabcdcccbdbbdabbbcbabdacccdbcdabdbccadddcaddbcacdbcdcdabbabccbbdccabdccdccdaaaccbdbbcaddccdadbbdacaaacbdabadbadaabdbdddcacaacabbadabcdadccbddadcaacbdadaabaddcabddcbabcaddbbcddcdcdaabbbcdaaabcbbbabaccccdcbadbbdabaccbdbbdbddababaacbdcbbbbdadbcccdbabbcbdcbcddbdcabbbdaaddddabadbbddcadcccbdbbabacdbdcadcdddbacbbbccddccccbddcababbcbddcadcbcabdbdadbabdadbddabacadbddbbacbdcbddabbacdabadcbcbbcbcdbbabdccdadabdbccbaddcccbbbdabccdcdaddbaddbcdbdabdccdcaacbbacdbaaaddddbdbabccbaabdcdccadbccccacbcdbacdaadccabcccdbadcbbdbddacadbddbaadbbacddccccabdbdccbaccacddbabaccabbbdcbdbabaaadcdbbadabadaccbdacdadbdaddaccbdddcaaddbbcbbddcacccadbabacccaabbbcbbdbdcbcbdabaabdcbaadcdddacacbababbddbbbdbaddcaddabcbdacaccbacabbbaaaacdaaddaccdacabbadbbbdacdabcacaacdcdcddbccacadbdccacdbbdadbcacbcacdabbdcddadadbdcbbdaaadacdcbbdbbdcdccbcaadbadadbacdbadbaadccacdbdbdadcdaadacdaacadddbdacddddabbaddbadbdddacaaddbbbdcaadbdbcaccaccadabddcdadacacbcbbbaaabccddaddbbaddbacddbbdbaacbcddbcbcacbbcbbadcbbcadddabddcccbccadbcacbaccacadaaabdabcabdbdacdbcbabadbbbcaababadbdcbccdabcaddbbacdbaabbbbcabdaabdbdbbacbbdbccbcbaaccbbdccabacdabdadddbdabbccaadabccbdbdadddaaccbbdddabaccdbbcccacddddbabddaaaddcbdcdaabddccabdaabcbbcabadcbbbcbacdbcabbcbbdaccbacdddaccbccdbdbddadabccdccbcbbadbcbbacadcaabacabbbbaaddabbacdbadccadcddddcbdaccaadbdbddbbabddabadadabbdcbadcaabccadcdcbbbaadbbdaadbcdbdbccaaadadcaadcacdbcdabcaaaddadcbdddcddbbbbacaddbbccbababbdbbdccbbdcabbcaabadaabaddbcdbdcacacacaaccadcaacccbcdcabdddbdddbdaddbbbabdccacbccacddccaacdbbcdabbbababbadcbadbaaaabcadbc","dcbccccbbadbccccaaadccbccdcbbabbcddcccddaddaacbaabcdccbcabdcbcaaabddadabacadbbbbdbbbcacaddaadbdcaaabbcacbaadbcaacbbbcdcaacbaccbadbccdddcdaaabcbaacbddaadccaacbcddbbddbabbbaaabdcadcdbdaabbbabdddcbbdadccadabcccabbdccddaabcadcbacacbdcacaddbbaabbcadddcddccbbcadcdbaadadbbbadbdcdbdcbcacccbbdacaaaadbdddbadbacdabbbbbbadadcccbcccacdbaaadabddacdadbaacdaccdacbbabdadaabdaaabbaabdadccbbbabbcaabbadccbbbbdacbaacaddbacccbccdcdaaaacddccabddbcdccbaaadadccacdabdadcacaabdbdcabaadccbcbababcdcbbbdbbbdbccbccbbbcabbadacdbdbbcbacccacbdaddaaaaaabcbdaabcbbbbcbbacbddadaadcccdbaadcbadadabcccaddabaddabadacaabdccabdbdabcaadaaddbadcbaadabcdbdcccdbcabbadaacacbbcadacaddaaddcdddddadcaabddaadcaaadbdcdabdcdddaabdbcbdbcabdacaacdbdcccccbbabcababdabbddbacacbbcbadbcbbdccdbbabdbdbaaaaaddadcccddaacddbbbacbaccbbccbaabcbaacdbcaddcccaabbaabbdcbadababbcbcbccdcadbadbddbccbdddadcdcaddddcadbacbdbcbcdabdacccadaabdbdccdccbdddbbddadaabcbaadbabcacbbdabcabaabbcbbdaacabaddabcadcbbcaccbaacbbbbdcddacadcdaacdabbadabaccaaccbbbdaddaacdcdadcdabccbabcdcccdbbdbaabaaadabcbbdadaadcdbcbbdcbacdbdbcabbdbadcddbbaabdbdcdaaacbbdcdcbddaabcdcdcddbbdcccdacacabcbcdbdccabbcddbacadbdcdcabdaaabbadcbbaaccabcddcacadbbbcdccacbbbdcddbbdbcbbbcaabacabddaaabddcbbdbbcddcbbabbacbacdbbcbbbdbbbacbddcbaaaacdaacccbbcbbccccaabbddbadddccdacaaddcdbcbacadadadbdcabbbcbccadcadadaabbaddbabbdccabbabcccdcdcbadbcacbcccbcccdadbdbbcddaacbdacbccddbcbbdcacdcabddaaddabdcddddadbbbadcbbdccbbbcbaabddacbadacbdbcbcbdaaaccacbdbadacdddbdcdaddaacccdddbbbbaabdcccabbcbacdccbdbcbcbbdcaaadcaddcddccdaabcacaadcbbdbccabbcdcddddcaddddbcdbbdcabacadacaacbacbbcbcbdaaccdaddcaacdccbddbcadcdcbcdcbdccbbbcaabbbadbbcddaadbdabaccbcadaabcdabaaacadbcbaabbbacacabbaabbdbbaddabdcdccddbcdddabcbacdabcbddbbacdcccdbbccccdcbadbcbaddccabbbccbbbbbadbddcacbbbddbaaaadbaabadcbcdddddcaccaddcdcacbcabbbdabdbccbdadcbaabdaaccdabbbbdbbdcdbdaaababccaddbaccbcdbccacdabbacbdcababacbbabbbbbbbcdbbdbbddbabbbdbdacadbdbddaabbbcdcaaddadbdbaacabbbdcbbccdadadcacabdacbbaddabbcddbacdbcbbddbdabdbdaaabbdbdacddcbdaaccddcacbaaabdcdadadcbdbdbcdaddcbaacabdbbaacaaabdbaabbbadbdbbcacdacabddbdcbccaaddabbccacbdadababbdbbbbcbaccaabaabacbabdadaabaaacddcdabbcddacddbdbbbacbdaacacbbbcbcbddbdccccbcacbbcbcbbdbccdcbccaaddccbbaaaabbcabcddcddacddacacdcadcdddbbcbdbcabaabadcddbcbacaaaadbcccabccadcdcbcacdabbadccaacddddacaabdbcddcddddacdcdabaadbcbadabdbadabccabbadbdcbccdaccadddacddcacbbaacddcccadbadbbcbcabdcdbdaccacbcdcbccdccdbbbcdaaacdcbaabcdcccaccdddacabcadbcdcdcabbdcadacbcabddbdacdbcacabaababcbddcadbcdddddaacbcddacaacbbadcdababbdccdcaaaaabaaaadcbbbddddaacbcbccccacbdbdbbdacdadadbdabccccbdacbcddcbbbbbcaacbbcbbbddabbbddbcaabbbbdacdbbadcaacbccddcadccbdacbdcabbcdcaadcacbaaaadcaacbcdcadaadadacddabcdbdddddbaabaadcbbdaddccbbdbdcbabbaadabdbdadcdddadadaadaddcaddcddbabcadbabccbcdbbaacddcbbccbaaacbadccabcdcbbcbbbbddcacdacbcdadcaabadaccbbccddbdcdbcddaabcaabdddbddcdbabbdbbaadabcbbbdabdcdcbabccbcadbbbbcbcacbcbdccdadcdcaccbaabcbacdaabbcdabbbadbbacacabadbcacdabbbdcbddcaadacabdddbadbbcacccbacdbcadadaccdcdcadbabaaacbcddacaaaccabdbacdbabddccdbcabaadaccb",25],"expected":36,"hidden":true}
+  ]
+}

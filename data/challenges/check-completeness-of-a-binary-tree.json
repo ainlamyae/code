@@ -1,0 +1,99 @@
+{
+  "id": 958,
+  "title": "Check Completeness of a Binary Tree",
+  "difficulty": "Medium",
+  "description": [
+    "A binary tree is **complete** if every level except possibly the last one is full, and the nodes on the last level stand as far to the left as possible, without a gap between them. The last level itself may be full or not.",
+    "Given the `root` of a binary tree, return `true` if the tree is complete, and `false` otherwise."
+  ],
+  "examples": [
+    {
+      "input": "root = [1,2,3,4,5,6]",
+      "output": "true",
+      "explanation": "The first two levels are full, and the three nodes on the last level fill it from the left."
+    },
+    {
+      "input": "root = [1,2,3,4,5,null,7]",
+      "output": "false",
+      "explanation": "On the last level the place before `7` is empty."
+    },
+    {
+      "input": "root = [1,2,3,4,null,null,null,5]",
+      "output": "false",
+      "explanation": "The level of `4` is not full, but there is another level below it."
+    }
+  ],
+  "constraints": [
+    "The tree has between `1` and `100` nodes.",
+    "`1 <= Node.val <= 1000`"
+  ],
+  "function": "isCompleteTree",
+  "params": [
+    "root"
+  ],
+  "types": {
+    "args": [
+      "TreeNode"
+    ]
+  },
+  "starterCode": "from typing import Optional\n\n\n# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isCompleteTree(self, root: Optional[TreeNode]) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Read the tree level by level and include the empty places in your reading. What does a complete tree look like then?",
+    "After the first empty place no further node may follow.",
+    "Or number the places: the root is `0` and node `i` has its children at `2 * i + 1` and `2 * i + 2`. In a complete tree with `n` nodes every number is below `n`."
+  ],
+  "solutions": [
+    {
+      "name": "Breadth First Search",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isCompleteTree(self, root: Optional[TreeNode]) -> bool:\n        q = deque([root])\n        while q:\n            node = q.popleft()\n            if node:\n                q.append(node.left)\n                q.append(node.right)\n            else:\n                while q:\n                    if q.popleft():\n                        return False\n        return True\n"
+    },
+    {
+      "name": "Breadth First Search (Optimal)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isCompleteTree(self, root: Optional[TreeNode]) -> bool:\n        q = deque([root])\n        nullSeen = False\n        while q:\n            node = q.popleft()\n            if node:\n                if nullSeen:\n                    return False\n                q.append(node.left)\n                q.append(node.right)\n            else:\n                nullSeen = True\n        return True\n"
+    },
+    {
+      "name": "Depth First Search (Two Pass)",
+      "time": "O(n)",
+      "space": "O(n) for recursion stack",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isCompleteTree(self, root: Optional[TreeNode]) -> bool:\n        def dfs(node, index, n):\n            if not node:\n                return True\n            if index >= n:\n                return False\n\n            left = dfs(node.left, 2 * index + 1, n)\n            right = dfs(node.right, 2 * index + 2, n)\n            return left and right\n\n        def countNodes(node):\n            if not node:\n                return 0\n            return 1 + countNodes(node.left) + countNodes(node.right)\n\n        n = countNodes(root)\n        return dfs(root, 0, n)\n"
+    },
+    {
+      "name": "Depth First Search (Optimal)",
+      "time": "O(n)",
+      "space": "O(n) for recursion stack",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isCompleteTree(self, root: Optional[TreeNode]) -> bool:\n        treeHgt = 0\n        nullSeen = False\n\n        def dfs(node, hgt):\n            nonlocal treeHgt, nullSeen\n            if not node:\n                if treeHgt == 0:\n                    treeHgt = hgt\n                elif hgt == treeHgt - 1:\n                    nullSeen = True\n                elif hgt != treeHgt:\n                    return False\n                return not (hgt == treeHgt and nullSeen)\n\n            return dfs(node.left, hgt + 1) and dfs(node.right, hgt + 1)\n\n        return dfs(root, 0)\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[1,2,3,4,5,6]],"expected":true,"hidden":false},
+    {"args":[[1,2,3,4,5,null,7]],"expected":false,"hidden":false},
+    {"args":[[1,2,3,4,null,null,null,5]],"expected":false,"hidden":false},
+    {"args":[[1]],"expected":true,"hidden":true},
+    {"args":[[1,2]],"expected":true,"hidden":true},
+    {"args":[[1,null,2]],"expected":false,"hidden":true},
+    {"args":[[1,2,3]],"expected":true,"hidden":true},
+    {"args":[[1,2,3,4]],"expected":true,"hidden":true},
+    {"args":[[1,2,3,null,4]],"expected":false,"hidden":true},
+    {"args":[[1,2,3,null,null,4]],"expected":false,"hidden":true},
+    {"args":[[1,2,null,3]],"expected":false,"hidden":true},
+    {"args":[[1,2,3,4,5,6,7]],"expected":true,"hidden":true},
+    {"args":[[1,2,3,4,5,6,7,8,9,10,11,12,13,null,null,15]],"expected":false,"hidden":true},
+    {"args":[[1,2,3,4,5,6,7,8,9,10,null,12]],"expected":false,"hidden":true},
+    {"args":[[5,5,5,5,5]],"expected":true,"hidden":true},
+    {"args":[[138,583,868,822,783,65,262,121,508,780,461,484]],"expected":true,"hidden":true},
+    {"args":[[668,389,808,215,97,500,30,915,856,400,444,623,781,786,3,713,457,273,739,822,235,606,968,105,924,326,32,23,27,666,555]],"expected":true,"hidden":true},
+    {"args":[[10,962,903,391,703,222,993,433,744,30,541,228,783,449,962,508,567,239,354,237,694,225,780,471,976,297,949,23,427,858,939,570]],"expected":true,"hidden":true},
+    {"args":[[945,658,103,191,645,742,881,304,124,761,341,918,739,997,729,513,959,991,433,520,850,933,687,195,311,291,602,997,904,512,867,964,518,403,604,874,36,492,249,762,817,414,425,681,178,376,562,904,720,795,691,756,384,89,450,680,521,111,798,168,534,861,403,380]],"expected":true,"hidden":true},
+    {"args":[[502,751,31,481,45,316,721,869,630,608,593,404,663,175,173,515,233,13,790,205,553,943,881,562,238,415,527,353,976,868,592,362,471,932,276,676,562,624,981,747,6,393,803,878,841,978,908,961,759,525,829,133,532,797,575,211,437,973,58,493,891,374,584,568,205,964,517,424,497,833,366,425,355,2,552,554,639]],"expected":true,"hidden":true},
+    {"args":[[806,628,340,470,615,29,824,236,651,182,564,599,186,882,94,818,565,817,872,837,954,262,34,862,967,690,73,86,889,18,464,15,773,774,288,256,276,113,817,640,190,353,298,72,172,164,262,541,975,173,673,280,664,729,302,466,720,330,509,486,117,25,320,396,352,432,816,193,265,112,260,922,748,523,215,989,621,443,837,999,22,231,19,407,150,37,737,983,165,457,722,519,695,437,558,853,226,1000,646,817]],"expected":true,"hidden":true},
+    {"args":[[712,529,462,229,537,665,32,405,692,590,823,329,676,647,437,61,756,306,129,992,218,897,49,314,73,880,79,318,940,962,306,762,163,427,579,259,134,9,575,900,871,39,605,840,223,986,923,584,472,176,848,889,891,998,799,721,638,522,39,388,206,356,102,211,588,691,919,444,606,199,505,107,961,682,400,304,517,512,18,334,627,893,412,922,289,19,161,206,879,336,831,577,802,139,348,440,219,null,273]],"expected":false,"hidden":true},
+    {"args":[[691,99,858,389,955,561,353,937,904,858,704,548,497,787,546,241,67,743,42,87,137,174,171,933,552,219,275,778,341,615,519,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3]],"expected":false,"hidden":true},
+    {"args":[[862,262,377,347,349,117,299,241,889,967,619,799,978,733,909,501,139,594,565,789,null,4]],"expected":false,"hidden":true},
+    {"args":[[608,129,142,266,849,284,408,578,411,177,628,92,240,498,null,null,8,182,542,325,513,null,null,915,665,943,449,null,null,null,null,null,953,null,703,null,655,null,null,749,232,245,null,321,507,null,null,null,null,704,491,null,980,231,null,null,null,null,null,730,null,null,423,null,null,346,null,null,574,626]],"expected":false,"hidden":true}
+  ]
+}

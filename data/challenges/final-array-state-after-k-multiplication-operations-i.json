@@ -1,0 +1,76 @@
+{
+  "id": 3264,
+  "title": "Final Array State After K Multiplication Operations I",
+  "difficulty": "Easy",
+  "description": [
+    "You are given an integer array `nums` and two integers `k` and `multiplier`. Do the following exactly `k` times:",
+    "- Find the smallest value in `nums`. If it appears more than once, take the one that comes **first** in the array.\n- Multiply that element by `multiplier`, in its place.",
+    "Return the array after all `k` steps. The elements keep their positions; the array is not sorted."
+  ],
+  "examples": [
+    {
+      "input": "nums = [4,2,5], k = 3, multiplier = 3",
+      "output": "[12,6,15]",
+      "explanation": "`2` becomes `6`, then `4` becomes `12`, then `5` is the smallest and becomes `15`."
+    },
+    {
+      "input": "nums = [1,1], k = 3, multiplier = 4",
+      "output": "[16,4]",
+      "explanation": "The first `1` becomes `4`, then the second one does. Now both are `4`, and the first is multiplied again."
+    }
+  ],
+  "constraints": [
+    "`1 <= nums.length <= 100`",
+    "`1 <= nums[i] <= 100`",
+    "`1 <= k <= 10`",
+    "`1 <= multiplier <= 5`"
+  ],
+  "function": "getFinalState",
+  "params": [
+    "nums",
+    "k",
+    "multiplier"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def getFinalState(self, nums: List[int], k: int, multiplier: int) -> List[int]:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The limits are small, so you can follow the instructions literally.",
+    "While searching for the smallest value, compare in a way that keeps the earlier position on a tie.",
+    "For large inputs a heap of pairs (value, position) gives the right element each time, ties included."
+  ],
+  "solutions": [
+    {
+      "name": "Simulation",
+      "time": "O(n * k)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def getFinalState(self, nums: List[int], k: int, multiplier: int) -> List[int]:\n        n = len(nums)\n        for _ in range(k):\n            minIdx = 0\n            for i in range(1, n):\n                if nums[i] < nums[minIdx]:\n                    minIdx = i\n            nums[minIdx] *= multiplier\n        return nums\n"
+    },
+    {
+      "name": "Min-Heap",
+      "time": "O(n + k log n) in Python; O(n log n + k log n) in other languages",
+      "space": "O(n)",
+      "code": "class Solution:\n    def getFinalState(self, nums: List[int], k: int, multiplier: int) -> List[int]:\n        res = nums[:]\n\n        min_heap = [(num, i) for i, num in enumerate(nums)]\n        heapq.heapify(min_heap)\n\n        for _ in range(k):\n            num, i = heapq.heappop(min_heap)\n            res[i] *= multiplier\n            heapq.heappush(min_heap, (res[i], i))\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[4,2,5],3,3],"expected":[12,6,15],"hidden":false},
+    {"args":[[1,1],3,4],"expected":[16,4],"hidden":false},
+    {"args":[[1],1,1],"expected":[1],"hidden":true},
+    {"args":[[1],10,5],"expected":[9765625],"hidden":true},
+    {"args":[[100],10,1],"expected":[100],"hidden":true},
+    {"args":[[1,2],1,2],"expected":[2,2],"hidden":true},
+    {"args":[[2,1],3,2],"expected":[4,4],"hidden":true},
+    {"args":[[2,2,2],4,3],"expected":[18,6,6],"hidden":true},
+    {"args":[[2,4,2],2,2],"expected":[4,4,4],"hidden":true},
+    {"args":[[5,4,3,2,1],5,2],"expected":[5,8,6,4,4],"hidden":true},
+    {"args":[[7,7],10,1],"expected":[7,7],"hidden":true},
+    {"args":[[100,1,100],10,5],"expected":[12500,3125,2500],"hidden":true},
+    {"args":[[1,2,3,5,6],8,4],"expected":[16,32,48,20,24],"hidden":true},
+    {"args":[[3,2,8,6,4,4],8,5],"expected":[75,50,40,30,20,20],"hidden":true},
+    {"args":[[2,4,3,4,3,2,3,1,3,5],10,3],"expected":[6,12,9,12,9,6,9,9,9,5],"hidden":true},
+    {"args":[[31,22,31,26,95,47,74,65,26,87,97,64,28,92,39,34,1,44,52,29],10,5],"expected":[155,110,155,130,95,47,74,65,130,87,97,64,140,92,39,34,125,44,52,145],"hidden":true},
+    {"args":[[18,12,19,19,17,9,27,9,20,23,10,18,4,10,16,19,30,17,5,16,22,26,21,26,6,7,7,21,22,26,14,5,14,17,16,19,4,30,23,7,19,9,18,28,11,26,26,27,27,22],9,5],"expected":[18,12,19,19,17,45,27,9,20,23,10,18,20,10,16,19,30,17,25,16,22,26,21,26,30,35,35,21,22,26,14,25,14,17,16,19,20,30,23,35,19,9,18,28,11,26,26,27,27,22],"hidden":true},
+    {"args":[[12,63,19,62,20,63,11,32,83,12,70,46,27,81,51,75,69,88,98,68,1,18,99,89,12,62,52,52,24,50,54,17,35,91,51,88,90,47,19,43,44,94,79,39,17,56,90,70,3,74,55,19,99,21,79,95,84,55,1,66,72,72,59,71,13,2,99,78,99,33,55,96,52,62,79,72,61,54,20,29,23,23,48,94,81,39,64,8,100,12,46,98,70,95,23,68,20,28,34,10],6,3],"expected":[12,63,19,62,20,63,11,32,83,12,70,46,27,81,51,75,69,88,98,68,9,18,99,89,12,62,52,52,24,50,54,17,35,91,51,88,90,47,19,43,44,94,79,39,17,56,90,70,9,74,55,19,99,21,79,95,84,55,9,66,72,72,59,71,13,6,99,78,99,33,55,96,52,62,79,72,61,54,20,29,23,23,48,94,81,39,64,8,100,12,46,98,70,95,23,68,20,28,34,10],"hidden":true},
+    {"args":[[3,5,2,6,2,6,6,2,5,6,3,7,7,7,1,5,7,1,5,7,5,2,4,5,3,6,3,8,2,2,6,5,8,2,4,2,8,6,3,2,4,6,8,7,7,5,8,1,4,4,1,2,7,6,2,1,5,4,4,3,6,1,3,4,8,5,1,7,3,5,7,3,8,4,5,8,1,6,1,8,5,5,1,4,4,1,3,5,4,4,7,2,3,1,8,4,8,2,8,8],6,3],"expected":[3,5,2,6,2,6,6,2,5,6,3,7,7,7,3,5,7,3,5,7,5,2,4,5,3,6,3,8,2,2,6,5,8,2,4,2,8,6,3,2,4,6,8,7,7,5,8,3,4,4,3,2,7,6,2,3,5,4,4,3,6,3,3,4,8,5,1,7,3,5,7,3,8,4,5,8,1,6,1,8,5,5,1,4,4,1,3,5,4,4,7,2,3,1,8,4,8,2,8,8],"hidden":true}
+  ]
+}

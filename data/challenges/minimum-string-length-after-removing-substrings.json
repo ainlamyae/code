@@ -1,0 +1,87 @@
+{
+  "id": 2696,
+  "title": "Minimum String Length After Removing Substrings",
+  "difficulty": "Easy",
+  "description": [
+    "You are given a string `s` of upper-case English letters. In one operation you remove one occurrence of `AB` or of `CD` from the string. The two remaining parts close up, which can create new occurrences.",
+    "Return the smallest length the string can reach after any number of operations."
+  ],
+  "examples": [
+    {
+      "input": "s = \"ACDBX\"",
+      "output": "1",
+      "explanation": "Removing `CD` leaves `ABX`, and removing `AB` leaves `X`."
+    },
+    {
+      "input": "s = \"BADC\"",
+      "output": "4",
+      "explanation": "Neither `AB` nor `CD` occurs, because the order of the letters matters."
+    },
+    {
+      "input": "s = \"CABD\"",
+      "output": "0",
+      "explanation": "Once `AB` is gone, `C` and `D` meet and can be removed as well."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 100`",
+    "`s` consists of upper-case English letters"
+  ],
+  "function": "minLength",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def minLength(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "No letter belongs to both `AB` and `CD`, so removals never compete with each other.",
+    "Read the string from left to right. When can the letter you just read be removed at once?",
+    "Keep the letters that remain on a stack. If the top and the new letter form `AB` or `CD`, pop instead of pushing. The answer is the size of the stack."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def minLength(self, s: str) -> int:\n        while \"AB\" in s or \"CD\" in s:\n            s = s.replace(\"AB\", \"\").replace(\"CD\", \"\")\n        return len(s)\n"
+    },
+    {
+      "name": "Stack",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def minLength(self, s: str) -> int:\n        stack = []\n        for c in s:\n            if stack and (\n                (stack[-1] == \"A\" and c == \"B\") or\n                (stack[-1] == \"C\" and c == \"D\")\n            ):\n                stack.pop()\n            else:\n                stack.append(c)\n        return len(stack)\n"
+    },
+    {
+      "name": "Two Pointers",
+      "time": "O(n)",
+      "space": "O(1) or O(n) depending on the language",
+      "code": "class Solution:\n    def minLength(self, s: str) -> int:\n        chars = list(s)\n        w = 0\n        for r in range(len(chars)):\n            chars[w] = chars[r]\n            if w > 0 and (\n                (chars[w - 1] == \"A\" and chars[w] == \"B\") or\n                (chars[w - 1] == \"C\" and chars[w] == \"D\")\n            ):\n                w -= 1\n            else:\n                w += 1\n        return w\n"
+    }
+  ],
+  "testcases": [
+    {"args":["ACDBX"],"expected":1,"hidden":false},
+    {"args":["BADC"],"expected":4,"hidden":false},
+    {"args":["CABD"],"expected":0,"hidden":false},
+    {"args":["A"],"expected":1,"hidden":true},
+    {"args":["AB"],"expected":0,"hidden":true},
+    {"args":["CD"],"expected":0,"hidden":true},
+    {"args":["BA"],"expected":2,"hidden":true},
+    {"args":["ABFCACDB"],"expected":2,"hidden":true},
+    {"args":["ACBBD"],"expected":5,"hidden":true},
+    {"args":["AABB"],"expected":0,"hidden":true},
+    {"args":["CCDD"],"expected":0,"hidden":true},
+    {"args":["ACBD"],"expected":4,"hidden":true},
+    {"args":["AACDBB"],"expected":0,"hidden":true},
+    {"args":["ABAB"],"expected":0,"hidden":true},
+    {"args":["XYZ"],"expected":3,"hidden":true},
+    {"args":["AAB"],"expected":1,"hidden":true},
+    {"args":["CDD"],"expected":1,"hidden":true},
+    {"args":["BACADDDDBADA"],"expected":12,"hidden":true},
+    {"args":["DDADCBACAAAADBDABDDBCBBDCADABC"],"expected":26,"hidden":true},
+    {"args":["ABBABBBBABABBABBABAABBBABABBAAAAAABBBBBABAABABBABBBBBABBAAAA"],"expected":16,"hidden":true},
+    {"args":["ACAAAADACBCABCCABBCBCCDCDDAACDCDBCACBDABADBABDDBDBADCDACBBACAACCBDCBAABDBADBCABDBDADCDACDCABBCBCDBCA"],"expected":64,"hidden":true},
+    {"args":["DDDCCCCCCCCDDDDDDCDCDCCDCDCDCCDCDCCCDDDCDDCCDCCCDCCCCDCCDCCCCDDDDDDCCDCCCDDDDDDCCDDCDCDDDCCDCCDCDCDC"],"expected":10,"hidden":true},
+    {"args":["ECBDCACBCECBCAEEEEABBABDACEAAAACCDDBAECAEBBBBCCAEECBBBEACEEBBCDEBABCADDECEDEDADCBCDADEAACEBEBBCCDEDB"],"expected":82,"hidden":true},
+    {"args":["ACACACACACACACACACACACACACACACACACACACACACACACACACDBDBDBDBDBDBDBDBDBDBDBDBDBDBDBDBDBDBDBDBDBDBDBDBDB"],"expected":0,"hidden":true}
+  ]
+}

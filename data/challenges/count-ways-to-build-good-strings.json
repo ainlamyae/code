@@ -1,0 +1,89 @@
+{
+  "id": 2466,
+  "title": "Count Ways to Build Good Strings",
+  "difficulty": "Medium",
+  "description": [
+    "You build a string starting from the empty string. In each step you append either a block of `zero` characters `'0'` or a block of `one` characters `'1'`. You may take any number of steps.",
+    "A string built this way is **good** if its final length is at least `low` and at most `high`.",
+    "Return how many different good strings can be built, modulo `10^9 + 7`."
+  ],
+  "examples": [
+    {
+      "input": "low = 2, high = 3, zero = 1, one = 2",
+      "output": "5",
+      "explanation": "Length 2 allows `00` and `11`; length 3 allows `000`, `011` and `110`."
+    },
+    {
+      "input": "low = 3, high = 3, zero = 2, one = 2",
+      "output": "0",
+      "explanation": "Every block has length 2, so a string of length 3 is impossible."
+    },
+    {
+      "input": "low = 1, high = 2, zero = 1, one = 1",
+      "output": "6",
+      "explanation": "All strings of length 1 and 2 can be built: 2 + 4."
+    }
+  ],
+  "constraints": [
+    "`1 <= low <= high <= 10^5`",
+    "`1 <= zero, one <= low`"
+  ],
+  "function": "countGoodStrings",
+  "params": [
+    "low",
+    "high",
+    "zero",
+    "one"
+  ],
+  "starterCode": "class Solution:\n    def countGoodStrings(self, low: int, high: int, zero: int, one: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Different step sequences always give different strings, so count the step sequences.",
+    "How many ways are there to reach length `n` if you know the number of ways for shorter lengths?",
+    "The last block had length `zero` or `one`, so add the counts for `n - zero` and `n - one`, then sum the counts for all lengths from `low` to `high`."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion",
+      "time": "O(2^n)",
+      "space": "O(n) for recursion stack",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def countGoodStrings(self, low: int, high: int, zero: int, one: int) -> int:\n        mod = 10**9 + 7\n\n        def dfs(length):\n            if length > high:\n                return 0\n            res = 1 if length >= low else 0\n            res += dfs(length + zero) + dfs(length + one)\n            return res % mod\n\n        return dfs(0)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "note": "may exceed the recursion limit",
+      "code": "class Solution:\n    def countGoodStrings(self, low: int, high: int, zero: int, one: int) -> int:\n        mod = 10**9 + 7\n        dp = {}\n\n        def dfs(length):\n            if length > high:\n                return 0\n            if length in dp:\n                return dp[length]\n\n            dp[length] = 1 if length >= low else 0\n            dp[length] += dfs(length + zero) + dfs(length + one)\n            return dp[length] % mod\n\n        return dfs(0)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def countGoodStrings(self, low: int, high: int, zero: int, one: int) -> int:\n        dp = { 0 : 1 }\n        mod = 10**9 + 7\n\n        for i in range(1, high + 1):\n            dp[i] = (dp.get(i - one, 0) + dp.get(i - zero, 0)) % mod\n\n        return sum(dp[i] for i in range(low, high + 1)) % mod\n"
+    }
+  ],
+  "testcases": [
+    {"args":[2,3,1,2],"expected":5,"hidden":false},
+    {"args":[3,3,2,2],"expected":0,"hidden":false},
+    {"args":[1,2,1,1],"expected":6,"hidden":false},
+    {"args":[1,1,1,1],"expected":2,"hidden":true},
+    {"args":[3,3,1,1],"expected":8,"hidden":true},
+    {"args":[2,2,2,2],"expected":2,"hidden":true},
+    {"args":[5,5,2,4],"expected":0,"hidden":true},
+    {"args":[5,9,5,5],"expected":2,"hidden":true},
+    {"args":[4,10,3,4],"expected":9,"hidden":true},
+    {"args":[10,10,1,10],"expected":2,"hidden":true},
+    {"args":[7,20,3,5],"expected":50,"hidden":true},
+    {"args":[30,60,1,1],"expected":999051191,"hidden":true},
+    {"args":[100,100,7,9],"expected":509,"hidden":true},
+    {"args":[50,55,50,49],"expected":1,"hidden":true},
+    {"args":[6,8,6,1],"expected":9,"hidden":true},
+    {"args":[500,900,1,2],"expected":424017027,"hidden":true},
+    {"args":[900,900,30,31],"expected":1,"hidden":true},
+    {"args":[1000,5000,3,2],"expected":900480972,"hidden":true},
+    {"args":[20000,30000,1,1],"expected":717351325,"hidden":true},
+    {"args":[1,30000,1,1],"expected":331780196,"hidden":true}
+  ]
+}

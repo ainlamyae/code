@@ -1,0 +1,96 @@
+{
+  "id": 1639,
+  "title": "Number of Ways to Form a Target String Given a Dictionary",
+  "difficulty": "Hard",
+  "description": [
+    "You are given a list `words` of strings that all have the same length, and a string `target`. You build `target` from left to right, one character at a time.",
+    "For each character you pick a word and a position `p` (0-based) in it where that character stands. After using position `p` of any word, the positions `0` to `p` of **every** word are closed. So the positions you use must strictly increase, while you are free to change the word each time or to stay with the same one.",
+    "Return the number of ways to form `target`, modulo `10^9 + 7`. Two ways differ if for some character the chosen word (by its index in `words`) or the chosen position is different."
+  ],
+  "examples": [
+    {
+      "input": "words = [\"ab\",\"cb\"], target = \"ab\"",
+      "output": "2",
+      "explanation": "The `a` must come from position 0 of the first word. The `b` at position 1 can come from either word."
+    },
+    {
+      "input": "words = [\"aba\",\"aab\"], target = \"ab\"",
+      "output": "5",
+      "explanation": "With `b` at position 1 there are 2 choices for the `a` at position 0. With `b` at position 2, the `a` can be at position 0 (2 choices) or at position 1 of the second word. That makes `2 + 3 = 5`."
+    },
+    {
+      "input": "words = [\"xy\",\"yx\"], target = \"xx\"",
+      "output": "1",
+      "explanation": "Take `x` at position 0 of the first word and then `x` at position 1 of the second."
+    }
+  ],
+  "constraints": [
+    "`1 <= words.length <= 1000`",
+    "`1 <= words[i].length <= 1000`",
+    "All strings in `words` have the same length.",
+    "`1 <= target.length <= 1000`",
+    "`words[i]` and `target` contain only lowercase English letters."
+  ],
+  "function": "numWays",
+  "params": [
+    "words",
+    "target"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def numWays(self, words: List[str], target: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "For a given position, it does not matter which word a letter comes from, only how many words have it there.",
+    "Count beforehand how often each letter occurs at each position over all words.",
+    "Then go through the positions: either leave the current position unused, or use it for the next letter of `target` in as many ways as you counted."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion",
+      "time": "O(N^m)",
+      "space": "O(m)",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def numWays(self, words: List[str], target: str) -> int:\n        mod = 10**9 + 7\n        n, m = len(target), len(words[0])\n\n        def dfs(i, k):\n            if i == n:\n                return 1\n            if k == m:\n                return 0\n\n            res = dfs(i, k + 1)\n            for w in words:\n                if w[k] != target[i]:\n                    continue\n                res = (res + dfs(i + 1, k + 1)) % mod\n            return res\n\n        return dfs(0, 0)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(m * (n + N))",
+      "space": "O(n * m)",
+      "code": "class Solution:\n    def numWays(self, words: List[str], target: str) -> int:\n        mod = 10**9 + 7\n        cnt = defaultdict(int)  # (index, char) --> count among all words\n        for w in words:\n            for i, c in enumerate(w):\n                cnt[(i, c)] += 1\n\n        dp = {}\n\n        def dfs(i, k):\n            if i == len(target):\n                return 1\n            if k == len(words[0]):\n                return 0\n            if (i, k) in dp:\n                return dp[(i, k)]\n\n            c = target[i]\n            dp[(i, k)] = dfs(i, k + 1)  # skip k position\n            dp[(i, k)] += cnt[(k, c)] * dfs(i + 1, k + 1)\n            dp[(i, k)] %= mod\n            return dp[(i, k)]\n\n        return dfs(0, 0)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(m * (n + N))",
+      "space": "O(n * m)",
+      "code": "class Solution:\n    def numWays(self, words: List[str], target: str) -> int:\n        MOD = 10**9 + 7\n        n, m = len(target), len(words[0])\n\n        cnt = [[0] * 26 for _ in range(m)]\n        for word in words:\n            for i, c in enumerate(word):\n                cnt[i][ord(c) - ord('a')] += 1\n\n        dp = [[0] * (m + 1) for _ in range(n + 1)]\n        dp[n][m] = 1\n\n        for i in range(n, -1, -1):\n            for k in range(m - 1, -1, -1):\n                dp[i][k] = dp[i][k + 1]\n                if i < n:\n                    c = ord(target[i]) - ord('a')\n                    dp[i][k] = (dp[i][k] + cnt[k][c] * dp[i + 1][k + 1]) % MOD\n\n        return dp[0][0]\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized)",
+      "time": "O(m * (n + N))",
+      "space": "O(m)",
+      "code": "class Solution:\n    def numWays(self, words: List[str], target: str) -> int:\n        MOD = 10**9 + 7\n        n, m = len(target), len(words[0])\n\n        cnt = [[0] * 26 for _ in range(m)]\n        for word in words:\n            for i, c in enumerate(word):\n                cnt[i][ord(c) - ord('a')] += 1\n\n        dp = [0] * (m + 1)\n        dp[m] = 1\n\n        for i in range(n, -1, -1):\n            nxt = 1 if i == n - 1 else 0\n            for k in range(m - 1, -1, -1):\n                cur = dp[k]\n                dp[k] = dp[k + 1]\n                if i < n:\n                    c = ord(target[i]) - ord('a')\n                    dp[k] = (dp[k] + cnt[k][c] * nxt) % MOD\n                nxt = cur\n            dp[m] = 0\n\n        return dp[0]\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["ab","cb"],"ab"],"expected":2,"hidden":false},
+    {"args":[["aba","aab"],"ab"],"expected":5,"hidden":false},
+    {"args":[["xy","yx"],"xx"],"expected":1,"hidden":false},
+    {"args":[["a"],"a"],"expected":1,"hidden":true},
+    {"args":[["a"],"b"],"expected":0,"hidden":true},
+    {"args":[["a","a","a"],"a"],"expected":3,"hidden":true},
+    {"args":[["ab"],"abc"],"expected":0,"hidden":true},
+    {"args":[["acca","bbbb","caca"],"aba"],"expected":6,"hidden":true},
+    {"args":[["abba","baab"],"bab"],"expected":4,"hidden":true},
+    {"args":[["abcd"],"abcd"],"expected":1,"hidden":true},
+    {"args":[["abcd","abcd"],"abcd"],"expected":16,"hidden":true},
+    {"args":[["aaaa"],"aa"],"expected":6,"hidden":true},
+    {"args":[["zzz","zzz"],"zz"],"expected":12,"hidden":true},
+    {"args":[["ba"],"ab"],"expected":0,"hidden":true},
+    {"args":[["abc","bca","cab"],"cc"],"expected":3,"hidden":true},
+    {"args":[["acababbb","cbaababb","cacbbcac","abaaacca"],"abca"],"expected":198,"hidden":true},
+    {"args":[["babaabbabaabbab","aababbabbbbabab","babbabaabbbabab","baaaaaabbbbbaba","ababbabbbbbabba","aaaabaaaabababa"],"abbab"],"expected":771000,"hidden":true},
+    {"args":[["bccabbcbccdcddaacdcdbcacbdabadbabddbdbad","cdacbbacaaccbdcbaabdbadbcabdbdadcdacdcab","bcbcdbcadcdbaaabbbbccccccacbdbacadadbbca","dabacccadcaacaaadaabbdbadbbbaddccdcabcaa","accddcdaacdacbdccbbcbbcacadacbdcacbccbca","abbabdacaaaaccddbacabbbbccacbbbacbbcdbab","caddcddadcbcdadaacbbbccddbabdabcdbbcddbd","ccbaacbbccccbdaadbbcdbaddcdbaacacabadbdd","dbcdbdbaddaccbdabdaabcbbcbbcccdbcddabdbc","aaaacbaccdccaaddccdcdaddbacbddcbdbcadddc"],"dcbaabcd"],"expected":730364848,"hidden":true},
+    {"args":[["eeadbcadbdcbaeaccdecbdcdbdeaceaedacadabebadcecbebbccaaecdeeabceccebdedbdcecbcebaedcdbcbabedebecdebbbdccdbabcaabdcdabaaeabadeedccaebabdbdddbbbcdeedbdcc","deabaaaadcdecbdbbaadbeaedcbadcaaeaebacadabadbcbddcccbbaeebcdeeeacedebedaceacbababdaaaedecacabeadbddaecaccacadaccbcdacadbeebccededabdeeeeeacbbcdecadcbe","aacecdccccceeaeabccceadcddcdaeabaedecbecccdcdeceebabcbebabdeaaecabcaeeaabbedaecdcbbedbddcebdacdbaededadeeeedacdabcaeaceceeecedeedeecdcbedebebcadeacddc","aaaadcdccdcddadcbdbabccbecdcecdcdcdbdddaabbbbaacbdadbaadeaebedcaaedaccbdabadadceddaedabdebbecdecdebecdaaccaedcabeccbdbbcbdeeaeeebdccdccdbdcedbcbebedeb","aecebbceddcabbcbaeaebabebeecdcaacebabccceedaaccbacbeacaaaccbceacaabdcbaccaecacbecdaeeedededcbcebaeeabbbdceacececdbdacaeceeeeaecdbbaebbdcccbbdddaebccea","eabdeadadedccddedaadaaaaebeecececdbebaecbaacdccaedddcccdbeebacaebedcaeadbdbdbabccbddcdbdddeaedcbbaddaaabddecbbeacaddbedaebdbbcbaeebbdeaebdbaebeeeabdda","eadaeadaebaacdcdbebecededebddbdccbcecbeaccbccccdcedabbcbbaeeebedbebeddbaabaadddbeebeeabdbcbdcbbcbcdecaecbdaceeaecdceaacbbaadebbeedabdebecaabeddeebcabe","ebdcddcdabbeadadbdecbaaaddbbeebedecbbceacadaebbcdaeeaedadeecdccdaedadcecbeeecaecddeaeeaaeeaaccceaceadaedceeabccbbebeadcedcccecaabcdeceeaabcdabcecbbacd","aecbeaecccebadcaacdbeaeedbbbaebeeacdbacdcecbaadabceaabaebaebbdcbdeccdabebbecededcadaaeedeccadbedeeeedeededbcecedeecccaeaddcbedbdcbddaacaceacdaccceabac","aabcdecbabeecccddedabdbeaebbbddbebccacddbbacdecedceaececdacadaebecdcbaaeeeebbcaabaadaaaaaeccaeaebdbcceeecbbbdabedaccdaaebeabbbbcaacbadbbaccaeadbbbaaba","aabccedbacbcccdeddadbdcbeabadcecccddcccddeacbcbcebebbdbbbaecbccbcdcadbecdabcabdeaabccececcabdacebabccedbcabceababbcecbbbaceeeeeeddeedbecbdacbbbbbabdcb","acaebbadbecbeabcdeaacdecbdaecececeadcdacacabcbccccddacbcaaddebccedececbcbcadceebddbdbabaaaeededcebeddadeedbeecaccdbecadcbbbdacecbeddaebeadbebddaccbbcb","beecbedddeecbeeecebcbacaddebeddedcbaaaaedbddbddeeaebedddccbecbaeaaebdcdcadadcddceabdededebcbcbebbbdbaadadbceccdadddccedccbadbdbdaeaeccdececeedcddebbbe","bebaceacdaccceedbcbcddbadceebbaecdbcadacadbaebcbddceecbbbbebbadeebdbcecebacbbbdedaabedebbcbccaddaedbbbacacebaaadcadeedcbdccdddcebbabbbabddedeaabeaadcd","bbcdceaedbeceacabadbacbbcadadaedadeeeabedeedbeddcdaabeecaacabaeaaedbacdeaedecdaeaceddbccddeacebddceebceddeeddbcaabdacccecbaebdaddececbaebceadcaceaedaa","ceeedaedeceabbaeaaaeecbbebbbaecedcebcebaecaadecdddabbaddccebbbbacadcbbcbedadeadcccbbdaddeabbdacedbecabbdeabdceeddedadbdbacdedabecdedceacbeecaeacdcacba","ddadebeddbeadadeabadaceacaaaaecccaedeccbcebcebbbccecceadcbbbbacdbbbeeacdbbadbdacbcedcaaabaededaebddeababcbeeccccccaaadabacdcabababbeeadaebdbeabbaabcea","eecbdaeccceddeeedcabdedbebeaeacbbcdadedeaabededeceabbcdceaecbeeebbabdbadcabaaeddbbedadbabceddecdebdcdcdebdeabecaadedadabdceacaceeecbebdcdbddaecaccaeac","ebbcabdcdddaedeaaaacaccbedecadcbbcaadebdbbbadabcadeeebadbcedbaedddedcdceaaddbdbeeeeebcddccddedcbceeebcaacdbcecdabdabbadabaadedaacaedbcedaccddcabdecddd","ecbbaccdaecebbaebdbceebbcbbdddcaeaacbbbddeecdecdcaeeabedbaaaabcbddeeccedaddbacbeadaccaedceaecdaedaddaeaaeedcbdabceedbedceecadeedbcbddeebeaeeedcddacbcd"],"cacaaadbdbbabaaaaeaacdbcaadeebbeedbcedeebceaaaecad"],"expected":420108746,"hidden":true},
+    {"args":[["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"expected":279756169,"hidden":true},
+    {"args":[["aazazbzbzzbbbazabzzazzzabzbabzababbabzazazaazbbzabzbbzbabazbzzbaaazabbbabzabbazbaaabbaazbzzaaabbzbbzbzaaabbzzabaazabzaabzbzbaaabbzbzbbzzbbzbbzabazbbbzaazzaazazbbbbzaabazzabzbbabzazzbazbzabbabzzbbabbzb","ababzzbbbbabbbabbzbzbzabaazabazzbabazzzbaabazbzbzazaabazbaazbzzabbzaaabbzzzabbbaabbzzbzazzzabzbzaazbazbzbabababaazbbzbbabababzaaazbzazzbazbbabazzaaazzzzbzzzaabzazazbzaazbzbaaaazbzzbzzbazzbbazbzbzazzbb","zzbzzaazzaaabazbaazzazabbbazbbaaazbbbbbbzabbbbzazbabaabababbabbazzzbbbbbzzbazbbbaazazbbzbzbababzaaazbbazaazazbbzbabzbzaazazaaabzaabbaabzzaaazazbbaaaazbabzbazabaaazaaazzzazbazbabzbazzbbzzzzaazzabzbbabz","zbbzzaaabzbazzbzbbabazbzbzaazabazazabzazbbzabazzabzbzababbbazaazazbaazbbbzbazzzbbazazzazazbaabzabaabzbzazaazbbbaazbabaaaazzbzzbbzzzaabazaazbazzabzabzazazabzzbbzabbabbabazbbzaabbbzabzzazbbaaaazazbbzabz","zbazzaaabbbbababzbaazzbzbaaabzabazazzzaabazzzbaaazzaaazbbbaazaabzbzbbzabbbbbbbababazabaaazbazaazbzzbazzbazaaabbaazaabzzbzabzbaazabazbzabbaaazzbbbbzbbzzzzaabbzzbbzabbaabbzzaabzzzaazbazabzzaazzzbzabbaab","bzbzbazbazzzabbazzbzzaazaaabaazzzzbzbaaaazzazazaaazbabbzaabbbzazazbazzbbbzzbbbbbzazzzazabaaazaabaababbbbzzzzzazbbazaabzzbazbbazzzbbzbaababbbbbazzzzaazbbabazazzbbbzaazzaazazzzbzbbbaazbbzzzbbzbabazbzbbz","zbbbbaabbzzbzazbaaabzabazbbaaaaabzzbabzbbabaazbbzzbzbzazzzaaazbbaabzbbabbabbzzabzbabzbzazaaabbbbababazzzzabzbazzbaazzabababzabbzbaaabbbbzzabbzzbaababaabbazzbzaazbaabaazbzzabzbzbbbzzzbazaaabazzaaazabaa","bzzbbzzzbzzzzzbbbbazzababzabaabbzzabzazabzzzbbazzzazzbzaaaazaaazbaabbzbzbazabababbbzaazaabzzaaazabzabzzbzbabaabaazbaabaabzzbbaaabazaazaazzbaaazbzzabaababbzababzabzaabbzaabbzabzbbbaabzazzzzaabzzazbbaaa","abazaabbzbbbbzzzzzzbbaazbazzababaazzaazbabbzbaazazbbazzaabzazzbbbzaazbaaaaabazbbzbaazbzbbzbzbbaabbbazzbbabbzbzbzzzaazabbabazazabbzbzzaabazbzabbaabzaababzzbzzabazzbbbazzbbabzabbbzaazaabzaabzbzaazbzabbz","abbzbzbbzazaazaazzzbbzaazabaabzzzbzbzbbbbbbbbbzzbaazbbzzbbzbzabzbbbabazzbaabazzzzbabzbbbazazbbabbzbbabbbzabaazbaababzzbzabaaazbbzzbbbabaaazbbbabbbbbzzbazbabazzazzbabbabbbzbbabaabbbabzaabaababbazzzazaz","bbzzbbbbbbaababazbzzzbbaaabbbbbbzabzbzzzazzabazababzzaaazzzaaazbazzzzbbzbabzbbzbbbzzzabzbbabbzabzaaazzaabbaabbzabzzbazbaaaazbzbbabzazzazaazazaaabzbbbzbzabazbbzazbazabbazbzzbbazzzazbbbbbzzbbbzaabbaaaba","zazbaaabzaazbbzbaaabzbzzbzbaabbaaaabababzzbzabbzabzbaazzabzabbabbbaaabazaazabbazzazazaaaabaabbabzzbzbzazzzaaabbazbazbabzbbaaabzaabaaaabaazbbzzzzbbzaaabzzabababbbbzzaaaaaazbzbaazzbazbzbaazbabaaababazab"],"bzzzzbbaazbbbzbazbazbbzazazbbbazaabbzbzaazbabbzabbzabababbaababazzabab"],"expected":152997975,"hidden":true}
+  ]
+}

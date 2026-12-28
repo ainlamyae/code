@@ -1,0 +1,97 @@
+{
+  "id": 844,
+  "title": "Backspace String Compare",
+  "difficulty": "Easy",
+  "description": [
+    "The strings `s` and `t` record what was typed into two empty text fields. A letter adds that letter at the end of the text, and `#` stands for the backspace key, which deletes the last character of the text. In an empty text `#` does nothing.",
+    "Return `true` if both fields contain the same text in the end, and `false` otherwise."
+  ],
+  "examples": [
+    {
+      "input": "s = \"cx#at\", t = \"caat##t\"",
+      "output": "true",
+      "explanation": "In both cases `cat` remains: the first deletes `x`, the second types `caat`, deletes `at` and types `t`."
+    },
+    {
+      "input": "s = \"#q\", t = \"q#\"",
+      "output": "false",
+      "explanation": "The first backspace meets an empty text, so `q` remains. In the second string `q` is deleted."
+    },
+    {
+      "input": "s = \"ab##\", t = \"c#\"",
+      "output": "true",
+      "explanation": "Both texts are empty at the end."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length, t.length <= 200`",
+    "`s` and `t` consist of lowercase English letters and `#`."
+  ],
+  "followUp": "Can you solve it in `O(n)` time with `O(1)` extra space?",
+  "function": "backspaceCompare",
+  "params": [
+    "s",
+    "t"
+  ],
+  "starterCode": "class Solution:\n    def backspaceCompare(self, s: str, t: str) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Work out the final text of each string. Which data structure removes the most recently added character?",
+    "From left to right you cannot know whether a letter will survive. From right to left you can.",
+    "Go backwards through both strings, count the `#` met so far, skip one letter for each of them, and compare the letters that survive."
+  ],
+  "solutions": [
+    {
+      "name": "Stack",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "code": "class Solution:\n    def backspaceCompare(self, s: str, t: str) -> bool:\n        def convert(s):\n            res = []\n            for char in s:\n                if char == '#':\n                    if res:\n                        res.pop()\n                else:\n                    res.append(char)\n            return \"\".join(res)\n\n        return convert(s) == convert(t)\n"
+    },
+    {
+      "name": "Reverse iteration",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "code": "class Solution:\n    def backspaceCompare(self, s: str, t: str) -> bool:\n        def convert(s):\n            res = []\n            backspace = 0\n            for i in range(len(s) - 1, -1, -1):\n                if s[i] == '#':\n                    backspace += 1\n                elif backspace:\n                    backspace -= 1\n                else:\n                    res.append(s[i])\n            return res\n\n        return convert(s) == convert(t)\n"
+    },
+    {
+      "name": "Two Pointers - I",
+      "time": "O(n + m)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def backspaceCompare(self, s: str, t: str) -> bool:\n        def nextValidChar(string, index):\n            backspace = 0\n            while index >= 0:\n                if string[index] == '#':\n                    backspace += 1\n                elif backspace > 0:\n                    backspace -= 1\n                else:\n                    break\n                index -= 1\n            return index\n\n        index_s, index_t = len(s) - 1, len(t) - 1\n\n        while index_s >= 0 or index_t >= 0:\n            index_s = nextValidChar(s, index_s)\n            index_t = nextValidChar(t, index_t)\n\n            char_s = s[index_s] if index_s >= 0 else \"\"\n            char_t = t[index_t] if index_t >= 0 else \"\"\n\n            if char_s != char_t:\n                return False\n\n            index_s -= 1\n            index_t -= 1\n\n        return True\n"
+    },
+    {
+      "name": "Two Pointers - II",
+      "time": "O(n + m)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def backspaceCompare(self, s: str, t: str) -> bool:\n        index_s, index_t = len(s) - 1, len(t) - 1\n        backspace_s = backspace_t = 0\n\n        while True:\n            while index_s >= 0 and (backspace_s or s[index_s] == '#'):\n                backspace_s += 1 if s[index_s] == '#' else -1\n                index_s -= 1\n\n            while index_t >= 0 and (backspace_t or t[index_t] == '#'):\n                backspace_t += 1 if t[index_t] == '#' else -1\n                index_t -= 1\n\n            if not (index_s >= 0 and index_t >= 0 and s[index_s] == t[index_t]):\n                return index_s == index_t == -1\n            index_s, index_t = index_s - 1, index_t - 1\n"
+    }
+  ],
+  "testcases": [
+    {"args":["cx#at","caat##t"],"expected":true,"hidden":false},
+    {"args":["#q","q#"],"expected":false,"hidden":false},
+    {"args":["ab##","c#"],"expected":true,"hidden":false},
+    {"args":["a","a"],"expected":true,"hidden":true},
+    {"args":["a","b"],"expected":false,"hidden":true},
+    {"args":["#","#"],"expected":true,"hidden":true},
+    {"args":["#","a#"],"expected":true,"hidden":true},
+    {"args":["a#c","b"],"expected":false,"hidden":true},
+    {"args":["ab#c","ad#c"],"expected":true,"hidden":true},
+    {"args":["a##c","#a#c"],"expected":true,"hidden":true},
+    {"args":["bxj##tw","bxo#j##tw"],"expected":true,"hidden":true},
+    {"args":["bxj##tw","bxj###tw"],"expected":false,"hidden":true},
+    {"args":["nzp#o#g","b#nzp#o#g"],"expected":true,"hidden":true},
+    {"args":["y#fo##f","y#f#o##f"],"expected":true,"hidden":true},
+    {"args":["ab","b"],"expected":false,"hidden":true},
+    {"args":["a","aa"],"expected":false,"hidden":true},
+    {"args":["aaa###a","aaaa###a"],"expected":false,"hidden":true},
+    {"args":["xy","x#y"],"expected":false,"hidden":true},
+    {"args":["acabb#a","abc##caaa##abc###ca##ba"],"expected":true,"hidden":true},
+    {"args":["bcbcc###abaccb##abbc#abccc###cc##c#caba###ccb###ca#aa","bbcb###ccca###cac###ab#babbb###cccb###ac#aac###bbaaa###abac##aa##acb###cbbb###bb##cb#aa"],"expected":true,"hidden":true},
+    {"args":["acba#b#ab#aaca###abcca###aa##aacabbab###cca#cbcab##acccbc###aaa###abb###cbab##cba###acab##cabcba###cb#cc##cb","b#aab###a#baa###acb#bbcb###ac#a#aabbb##cb##c#aacac#a#ab##cba###ab##bab###cca###a#bc#abb###ccbac###ca#bc#caa#cccbaccabbc##cab###ccb"],"expected":true,"hidden":true},
+    {"args":["bcbcbcb##cbccb###ac#babb###baccb###bbacbba##caacbbc###bcacca##a#aabbb#bcba##bacc##cba##aac###acab###ac##cb##abaabb##cb","baa##acb###cbcbcb###bcbb#abbc###bbac#cc##bbacc##cbcb#aac#bb##cbcacaabbbcbacaabaacb##cb"],"expected":true,"hidden":true},
+    {"args":["bab###aa##abbbaba#cc#abcca###ccc###cab###c","cb##acac###bbb###baa##bbcc###bc##c#baa##aba#aa##aac###ccc###cacaa###b#bd"],"expected":false,"hidden":true},
+    {"args":["aac##abb#ba#ccab##b#babcbbbc###bcab###bcaaaaaabbcc##bca#b#bc#aaa##bacb##bab###cb#bc##ac##ac##a","cb##aabcc###bbccbaa#bab###aab###bcbb##ccc###a#bbc###bb##bbbcaaabcb###aaabbb###bbbb#cbacc##c#bac#cd"],"expected":false,"hidden":true},
+    {"args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa####################################################################################################","########################################################################################################################################################################################################"],"expected":true,"hidden":true},
+    {"args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa###################################################################################################","#######################################################################################################################################################################################################b"],"expected":false,"hidden":true}
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": 1716,
+  "title": "Calculate Money in Leetcode Bank",
+  "difficulty": "Easy",
+  "description": [
+    "Someone saves a little money every day, beginning on a Monday, by these rules:",
+    "- On the very first Monday they put in `1` dollar.\n- On every other day from Tuesday to Sunday they put in one dollar more than the day before.\n- On each later Monday they put in one dollar more than on the Monday before it.",
+    "So the first week is `1, 2, ..., 7`, the second week `2, 3, ..., 8`, and so on. Return how many dollars have been saved after `n` days."
+  ],
+  "examples": [
+    {
+      "input": "n = 5",
+      "output": "15",
+      "explanation": "Five days of the first week: `1 + 2 + 3 + 4 + 5 = 15`."
+    },
+    {
+      "input": "n = 9",
+      "output": "33",
+      "explanation": "The first week brings `28`. The next Monday and Tuesday add `2` and `3`."
+    },
+    {
+      "input": "n = 15",
+      "output": "66",
+      "explanation": "Two full weeks bring `28 + 35`, and the third Monday adds `3`."
+    }
+  ],
+  "constraints": [
+    "`1 <= n <= 1000`"
+  ],
+  "function": "totalMoney",
+  "params": [
+    "n"
+  ],
+  "starterCode": "class Solution:\n    def totalMoney(self, n: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Simulating day by day is fast enough. What changes when a new week begins?",
+    "Every full week brings exactly `7` dollars more than the week before.",
+    "Split `n` into full weeks and leftover days, and add each part with the formula for an arithmetic series."
+  ],
+  "solutions": [
+    {
+      "name": "Simulation",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def totalMoney(self, n: int) -> int:\n        day, deposit = 0, 1\n        res = 0\n\n        while day < n:\n            res += deposit\n            deposit += 1\n            day += 1\n\n            if day % 7 == 0:\n                deposit = 1 + day // 7\n\n        return res\n"
+    },
+    {
+      "name": "Math",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def totalMoney(self, n: int) -> int:\n        weeks = n // 7\n        low = 28\n        high = 28 + 7 * (weeks - 1)\n        res = weeks * (low + high) // 2\n\n        monday = weeks + 1\n        for i in range(n % 7):\n            res += i + monday\n\n        return res\n"
+    },
+    {
+      "name": "Math (Optimal)",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def totalMoney(self, n: int) -> int:\n        SUM = lambda x: (x * (x + 1)) >> 1\n        weeks = n // 7\n        res = SUM(weeks - 1) * 7 + weeks * SUM(7)\n        res += SUM(n % 7) + weeks * (n % 7)\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[5],"expected":15,"hidden":false},
+    {"args":[9],"expected":33,"hidden":false},
+    {"args":[15],"expected":66,"hidden":false},
+    {"args":[1],"expected":1,"hidden":true},
+    {"args":[2],"expected":3,"hidden":true},
+    {"args":[4],"expected":10,"hidden":true},
+    {"args":[6],"expected":21,"hidden":true},
+    {"args":[7],"expected":28,"hidden":true},
+    {"args":[8],"expected":30,"hidden":true},
+    {"args":[10],"expected":37,"hidden":true},
+    {"args":[13],"expected":55,"hidden":true},
+    {"args":[14],"expected":63,"hidden":true},
+    {"args":[20],"expected":96,"hidden":true},
+    {"args":[21],"expected":105,"hidden":true},
+    {"args":[22],"expected":109,"hidden":true},
+    {"args":[28],"expected":154,"hidden":true},
+    {"args":[50],"expected":351,"hidden":true},
+    {"args":[100],"expected":1060,"hidden":true},
+    {"args":[365],"expected":10791,"hidden":true},
+    {"args":[699],"expected":37344,"hidden":true},
+    {"args":[700],"expected":37450,"hidden":true},
+    {"args":[999],"expected":74778,"hidden":true},
+    {"args":[1000],"expected":74926,"hidden":true}
+  ]
+}

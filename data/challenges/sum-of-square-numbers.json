@@ -1,0 +1,92 @@
+{
+  "id": 633,
+  "title": "Sum of Square Numbers",
+  "difficulty": "Medium",
+  "description": [
+    "Given a non-negative integer `c`, return `true` if two integers `a` and `b` exist with `a * a + b * b == c`, and `false` otherwise. `a` and `b` may be equal, and either of them may be `0`."
+  ],
+  "examples": [
+    {
+      "input": "c = 29",
+      "output": "true",
+      "explanation": "`2 * 2 + 5 * 5 = 29`."
+    },
+    {
+      "input": "c = 7",
+      "output": "false",
+      "explanation": "Taking the squares `0`, `1` and `4` away from `7` leaves `7`, `6` and `3`, and none of these is a square."
+    },
+    {
+      "input": "c = 9",
+      "output": "true",
+      "explanation": "`0 * 0 + 3 * 3 = 9`."
+    }
+  ],
+  "constraints": [
+    "`0 <= c <= 2^31 - 1`"
+  ],
+  "function": "judgeSquareSum",
+  "params": [
+    "c"
+  ],
+  "starterCode": "class Solution:\n    def judgeSquareSum(self, c: int) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Neither number can be larger than the square root of `c`. How many values of `a` are there to try?",
+    "For a fixed `a`, you only need to know whether `c - a * a` is a square.",
+    "Or start with `a` at `0` and `b` at the square root, and move one of them according to whether the sum is too small or too large."
+  ],
+  "solutions": [
+    {
+      "name": "Binary Search",
+      "time": "O(sqrt(c) log c)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def judgeSquareSum(self, c: int) -> bool:\n        limit = math.isqrt(c)\n        for a in range(limit + 1):\n            target = c - a * a\n            l, r = a, limit\n            while l <= r:\n                mid = (l + r) // 2\n                sq = mid * mid\n                if sq == target:\n                    return True\n                if sq < target:\n                    l = mid + 1\n                else:\n                    r = mid - 1\n        return False\n"
+    },
+    {
+      "name": "Two Pointers",
+      "time": "O(sqrt(c))",
+      "space": "O(1)",
+      "code": "class Solution:\n    def judgeSquareSum(self, c: int) -> bool:\n        left, right = 0, math.isqrt(c)\n        while left <= right:\n            total = left * left + right * right\n            if total == c:\n                return True\n            if total < c:\n                left += 1\n            else:\n                right -= 1\n        return False\n"
+    },
+    {
+      "name": "Fermat's Theorem on Sums of Two Squares",
+      "time": "O(sqrt(c))",
+      "space": "O(1)",
+      "code": "class Solution:\n    def judgeSquareSum(self, c: int) -> bool:\n        n = c\n        i = 2\n        while i * i <= n:\n            if n % i == 0:\n                count = 0\n                while n % i == 0:\n                    count += 1\n                    n //= i\n                if i % 4 == 3 and count % 2 != 0:\n                    return False\n            i += 1\n        return n % 4 != 3\n"
+    }
+  ],
+  "testcases": [
+    {"args":[29],"expected":true,"hidden":false},
+    {"args":[7],"expected":false,"hidden":false},
+    {"args":[9],"expected":true,"hidden":false},
+    {"args":[0],"expected":true,"hidden":true},
+    {"args":[1],"expected":true,"hidden":true},
+    {"args":[2],"expected":true,"hidden":true},
+    {"args":[3],"expected":false,"hidden":true},
+    {"args":[4],"expected":true,"hidden":true},
+    {"args":[5],"expected":true,"hidden":true},
+    {"args":[6],"expected":false,"hidden":true},
+    {"args":[8],"expected":true,"hidden":true},
+    {"args":[11],"expected":false,"hidden":true},
+    {"args":[18],"expected":true,"hidden":true},
+    {"args":[21],"expected":false,"hidden":true},
+    {"args":[25],"expected":true,"hidden":true},
+    {"args":[49],"expected":true,"hidden":true},
+    {"args":[50],"expected":true,"hidden":true},
+    {"args":[99],"expected":false,"hidden":true},
+    {"args":[100],"expected":true,"hidden":true},
+    {"args":[999],"expected":false,"hidden":true},
+    {"args":[1000],"expected":true,"hidden":true},
+    {"args":[1000000],"expected":true,"hidden":true},
+    {"args":[999999999],"expected":false,"hidden":true},
+    {"args":[2147395600],"expected":true,"hidden":true},
+    {"args":[2147483646],"expected":false,"hidden":true},
+    {"args":[2147483647],"expected":false,"hidden":true},
+    {"args":[2147483643],"expected":false,"hidden":true},
+    {"args":[2147395601],"expected":true,"hidden":true},
+    {"args":[2147352578],"expected":true,"hidden":true},
+    {"args":[1000000007],"expected":false,"hidden":true},
+    {"args":[2147483629],"expected":true,"hidden":true}
+  ]
+}

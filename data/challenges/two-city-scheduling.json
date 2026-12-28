@@ -1,0 +1,96 @@
+{
+  "id": 1029,
+  "title": "Two City Scheduling",
+  "difficulty": "Medium",
+  "description": [
+    "A company invites `2n` people to interviews in two cities, A and B. `costs[i] = [aCost, bCost]` holds the price of sending person `i` to city A and to city B.",
+    "Each person goes to exactly one city, and exactly `n` people must go to each city. Return the lowest possible total cost."
+  ],
+  "examples": [
+    {
+      "input": "costs = [[10,50],[30,40],[20,90],[60,35]]",
+      "output": "105",
+      "explanation": "Persons 0 and 2 go to city A for `10 + 20`, persons 1 and 3 to city B for `40 + 35`. Person 1 would be cheaper in city A, but that city is full."
+    },
+    {
+      "input": "costs = [[5,9],[7,4]]",
+      "output": "9",
+      "explanation": "Each person goes to the city that is cheaper for them."
+    }
+  ],
+  "constraints": [
+    "`2 * n == costs.length`",
+    "`2 <= costs.length <= 100`, and the length is even",
+    "`1 <= aCost, bCost <= 1000`"
+  ],
+  "function": "twoCitySchedCost",
+  "params": [
+    "costs"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def twoCitySchedCost(self, costs: List[List[int]]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Imagine that everybody is sent to city B first. What changes when one person switches to city A?",
+    "The switch changes the cost by `aCost - bCost`, and exactly `n` people have to switch.",
+    "Sort the people by that difference."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion",
+      "time": "O(2^N)",
+      "space": "O(N) for recursion stack",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def twoCitySchedCost(self, costs: List[List[int]]) -> int:\n        n = len(costs) // 2\n\n        def dfs(i, aCount, bCount):\n            if i == len(costs):\n                return 0\n\n            res = float(\"inf\")\n            if aCount > 0:\n                res = costs[i][0] + dfs(i + 1, aCount - 1, bCount)\n\n            if bCount > 0:\n                res = min(res, costs[i][1] + dfs(i + 1, aCount, bCount - 1))\n            return res\n\n        return dfs(0, n, n)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def twoCitySchedCost(self, costs: List[List[int]]) -> int:\n        n = len(costs) // 2\n        dp = [[-1] * (n + 1) for _ in range(n + 1)]\n\n        def dfs(i, aCount, bCount):\n            if i == len(costs):\n                return 0\n            if dp[aCount][bCount] != -1:\n                return dp[aCount][bCount]\n\n            res = float(\"inf\")\n            if aCount > 0:\n                res = costs[i][0] + dfs(i + 1, aCount - 1, bCount)\n            if bCount > 0:\n                res = min(res, costs[i][1] + dfs(i + 1, aCount, bCount - 1))\n\n            dp[aCount][bCount] = res\n            return res\n\n        return dfs(0, n, n)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def twoCitySchedCost(self, costs: List[List[int]]) -> int:\n        n = len(costs) // 2\n        dp = [[0] * (n + 1) for _ in range(n + 1)]\n\n        for aCount in range(n + 1):\n            for bCount in range(n + 1):\n                i = aCount + bCount\n                if i == 0:\n                    continue\n\n                dp[aCount][bCount] = float(\"inf\")\n                if aCount > 0:\n                    dp[aCount][bCount] = min(dp[aCount][bCount], dp[aCount - 1][bCount] + costs[i - 1][0])\n                if bCount > 0:\n                    dp[aCount][bCount] = min(dp[aCount][bCount], dp[aCount][bCount - 1] + costs[i - 1][1])\n\n        return dp[n][n]\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized)",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def twoCitySchedCost(self, costs: List[List[int]]) -> int:\n        n = len(costs) // 2\n        dp = [0] * (n + 1)\n\n        for aCount in range(n + 1):\n            for bCount in range(n + 1):\n                i = aCount + bCount\n                if i == 0:\n                    continue\n\n                tmp = dp[bCount]\n                dp[bCount] = float(\"inf\")\n                if aCount > 0:\n                    dp[bCount] = min(dp[bCount], tmp + costs[i - 1][0])\n                if bCount > 0:\n                    dp[bCount] = min(dp[bCount], dp[bCount - 1] + costs[i - 1][1])\n\n        return dp[n]\n"
+    },
+    {
+      "name": "Greedy",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def twoCitySchedCost(self, costs: List[List[int]]) -> int:\n        diffs = []\n        for c1, c2 in costs:\n            diffs.append([c2 - c1, c1, c2])\n\n        diffs.sort()\n        res = 0\n        for i in range(len(diffs)):\n            if i < len(diffs) // 2:\n                res += diffs[i][2]\n            else:\n                res += diffs[i][1]\n\n        return res\n"
+    },
+    {
+      "name": "Greedy (Optimal)",
+      "time": "O(n log n)",
+      "space": "O(1) or O(n) depending on the sorting algorithm",
+      "code": "class Solution:\n    def twoCitySchedCost(self, costs: List[List[int]]) -> int:\n        costs.sort(key=lambda x: x[1] - x[0])\n        n, res = len(costs) // 2, 0\n\n        for i in range(n):\n            res += costs[i][1] + costs[i + n][0]\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[[10,50],[30,40],[20,90],[60,35]]],"expected":105,"hidden":false},
+    {"args":[[[5,9],[7,4]]],"expected":9,"hidden":false},
+    {"args":[[[1,1],[1,1]]],"expected":2,"hidden":true},
+    {"args":[[[1,1000],[1,1000]]],"expected":1001,"hidden":true},
+    {"args":[[[1000,1],[1000,1]]],"expected":1001,"hidden":true},
+    {"args":[[[10,20],[30,200],[400,50],[30,20]]],"expected":110,"hidden":true},
+    {"args":[[[1,2],[1,3],[1,4],[1,5]]],"expected":7,"hidden":true},
+    {"args":[[[5,1],[6,1],[7,1],[8,1]]],"expected":13,"hidden":true},
+    {"args":[[[259,770],[448,54],[926,667],[184,139],[840,118],[577,469]]],"expected":1859,"hidden":true},
+    {"args":[[[7,7],[7,7],[1,9],[9,1]]],"expected":16,"hidden":true},
+    {"args":[[[138,583],[868,822],[783,65],[262,121]]],"expected":1192,"hidden":true},
+    {"args":[[[508,780],[461,484],[668,389],[808,215],[97,500],[30,915]]],"expected":1723,"hidden":true},
+    {"args":[[[856,400],[444,623],[781,786],[3,713],[457,273],[739,822],[235,606],[968,105]]],"expected":2985,"hidden":true},
+    {"args":[[[924,326],[32,23],[27,666],[555,10],[962,903],[391,703],[222,993],[433,744],[30,541],[228,783]]],"expected":2904,"hidden":true},
+    {"args":[[[449,962],[508,567],[239,354],[237,694],[225,780],[471,976],[297,949],[23,427],[858,939],[570,945],[658,103],[191,645],[742,881],[304,124],[761,341],[918,739],[997,729],[513,959],[991,433],[520,850],[933,687],[195,311],[291,602],[997,904],[512,867],[964,518],[403,604],[874,36],[492,249],[762,817]]],"expected":13179,"hidden":true},
+    {"args":[[[414,425],[681,178],[376,562],[904,720],[795,691],[756,384],[89,450],[680,521],[111,798],[168,534],[861,403],[380,502],[751,31],[481,45],[316,721],[869,630],[608,593],[404,663],[175,173],[515,233],[13,790],[205,553],[943,881],[562,238],[415,527],[353,976],[868,592],[362,471],[932,276],[676,562],[624,981],[747,6],[393,803],[878,841],[978,908],[961,759],[525,829],[133,532],[797,575],[211,437],[973,58],[493,891],[374,584],[568,205],[964,517],[424,497],[833,366],[425,355],[2,552],[554,639],[806,628],[340,470],[615,29],[824,236],[651,182],[564,599],[186,882],[94,818],[565,817],[872,837]]],"expected":22758,"hidden":true},
+    {"args":[[[954,262],[34,862],[967,690],[73,86],[889,18],[464,15],[773,774],[288,256],[276,113],[817,640],[190,353],[298,72],[172,164],[262,541],[975,173],[673,280],[664,729],[302,466],[720,330],[509,486],[117,25],[320,396],[352,432],[816,193],[265,112],[260,922],[748,523],[215,989],[621,443],[837,999],[22,231],[19,407],[150,37],[737,983],[165,457],[722,519],[695,437],[558,853],[226,1000],[646,817],[712,529],[462,229],[537,665],[32,405],[692,590],[823,329],[676,647],[437,61],[756,306],[129,992],[218,897],[49,314],[73,880],[79,318],[940,962],[306,762],[163,427],[579,259],[134,9],[575,900],[871,39],[605,840],[223,986],[923,584],[472,176],[848,889],[891,998],[799,721],[638,522],[39,388],[206,356],[102,211],[588,691],[919,444],[606,199],[505,107],[961,682],[400,304],[517,512],[18,334],[627,893],[412,922],[289,19],[161,206],[879,336],[831,577],[802,139],[348,440],[219,273],[691,99],[858,389],[955,561],[353,937],[904,858],[704,548],[497,787],[546,241],[67,743],[42,87],[137,174]]],"expected":32948,"hidden":true},
+    {"args":[[[171,933],[552,219],[275,778],[341,615],[519,862],[262,377],[347,349],[117,299],[241,889],[967,619],[799,978],[733,909],[501,139],[594,565],[789,107],[329,41],[417,75],[390,887],[808,151],[849,129],[350,118],[630,602],[801,949],[388,79],[585,564],[230,580],[84,976],[274,374],[913,303],[578,548],[948,118],[469,919],[284,111],[806,47],[848,303],[13,629],[687,15],[94,424],[118,846],[907,809],[41,193],[246,805],[601,432],[166,119],[462,172],[698,248],[163,762],[866,106],[446,933],[988,388],[826,994],[556,932],[838,302],[564,260],[729,489],[323,103],[213,668],[326,41],[28,11],[806,948],[303,744],[611,328],[461,401],[321,409],[65,66],[936,325],[994,616],[994,467],[115,257],[221,804],[633,797],[913,556],[889,705],[481,678],[365,266],[188,555],[213,315],[204,253],[370,84],[840,288],[92,772],[459,93],[668,589],[659,348],[964,233],[400,990],[315,43],[336,192],[325,812],[868,593],[915,944],[311,252],[343,104],[558,627],[593,827],[611,95],[251,226],[21,828],[250,412],[75,275]]],"expected":30776,"hidden":true}
+  ]
+}

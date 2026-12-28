@@ -1,0 +1,84 @@
+{
+  "id": 1593,
+  "title": "Split a String Into the Max Number of Unique Substrings",
+  "difficulty": "Medium",
+  "description": [
+    "Cut the string `s` into non-empty consecutive pieces so that no two pieces are equal. Put together in order, the pieces must give `s` again.",
+    "Return the largest number of pieces that is possible. Leaving `s` uncut counts as one piece."
+  ],
+  "examples": [
+    {
+      "input": "s = \"abab\"",
+      "output": "3",
+      "explanation": "`a`, `b`, `ab` works. Four pieces would repeat `a` and `b`."
+    },
+    {
+      "input": "s = \"zz\"",
+      "output": "1",
+      "explanation": "Cutting it gives two equal pieces."
+    },
+    {
+      "input": "s = \"noon\"",
+      "output": "3",
+      "explanation": "`n`, `o`, `on` is one way. With four pieces both letters would appear twice."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 16`",
+    "`s` consists of lowercase English letters."
+  ],
+  "function": "maxUniqueSplit",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def maxUniqueSplit(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The string is short: between two neighbouring letters you either cut or you do not.",
+    "Go from left to right and try every end for the next piece, as long as the piece has not been used yet. A set remembers the pieces in use.",
+    "You can stop early when the pieces so far plus the number of letters left cannot beat the best result found."
+  ],
+  "solutions": [
+    {
+      "name": "Backtracking",
+      "time": "O(n * 2^n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maxUniqueSplit(self, s: str) -> int:\n        seen = set()\n        res = 0\n\n        def backtrack(start: int) -> None:\n            nonlocal res\n            if start == len(s):\n                res = max(res, len(seen))\n                return\n            for end in range(start + 1, len(s) + 1):\n                sub = s[start:end]\n                if sub not in seen:\n                    seen.add(sub)\n                    backtrack(end)\n                    seen.remove(sub)\n\n        backtrack(0)\n        return res\n"
+    },
+    {
+      "name": "Backtracking with Pruning",
+      "time": "O(n * 2^n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maxUniqueSplit(self, s: str) -> int:\n        seen = set()\n        res = 0\n        n = len(s)\n\n        def backtrack(start: int) -> None:\n            nonlocal res\n            if len(seen) + (n - start) <= res:\n                return\n            if start == n:\n                res = max(res, len(seen))\n                return\n            for end in range(start + 1, n + 1):\n                sub = s[start:end]\n                if sub not in seen:\n                    seen.add(sub)\n                    backtrack(end)\n                    seen.remove(sub)\n\n        backtrack(0)\n        return res\n"
+    },
+    {
+      "name": "Backtracking with Trie and Pruning",
+      "time": "O(2^n)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def maxUniqueSplit(self, s: str) -> int:\n        class TrieNode:\n            def __init__(self):\n                self.children = {}\n                self.used = False\n\n        root = TrieNode()\n        n = len(s)\n        res = 0\n\n        def backtrack(start: int, count: int) -> None:\n            nonlocal res\n            if count + (n - start) <= res:\n                return\n            if start == n:\n                res = max(res, count)\n                return\n            node = root\n            for end in range(start, n):\n                c = s[end]\n                if c not in node.children:\n                    node.children[c] = TrieNode()\n                node = node.children[c]\n                if not node.used:\n                    node.used = True\n                    backtrack(end + 1, count + 1)\n                    node.used = False\n\n        backtrack(0, 0)\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["abab"],"expected":3,"hidden":false},
+    {"args":["zz"],"expected":1,"hidden":false},
+    {"args":["noon"],"expected":3,"hidden":false},
+    {"args":["a"],"expected":1,"hidden":true},
+    {"args":["ab"],"expected":2,"hidden":true},
+    {"args":["aa"],"expected":1,"hidden":true},
+    {"args":["aaa"],"expected":2,"hidden":true},
+    {"args":["aba"],"expected":2,"hidden":true},
+    {"args":["ababccc"],"expected":5,"hidden":true},
+    {"args":["aaaaaa"],"expected":3,"hidden":true},
+    {"args":["abcabc"],"expected":4,"hidden":true},
+    {"args":["abcdefghijklmnop"],"expected":16,"hidden":true},
+    {"args":["aaaaaaaaaaaaaaaa"],"expected":5,"hidden":true},
+    {"args":["abababababababab"],"expected":7,"hidden":true},
+    {"args":["aabbccddeeffgghh"],"expected":12,"hidden":true},
+    {"args":["abcabcabcabcabca"],"expected":8,"hidden":true},
+    {"args":["abbaabbaabba"],"expected":6,"hidden":true},
+    {"args":["xyzzyxxyzzyx"],"expected":7,"hidden":true},
+    {"args":["aaaaaaaabaaaaaaa"],"expected":6,"hidden":true},
+    {"args":["qwqwqwerer"],"expected":7,"hidden":true},
+    {"args":["zzzyzzz"],"expected":4,"hidden":true}
+  ]
+}

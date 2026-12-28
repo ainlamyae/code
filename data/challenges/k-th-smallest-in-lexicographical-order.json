@@ -1,0 +1,81 @@
+{
+  "id": 440,
+  "title": "K-th Smallest in Lexicographical Order",
+  "difficulty": "Hard",
+  "description": [
+    "Write down the numbers from `1` to `n` in dictionary order: they are compared digit by digit from the left like words, and a number that is the beginning of another one comes first. For `n = 12` the order is `1, 10, 11, 12, 2, 3, ..., 9`.",
+    "Given `n` and `k`, return the number at position `k` of this order. Positions start at `1`."
+  ],
+  "examples": [
+    {
+      "input": "n = 25, k = 5",
+      "output": "13",
+      "explanation": "The order begins with `1, 10, 11, 12, 13`."
+    },
+    {
+      "input": "n = 104, k = 8",
+      "output": "11",
+      "explanation": "The order begins with `1, 10, 100, 101, 102, 103, 104, 11`."
+    },
+    {
+      "input": "n = 9, k = 9",
+      "output": "9",
+      "explanation": "With single digits the order is the usual one."
+    }
+  ],
+  "constraints": [
+    "`1 <= k <= n <= 10^9`"
+  ],
+  "function": "findKthNumber",
+  "params": [
+    "n",
+    "k"
+  ],
+  "starterCode": "class Solution:\n    def findKthNumber(self, n: int, k: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Listing all numbers takes too long. Can you skip many of them at once?",
+    "Count how many numbers up to `n` begin with a given prefix: there is one range per number of digits, such as `12`, `120` to `129`, `1200` to `1299`.",
+    "If the whole block of the current prefix comes before position `k`, skip it and go to the next prefix. Otherwise append a digit and step inside."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def findKthNumber(self, n: int, k: int) -> int:\n        nums = []\n        for num in range(1, n + 1):\n            nums.append(str(num))\n\n        nums.sort()\n        return int(nums[k - 1])\n"
+    },
+    {
+      "name": "Prefix Count",
+      "time": "O((log n)^2)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def findKthNumber(self, n: int, k: int) -> int:\n        cur = 1\n        i = 1\n\n        def count(cur):\n            res = 0\n            nei = cur + 1\n            while cur <= n:\n                res += min(nei, n + 1) - cur\n                cur *= 10\n                nei *= 10\n            return res\n\n        while i < k:\n            steps = count(cur)\n            if i + steps <= k:\n                cur = cur + 1\n                i += steps\n            else:\n                cur *= 10\n                i += 1\n\n        return cur\n"
+    }
+  ],
+  "testcases": [
+    {"args":[25,5],"expected":13,"hidden":false},
+    {"args":[104,8],"expected":11,"hidden":false},
+    {"args":[9,9],"expected":9,"hidden":false},
+    {"args":[1,1],"expected":1,"hidden":true},
+    {"args":[2,2],"expected":2,"hidden":true},
+    {"args":[10,2],"expected":10,"hidden":true},
+    {"args":[10,3],"expected":2,"hidden":true},
+    {"args":[10,10],"expected":9,"hidden":true},
+    {"args":[13,6],"expected":2,"hidden":true},
+    {"args":[20,12],"expected":2,"hidden":true},
+    {"args":[99,11],"expected":19,"hidden":true},
+    {"args":[99,12],"expected":2,"hidden":true},
+    {"args":[100,3],"expected":100,"hidden":true},
+    {"args":[100,90],"expected":9,"hidden":true},
+    {"args":[111,14],"expected":110,"hidden":true},
+    {"args":[1000,500],"expected":548,"hidden":true},
+    {"args":[1000,1000],"expected":999,"hidden":true},
+    {"args":[4321,1234],"expected":2108,"hidden":true},
+    {"args":[9999,9999],"expected":9999,"hidden":true},
+    {"args":[20000,7777],"expected":16998,"hidden":true},
+    {"args":[50000,49999],"expected":9998,"hidden":true},
+    {"args":[7747794,5857460],"expected":6271710,"hidden":true},
+    {"args":[957747794,424238336],"expected":481814499,"hidden":true}
+  ]
+}

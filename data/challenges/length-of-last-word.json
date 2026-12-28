@@ -1,0 +1,82 @@
+{
+  "id": 58,
+  "title": "Length of Last Word",
+  "difficulty": "Easy",
+  "description": [
+    "The string `s` consists of words separated by one or more spaces, and it may also start or end with spaces. A **word** is an unbroken run of non-space characters that is as long as possible.",
+    "Return the number of characters in the last word of `s`. There is always at least one word."
+  ],
+  "examples": [
+    {
+      "input": "s = \"open the window\"",
+      "output": "6",
+      "explanation": "The last word is `window`."
+    },
+    {
+      "input": "s = \"  two   spaces  \"",
+      "output": "6",
+      "explanation": "Trailing spaces belong to no word, so the last word is `spaces`."
+    },
+    {
+      "input": "s = \"a\"",
+      "output": "1"
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 10^4`",
+    "`s` contains only English letters and spaces `' '`.",
+    "`s` contains at least one word."
+  ],
+  "function": "lengthOfLastWord",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def lengthOfLastWord(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The end of the string is where the answer lives, but it may be padded with spaces.",
+    "Start from the right: skip the spaces, then count characters until the next space or the start of the string."
+  ],
+  "solutions": [
+    {
+      "name": "Iteration - I",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def lengthOfLastWord(self, s: str) -> int:\n        length = i = 0\n        while i < len(s):\n            if s[i] == ' ':\n                while i < len(s) and s[i] == ' ':\n                    i += 1\n                if i == len(s):\n                    return length\n                length = 0\n            else:\n                length += 1\n                i += 1\n        return length\n"
+    },
+    {
+      "name": "Iteration - II",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def lengthOfLastWord(self, s: str) -> int:\n        i, length = len(s) - 1, 0\n        while s[i] == ' ':\n            i -= 1\n        while i >= 0 and s[i] != ' ':\n            i -= 1\n            length += 1\n        return length\n"
+    },
+    {
+      "name": "Built-In Function",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def lengthOfLastWord(self, s: str) -> int:\n        return len(s.split().pop())\n"
+    }
+  ],
+  "testcases": [
+    {"args":["open the window"],"expected":6,"hidden":false},
+    {"args":["  two   spaces  "],"expected":6,"hidden":false},
+    {"args":["a"],"expected":1,"hidden":false},
+    {"args":["b "],"expected":1,"hidden":true},
+    {"args":[" b"],"expected":1,"hidden":true},
+    {"args":["Hello World"],"expected":5,"hidden":true},
+    {"args":["day"],"expected":3,"hidden":true},
+    {"args":["word    "],"expected":4,"hidden":true},
+    {"args":["     end"],"expected":3,"hidden":true},
+    {"args":["a bc def"],"expected":3,"hidden":true},
+    {"args":["def bc a"],"expected":1,"hidden":true},
+    {"args":["Mixed CASE Words   "],"expected":5,"hidden":true},
+    {"args":["x y z "],"expected":1,"hidden":true},
+    {"args":["                                                  abc                                                  "],"expected":3,"hidden":true},
+    {"args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"expected":300,"hidden":true},
+    {"args":["a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a "],"expected":1,"hidden":true},
+    {"args":["long                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                "],"expected":4,"hidden":true},
+    {"args":["ca   XXZXbaXa   XYaZXcZ   Yaca   a"],"expected":1,"hidden":true},
+    {"args":[" XZaY   XXYb   bZbXca   YZabZZc   Zc   XYZbccYXY   YaXbZXX   cYZ   aXZYab   XcXZaXacZ   ZbbYbab   YbXYcYcXc   YZaXZYbYY   XaXc   bYXXcXcaY  "],"expected":9,"hidden":true},
+    {"args":[" b   YYb   Yc   Z   aa   acbcaYbc   abbcY   ZcZ   XZcXX   ac   cXbcacZ   bYXabaXba   XZY   YbZZYXb   ZaXZYcZZX   Z   bbaca   cc   XYc   aYa   YXbZ   aXbcabYZX   XaZX   YXacY   cabbcYb   XbcZaX   cZYXYbaZa   bb   Ybc   YYcccc   cb   bYYacaXa   bbcaYYX   YY   Yacc   YYaXc   ac   Y   a   aabbYXb   Xb   bZaX   YcYcZXc   bZ   aaacZY   XXcXaa   YXacbY   ZXZccbYbc   bcac   Xa   bXcacb   YcbcaY   bb   b   acYaZaa   c   XXbaYc   YZ   bbb   caZYYc "],"expected":6,"hidden":true}
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "id": 231,
+  "title": "Power of Two",
+  "difficulty": "Easy",
+  "description": [
+    "Return `true` if the integer `n` is a power of two, and `false` otherwise. A power of two is a number `2^x` with an integer `x >= 0`, so `1` is one of them, while zero and negative numbers are not."
+  ],
+  "examples": [
+    {
+      "input": "n = 32",
+      "output": "true",
+      "explanation": "`32 = 2^5`."
+    },
+    {
+      "input": "n = 24",
+      "output": "false",
+      "explanation": "Halving gives `12`, `6` and `3`, and `3` is odd but not `1`."
+    },
+    {
+      "input": "n = -8",
+      "output": "false",
+      "explanation": "Powers of two are positive."
+    }
+  ],
+  "constraints": [
+    "`-2^31 <= n <= 2^31 - 1`"
+  ],
+  "followUp": "Can you solve it without loops and recursion?",
+  "function": "isPowerOfTwo",
+  "params": [
+    "n"
+  ],
+  "starterCode": "class Solution:\n    def isPowerOfTwo(self, n: int) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Halve the number as long as it is even. When was it a power of two?",
+    "How many set bits does a power of two have in binary?",
+    "Subtracting `1` turns the lowest set bit into `0` and all bits below it into `1`. Combine `n` and `n - 1`."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPowerOfTwo(self, n: int) -> bool:\n        if n <= 0:\n            return False\n\n        x = 1\n        while x < n:\n            x *= 2\n        return x == n\n"
+    },
+    {
+      "name": "Recursion",
+      "time": "O(log n)",
+      "space": "O(log n) for recursion stack",
+      "code": "class Solution:\n    def isPowerOfTwo(self, n: int) -> bool:\n        if n == 1:\n            return True\n        if n <= 0 or n % 2 == 1:\n            return False\n        return self.isPowerOfTwo(n // 2)\n"
+    },
+    {
+      "name": "Iteration",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPowerOfTwo(self, n: int) -> bool:\n        if n <= 0:\n            return False\n\n        while n % 2 == 0:\n            n >>= 1\n        return n == 1\n"
+    },
+    {
+      "name": "Bit Manipulation - I",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPowerOfTwo(self, n: int) -> bool:\n        return n > 0 and (n & (-n)) == n\n"
+    },
+    {
+      "name": "Bit Manipulation - II",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPowerOfTwo(self, n: int) -> bool:\n        return n > 0 and (n & (n - 1)) == 0\n"
+    },
+    {
+      "name": "Math",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPowerOfTwo(self, n: int) -> bool:\n        return n > 0 and ((1 << 30) % n) == 0\n"
+    }
+  ],
+  "testcases": [
+    {"args":[32],"expected":true,"hidden":false},
+    {"args":[24],"expected":false,"hidden":false},
+    {"args":[-8],"expected":false,"hidden":false},
+    {"args":[0],"expected":false,"hidden":true},
+    {"args":[1],"expected":true,"hidden":true},
+    {"args":[-1],"expected":false,"hidden":true},
+    {"args":[2],"expected":true,"hidden":true},
+    {"args":[-2],"expected":false,"hidden":true},
+    {"args":[3],"expected":false,"hidden":true},
+    {"args":[4],"expected":true,"hidden":true},
+    {"args":[5],"expected":false,"hidden":true},
+    {"args":[6],"expected":false,"hidden":true},
+    {"args":[7],"expected":false,"hidden":true},
+    {"args":[8],"expected":true,"hidden":true},
+    {"args":[12],"expected":false,"hidden":true},
+    {"args":[64],"expected":true,"hidden":true},
+    {"args":[65],"expected":false,"hidden":true},
+    {"args":[96],"expected":false,"hidden":true},
+    {"args":[127],"expected":false,"hidden":true},
+    {"args":[128],"expected":true,"hidden":true},
+    {"args":[1000],"expected":false,"hidden":true},
+    {"args":[1024],"expected":true,"hidden":true},
+    {"args":[3072],"expected":false,"hidden":true},
+    {"args":[65536],"expected":true,"hidden":true},
+    {"args":[65535],"expected":false,"hidden":true},
+    {"args":[1048576],"expected":true,"hidden":true},
+    {"args":[1048578],"expected":false,"hidden":true},
+    {"args":[1073741824],"expected":true,"hidden":true},
+    {"args":[1073741825],"expected":false,"hidden":true},
+    {"args":[2147483647],"expected":false,"hidden":true},
+    {"args":[-2147483648],"expected":false,"hidden":true},
+    {"args":[1610612736],"expected":false,"hidden":true},
+    {"args":[536870912],"expected":true,"hidden":true}
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "id": 12,
+  "title": "Integer to Roman",
+  "difficulty": "Medium",
+  "description": [
+    "Roman numerals are written with seven symbols: `I` = 1, `V` = 5, `X` = 10, `L` = 50, `C` = 100, `D` = 500 and `M` = 1000.",
+    "Every decimal digit of a number is written separately, from the thousands down to the ones, and zeros are left out:",
+    "- Digits `1` to `3` repeat the symbol for one unit of that place: `2` is `II`, `30` is `XXX`.\n- Digit `4` is one unit written before the symbol for five units: `IV` = 4, `XL` = 40, `CD` = 400.\n- Digits `5` to `8` are the symbol for five units followed by up to three single units: `7` is `VII`, `60` is `LX`.\n- Digit `9` is one unit written before the symbol of the next place: `IX` = 9, `XC` = 90, `CM` = 900.",
+    "Given an integer `num`, return its Roman numeral as a string."
+  ],
+  "examples": [
+    {
+      "input": "num = 2746",
+      "output": "\"MMDCCXLVI\"",
+      "explanation": "`2000` is `MM`, `700` is `DCC`, `40` is `XL` and `6` is `VI`."
+    },
+    {
+      "input": "num = 909",
+      "output": "\"CMIX\"",
+      "explanation": "`900` is `CM` and `9` is `IX`. The zero leaves no trace."
+    },
+    {
+      "input": "num = 58",
+      "output": "\"LVIII\"",
+      "explanation": "`50` is `L` and `8` is `VIII`."
+    }
+  ],
+  "constraints": [
+    "`1 <= num <= 3999`"
+  ],
+  "function": "intToRoman",
+  "params": [
+    "num"
+  ],
+  "starterCode": "class Solution:\n    def intToRoman(self, num: int) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Treat pairs such as `IV` and `CM` as symbols of their own. How many symbols are there then?",
+    "List the thirteen symbols with their values, from the largest to the smallest.",
+    "Go through the list, writing each symbol as often as its value fits into what is left of the number."
+  ],
+  "solutions": [
+    {
+      "name": "Math - I",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def intToRoman(self, num: int) -> str:\n        symList = [\n            [\"I\", 1], [\"IV\", 4], [\"V\", 5], [\"IX\", 9],\n            [\"X\", 10], [\"XL\", 40], [\"L\", 50], [\"XC\", 90],\n            [\"C\", 100], [\"CD\", 400], [\"D\", 500], [\"CM\", 900],\n            [\"M\", 1000]\n        ]\n\n        res = \"\"\n        for sym, val in reversed(symList):\n            count = num // val\n            if count:\n                res += sym * count\n                num %= val\n\n        return res\n"
+    },
+    {
+      "name": "Math - II",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def intToRoman(self, num: int) -> str:\n        thousands = [\"\", \"M\", \"MM\", \"MMM\"]\n        hundreds = [\"\", \"C\", \"CC\", \"CCC\", \"CD\", \"D\", \"DC\", \"DCC\", \"DCCC\", \"CM\"]\n        tens = [\"\", \"X\", \"XX\", \"XXX\", \"XL\", \"L\", \"LX\", \"LXX\", \"LXXX\", \"XC\"]\n        ones = [\"\", \"I\", \"II\", \"III\", \"IV\", \"V\", \"VI\", \"VII\", \"VIII\", \"IX\"]\n\n        return (\n            thousands[num // 1000] +\n            hundreds[(num % 1000) // 100] +\n            tens[(num % 100) // 10] +\n            ones[num % 10]\n        )\n"
+    }
+  ],
+  "testcases": [
+    {"args":[2746],"expected":"MMDCCXLVI","hidden":false},
+    {"args":[909],"expected":"CMIX","hidden":false},
+    {"args":[58],"expected":"LVIII","hidden":false},
+    {"args":[1],"expected":"I","hidden":true},
+    {"args":[2],"expected":"II","hidden":true},
+    {"args":[3],"expected":"III","hidden":true},
+    {"args":[4],"expected":"IV","hidden":true},
+    {"args":[5],"expected":"V","hidden":true},
+    {"args":[6],"expected":"VI","hidden":true},
+    {"args":[8],"expected":"VIII","hidden":true},
+    {"args":[9],"expected":"IX","hidden":true},
+    {"args":[10],"expected":"X","hidden":true},
+    {"args":[14],"expected":"XIV","hidden":true},
+    {"args":[19],"expected":"XIX","hidden":true},
+    {"args":[40],"expected":"XL","hidden":true},
+    {"args":[44],"expected":"XLIV","hidden":true},
+    {"args":[49],"expected":"XLIX","hidden":true},
+    {"args":[50],"expected":"L","hidden":true},
+    {"args":[90],"expected":"XC","hidden":true},
+    {"args":[99],"expected":"XCIX","hidden":true},
+    {"args":[100],"expected":"C","hidden":true},
+    {"args":[400],"expected":"CD","hidden":true},
+    {"args":[444],"expected":"CDXLIV","hidden":true},
+    {"args":[500],"expected":"D","hidden":true},
+    {"args":[888],"expected":"DCCCLXXXVIII","hidden":true},
+    {"args":[999],"expected":"CMXCIX","hidden":true},
+    {"args":[1000],"expected":"M","hidden":true},
+    {"args":[1666],"expected":"MDCLXVI","hidden":true},
+    {"args":[2023],"expected":"MMXXIII","hidden":true},
+    {"args":[3049],"expected":"MMMXLIX","hidden":true},
+    {"args":[3888],"expected":"MMMDCCCLXXXVIII","hidden":true},
+    {"args":[3999],"expected":"MMMCMXCIX","hidden":true}
+  ]
+}

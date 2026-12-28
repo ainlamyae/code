@@ -1,0 +1,82 @@
+{
+  "id": 2490,
+  "title": "Circular Sentence",
+  "difficulty": "Easy",
+  "description": [
+    "A sentence is a list of words separated by single spaces. It is **circular** if two things hold:",
+    "- the last letter of each word equals the first letter of the word after it, and\n- the last letter of the final word equals the first letter of the first word.",
+    "Uppercase and lowercase letters are different characters. Given the string `sentence`, return `true` if it is circular and `false` otherwise. A sentence of one word only has to meet the second condition."
+  ],
+  "examples": [
+    {
+      "input": "sentence = \"tall lion never rest\"",
+      "output": "true",
+      "explanation": "The links are `l` to `l`, `n` to `n`, `r` to `r`, and the final `t` matches the `t` at the start."
+    },
+    {
+      "input": "sentence = \"Dad\"",
+      "output": "false",
+      "explanation": "The word starts with `D` and ends with `d`, which are different."
+    },
+    {
+      "input": "sentence = \"red dog\"",
+      "output": "false",
+      "explanation": "`red` and `dog` fit together, but the final `g` does not match the `r` at the start."
+    }
+  ],
+  "constraints": [
+    "`1 <= sentence.length <= 500`",
+    "`sentence` contains only upper- and lowercase English letters and spaces.",
+    "The words are separated by a single space, with no leading or trailing spaces."
+  ],
+  "function": "isCircularSentence",
+  "params": [
+    "sentence"
+  ],
+  "starterCode": "class Solution:\n    def isCircularSentence(self, sentence: str) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Only the letters around a space, and the two ends of the sentence, matter.",
+    "Compare the character before each space with the one after it, and finally the first with the last character of the sentence."
+  ],
+  "solutions": [
+    {
+      "name": "Splitting the String",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def isCircularSentence(self, sentence: str) -> bool:\n        w = sentence.split(\" \")\n\n        for i in range(len(w)):\n            if w[i][0] != w[i - 1][-1]:\n                return False\n\n        return True\n"
+    },
+    {
+      "name": "Iteration (Space Optimized)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isCircularSentence(self, sentence: str) -> bool:\n        for i in range(len(sentence)):\n            if sentence[i] == \" \" and sentence[i - 1] != sentence[i + 1]:\n                return False\n        return sentence[0] == sentence[-1]\n"
+    }
+  ],
+  "testcases": [
+    {"args":["tall lion never rest"],"expected":true,"hidden":false},
+    {"args":["Dad"],"expected":false,"hidden":false},
+    {"args":["red dog"],"expected":false,"hidden":false},
+    {"args":["a"],"expected":true,"hidden":true},
+    {"args":["ab"],"expected":false,"hidden":true},
+    {"args":["aa"],"expected":true,"hidden":true},
+    {"args":["a a"],"expected":true,"hidden":true},
+    {"args":["a b"],"expected":false,"hidden":true},
+    {"args":["leetcode exercises sound delightful"],"expected":true,"hidden":true},
+    {"args":["eetcode"],"expected":true,"hidden":true},
+    {"args":["Leetcode is cool"],"expected":false,"hidden":true},
+    {"args":["ab ba"],"expected":true,"hidden":true},
+    {"args":["ab bc"],"expected":false,"hidden":true},
+    {"args":["ab Ba"],"expected":false,"hidden":true},
+    {"args":["abc cde ea"],"expected":true,"hidden":true},
+    {"args":["abc dce ea"],"expected":false,"hidden":true},
+    {"args":["Aa"],"expected":false,"hidden":true},
+    {"args":["a a a a a"],"expected":true,"hidden":true},
+    {"args":["be eadY YdXdY Yab"],"expected":true,"hidden":true},
+    {"args":["be eadY zdXdY Yab"],"expected":false,"hidden":true},
+    {"args":["dcXYa aeY Yd daad de eadXbY YXaeY YYa adebX XbXd"],"expected":true,"hidden":true},
+    {"args":["dcXYa aeY Yd daad de zadXbY YXaeY YYa adebX XbXd"],"expected":false,"hidden":true},
+    {"args":["bcdXY Yd dacXc ceedXa abd dbaYbY YYebde ecYecX XcXea aXadYb bYbeYX XbdadX XeeY Yec cdYca acaeX XeYecc ceaYX XXX Xee ebYaYd dYYYce eY YX Xb bc caYYc cbce ed dbccaY Ybe eebd dXXe edXY Ydda ad db bdcX XYbcY Yd dXed deX XYabb bc cbaXe edX XXdeYY YXX XdbeXX Xc cXeYa aXXd daXcX Xbe ea aaYY Yb bcXe edY Ycbaeb"],"expected":true,"hidden":true},
+    {"args":["bcdXY Yd dacXc ceedXa abd dbaYbY YYebde ecYecX XcXea aXadYb bYbeYX XbdadX XeeY Yec cdYca acaeX XeYecc ceaYX XXX Xee ebYaYd dYYYce eY YX Xb bc caYYc cbce ed dbccaY zbe eebd dXXe edXY Ydda ad db bdcX XYbcY Yd dXed deX XYabb bc cbaXe edX XXdeYY YXX XdbeXX Xc cXeYa aXXd daXcX Xbe ea aaYY Yb bcXe edY Ycbaeb"],"expected":false,"hidden":true}
+  ]
+}

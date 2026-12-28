@@ -1,0 +1,92 @@
+{
+  "id": 1456,
+  "title": "Maximum Number of Vowels in a Substring of Given Length",
+  "difficulty": "Medium",
+  "description": [
+    "You are given a string `s` of lower-case English letters and an integer `k`. The vowels are `a`, `e`, `i`, `o` and `u`.",
+    "Among all substrings of `s` with exactly `k` characters, find one that holds the most vowels and return how many it has. Repeated vowels all count."
+  ],
+  "examples": [
+    {
+      "input": "s = \"programming\", k = 4",
+      "output": "2",
+      "explanation": "The substring `ogra` contains `o` and `a`. No four neighbouring characters contain all three vowels of the word."
+    },
+    {
+      "input": "s = \"queue\", k = 3",
+      "output": "3",
+      "explanation": "The substring `ueu` consists of vowels only."
+    },
+    {
+      "input": "s = \"rhythm\", k = 2",
+      "output": "0",
+      "explanation": "There are no vowels in the string; `y` is not one."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 10^5`",
+    "`s` consists of lower-case English letters",
+    "`1 <= k <= s.length`"
+  ],
+  "function": "maxVowels",
+  "params": [
+    "s",
+    "k"
+  ],
+  "starterCode": "class Solution:\n    def maxVowels(self, s: str, k: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "How do two neighbouring substrings of length `k` differ?",
+    "Moving one step to the right adds one character and drops one. Adjust the vowel count for just those two.",
+    "Keep the best count seen. Once it equals `k` it cannot improve."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def maxVowels(self, s: str, k: int) -> int:\n        vowel = {'a', 'e', 'i', 'o', 'u'}\n        res = 0\n\n        for i in range(len(s) - k + 1):\n            cnt = 0\n            for j in range(i, i + k):\n                cnt += 1 if s[j] in vowel else 0\n            res = max(res, cnt)\n\n        return res\n"
+    },
+    {
+      "name": "Prefix Count",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maxVowels(self, s: str, k: int) -> int:\n        vowel = {'a', 'e', 'i', 'o', 'u'}\n        prefix = [0] * (len(s) + 1)\n        for i in range(len(s)):\n            prefix[i + 1] = prefix[i] + (1 if s[i] in vowel else 0)\n\n        res = 0\n        for i in range(k, len(s) + 1):\n            res = max(res, prefix[i] - prefix[i - k])\n\n        return res\n"
+    },
+    {
+      "name": "Sliding Window",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def maxVowels(self, s: str, k: int) -> int:\n        vowel = {'a', 'e', 'i', 'o', 'u'}\n\n        l = cnt = res = 0\n        for r in range(len(s)):\n            cnt += 1 if s[r] in vowel else 0\n            if r - l + 1 > k:\n                cnt -= 1 if s[l] in vowel else 0\n                l += 1\n            res = max(res, cnt)\n        return res\n"
+    },
+    {
+      "name": "Sliding Window (Bit Mask)",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def maxVowels(self, s: str, k: int) -> int:\n        def getId(c):\n            return ord(c) - ord('a')\n\n        mask = (1 << getId('a')) | (1 << getId('e')) | \\\n               (1 << getId('i')) | (1 << getId('o')) | \\\n               (1 << getId('u'))\n\n        l = cnt = res = 0\n        for r in range(len(s)):\n            cnt += ((mask >> getId(s[r])) & 1)\n            if r - l + 1 > k:\n                cnt -= ((mask >> getId(s[l])) & 1)\n                l += 1\n            res = max(res, cnt)\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["programming",4],"expected":2,"hidden":false},
+    {"args":["queue",3],"expected":3,"hidden":false},
+    {"args":["rhythm",2],"expected":0,"hidden":false},
+    {"args":["a",1],"expected":1,"hidden":true},
+    {"args":["b",1],"expected":0,"hidden":true},
+    {"args":["ab",2],"expected":1,"hidden":true},
+    {"args":["aeiou",2],"expected":2,"hidden":true},
+    {"args":["aeiou",5],"expected":5,"hidden":true},
+    {"args":["bcdfa",1],"expected":1,"hidden":true},
+    {"args":["abciiidef",3],"expected":3,"hidden":true},
+    {"args":["weallloveyou",7],"expected":4,"hidden":true},
+    {"args":["tryhard",4],"expected":1,"hidden":true},
+    {"args":["leetspeak",3],"expected":2,"hidden":true},
+    {"args":["zzzzeee",4],"expected":3,"hidden":true},
+    {"args":["eeezzzz",4],"expected":3,"hidden":true},
+    {"args":["eszycidpyopumzg",5],"expected":2,"hidden":true},
+    {"args":["dpamntyyawoixzhsdkaaauramvgnxa",10],"expected":5,"hidden":true},
+    {"args":["qhyoprhlhvhyojanrudfuxjdxkxwqnqvgjjspqmsbphxzmnvflrwyvxlcovqdyfqmlpxapbjwtssmuff",33],"expected":5,"hidden":true},
+    {"args":["qhaygrrhmqlsloivrtxamzxqzeqyrgnbplsrgqnplnlarrtztkotazhufrsfczrzibvccaoayyihidztfljcffiqfviuwjowkppdajmknzgidixqgtnahamebxfowqvnrhuzwqohquamvszkvunbxjegbjccjjxfnsiearbsgsofywtqbmgldgsvnsgpdvmjqpaktmjafgkzszekngivdmrlvrpyrhcxbceffrgiyktqilkkdjhtywpesrydkbncmzeekdtszmcsrhsciljsrdoidzbjatvacndzbghzsnfdofvhfxdnmzrjriwpkdgukbaazjxtkomkmccktodigztyrwpvlifrgjghlcicyocusukhmjbkfkzsjhkdrtsztchhazhmcircxcauajyzlppedqyzkcqvffyeekjdwqtjegerxbyktzvrxwgfjnrfbwvhiycvoznriroroamkfipazunsabwlseseeiimsmftchpafqkquovuxhhkpvphwnkrtxuiuhbcyqulfqyzgjjwjrlfwwxotcdtqsmfeingsxyzbpvmwulmqfrxbqcziudixceytvvwcohmznmfkoetpgdntrndvjihmxragqosaauthigfjergijsyivozzfrlpndygsmgjzdzadsxarjvyxuecqlszjnqvlyqkadowoljrmkzxvspdummgraiutxxxqgotqnxwjwfotvqglqavmsnmktsxwxcpxhuujuanxueuymzifycytalizwnvrjeoipfoqbiqdxsnclcvoafqwfwcmuwitjgqghkiccwqvloqrxbfjuxwriltxhmrmfpzitkwhitwhvatmknyhzigcuxfsosxetioqfeyewoljymhdwgwvjcdhmkpdfbbztaygvbpwqxtokvidtwfdhmhpomyfhhjorsmgowikpsdgcbazapkmsjgmfyuezaamevrbsmiecoujabrbqebiydncgapuexivgvomkuiiuuhhbszsflntwruqblrnrgwrnvcwixtxycifdebgnbbucqpqldkberbovemywoaxqicizkcjbmbxikxeizmzdvjdnhqrgkkqzmspdeuoqrxswqrajxfglmqkdnlescbjzurknjklikxxqqaqdekxkzkscoipolxmcszbebqpsizhwsxklzulmjotkrqfaeivhsedfynxtbzdrviwdgicusqucczgufqnaslpwzjhgtphnovlrgzpxcingaxrymqpcmtqzssnbloagjwwuardjqxkyrusrjqnrqntusjojeqoseryfiuanxvsblnmjvyvaccamioizzluxpykmozdpleneafileszjniqjxnwinkypgwpmwnccegehxadiepydmuxfacntbrgrnlbudxrvnvxdivifpzzwbzgvucmdvojvqpmdtpdemtwgfqinxrjpuzrgzytkpdayxvlwibruojydhqiiwhneeignrutbrtqeniipwjipgpltphkftyfxsworebqkqweuyzgktppkdeewihcurwbsfvdhsgqsvjnkayajthcxhivukitxqmadklediyevsblccxdjkhiqblacemlxuwhdvkiaqkdlzzuxetimcvstxqpsnrmjhujrebtqdfhgnirairiqipemwdxlcurlrrzxqvsatjoveecsevgpzykljfezmomdteijvvzutarauemxrdoayntvnilnmtobdpybuwwazbdseqqylrizsulzpwhzthdrlfdybwknxlivuybtnnmljykozwhutqebkvdqfruupkywdsapgmufmwhdhkkvhzvoxplpuyvxgnomrdspieeamndzaucfoymvqzjeeqdiaomzuwxzhrwmarzhnfvfkvhcyrrffmsaqgnhzbqxgwqwturchmyodsubmcrdupbqhyaajoixnfterwkyruoqznrfwmwmzgpileisifyxtcxlkeiiilmisoaeeihgczsrtgrnwhseromwgcucezvbaxmmnvestevrrchmejgvxmlxfhjwelprjcqjgwoajzztsdtlyoitbbzkfzeuddnushxgqqmdwgmvqewsixawdzgysmvprthibufvvrqhniyvnmipdvefraoybpgmxrkhdcvxbnogftqgqmqlghlvsyyckbobtfejpbsqcsmcmzqsujmilpbrpanjsxkzetsrictzzylnmqzassdbsqadkklyrbulscpucrokqzrafklgesesdmkqnlkitlbwcyuhziymrjsztccwfincejrxuihgdixpbxqjzzgrcrkkjqebolzxbaknxfrbwswvuqnfghdsesqdxiogzbloktxlhuaapbfirbahycqfbqggojhpqlkmucgtfgvtjsntplapadvusvtnwskkcungwqzptsvrqptvxsyotpfivqjsyzmtriijatybzoolhqogwpkwuemnbudlzaiyrxbjmakkjszbgwckdvuceywjntkhauwwfyyyqxsuljjmnqozcgnhtbthuhhwmmgtexjxxlawwvjopfvealnrkzqpktdsujzrvinajycupdqhtxuxinlzhbdtqqqfejbcgavbnxwacbabrkkzatargpgijsrqihfgmbhrwobkkndasfqucyfghfjzdbzkxecoehbxjlbscogzhvfdbgbxxdczzxhjwiqnhxbxiygklloyvtmvmcnhpkftudhcyznirjkylnollkmpqalejfjserwxefouueefctihlukfipjcnerlodevkcvfprbbxgulxlqlzquzvlkudfmbitwzgbhjksmhlybhjwsagdehlqiefhcjsqqrtrznosqpfqlgnzcighyeeygafplfbzlcthvwgcouugtkfswvwagkprbblprlepcqkvxsvjtkzscpkncicvukafkhkiijpnajfujbdnntgilyuxspsjtivfkeldmlqxswgmoepwhbxuhcxcbqqpspw",150],"expected":41,"hidden":true},
+    {"args":["kqzfswpmamrxrxofsslbxllohwuvrjcoylgfeoblskzfsppashtboufqgmodkiefkefzxtqjhrwnooqrjfqtqjszgjvevakdnmwuqxftoorolgbcxddrmeomfpoqsbsgsopmjlyyftifyarbzvcrhokokxdmbxoinokqdfmrntxpqekeletghzzgouedwdnboelrkimampwojxwjusmkyjfdpfoeodrdrkkpvrukxskrszokpwmrgfhrgthbyktybknalllttvngzjhkmwmvyfamultzythhctkmgwjdnazlcznedrzxfykemnkruwqiggffrfedosqenektzxwvktealyfhhwpspbucerpseglweixlcmpaqogxhgwzaxwjbiqgczdzydmkdowsqwupvienlulymnnlrggcehhahvmoztosdbfqabnzinehwyvlnyksxbqoewqlsbldhuudnezaleejapuapcyzsncprtqdervwmutrnhqmpxkodcgstwlddldgdwuscaqnhcjptbsnrjmubvtaitpohikyporbiqfxwoojssfkqvmyvwnvrtmpyuhjacepdlijzrjedqeobopxskrlewargyitzczojauixqwasmddvkttuwwsoctpqksvbgfbtdzbdrqjyzgfrehgcqlwsnitejszhctibantjpnnzcfgyvbuynnllqefzhhzblcokghiewwqmdpvxztapjiyzwjgzewumvbzymoraehpudjwtngqkdhhpsdfplwututnmrnyaumenebjmtnudgtiptniqydkzerwrzivvarvxdyloiydjezcnwmapsxeyyrmpzyhqamzbntchvbocjtblybccbsjljcrptlkyfulqhkthhuywgjjrkwjsavpivzhehfcimgefrztckmwgfbogmzdwjyhxujqzuokccchdqowroatfonrdgahjgqtjjilijbaauyobgckovjdhvdgaguettvvaoxarhpfrahecaekscqrigmarilirmmqqroicfypsmetgqaqbkehkmbnxspqzczwbernrmrisbggjwmjqasigrqxrfhcgpfbvmjaezdbwsnpfgsozvdvmhcekqppqvlnshoimlmzshmtdfvtuzlcanspbyoduuyholqckvbisqytkesfnvjwoxhpxmaqidjiasckuqvfhjxcfolmuyozvpvvdspscvbbaibijfrptwvkaokhhlxwbaoqgmefhcmbfkaortqfbnhivqogbtwmnmqnioksacpxxnfnfrqyqxqtfinxpjlwomrmjhlrrzwwqhiavciwmfiyzsipafpdhedmbfcdorxuozabibqpxugltodkkmumjchxorlnnwxxnsifebklmcuszksfeyxudrgpwhltquwfygjfxeumnplwybrcalhegmoqsintkpkcstbyerxpfcacafigxomwrqiwvirmdwmohcxxkevtauwmubjlyvawtoksayrkxzmwyxbsvovwudnmxdsaayrtnylfmxbezjqwtnufzspxjsztixvbymrsnekfomsrvequctstmimpxbzuxjfuimidiadvzdoeohzhbhcddxbsvdbineldbzmztthfrspfltmqzzsvfkqcuzybazsjdocavbxirjstyziomdzuhjuvyeqqxalwodnzveidliygkterhtahwpluenvkntodibqjwqkgghxhmliapyqenypcqzidhdnmedvoqvzgfgilwklxisyeahipytrakazfwgiuhcnwlwlyygdamkskvznkszwimytiyltcznhtplyjwadtqbftyhyrojnmtacmexsgpvmpdnzufwvpgujrybjjzeiuqjpenkqkgibjqsjpjifjizkeimvovpxfmbcsgkbqxjbnzdtuwkealhtlqnwhqcbkauoafzxizvtgznjufbbpmrvvdmjnbhknssptgsqvckzumufyhqpczunvmgiyajbiycftiyownjdjzbpfirgebvmrasqjaxmkdiftwgcfywvsumqsxahmvavaqnytzyfbxymungfhctorrkvvigqtimhvjtiwewuilsxiquhygrvadgifxkhfuubthmiiguimbybexpnjlmyltgjiziptezslembcicypgojbikawvtpznnnyltxpygxnmjdcxfwklsnwmdmbntgdhwpmfvehtdwlkqozyfmupsfbqgvhyediraaljgbjvveecwfsniyzecgyftngzmrpftczphgcvehgttwericyyslclqifvspnzrswrhersdznxnlhovrmkvsfbybltofvxoslleogrprjtgethjdvcuhnqgvjpwbmguwbjxjtgnayoknhudfqbxmfaqpplrnautvnmhqarubugukbeowfoeeiqmwcqdcwmplgbqnhpgfhgqvkuwjpzytszqhygjdysaybtkczquforcnxerbzwekvxloxgmozcmlajgslluadozymjwfjxuhxkkgbbawftokwbizsqicwuhaeynlizpbmdjwnyhhqsnsiaazeypwyelcthrureemetwxkgeetwdeybtiilaewaczownwmjvemnylzoljpfiajhwbpbzactoazuhewmzxtmhstifxgfcklcdzrhgkzrrozywcnslfftdlfvptcongccvuikmlsknqttucgnlqxplwdokahjnvvegiwqtbfsjbvdiusdfwuroshonbepzlqjxmcsnevwqhnpcsxlrqfbwggalhhwqqunrnfzhahqrbuerczaerihlkxedinltbrbvobxukjjvxmjzmpjvdsvuawdncgduahpcgkgjjoowrswqgwomcxacjxtogxjnfutvmmxohhpajipplydsxwvydgwomgnbxfywvmnlqezcqwfbsygyqrxoujjpeawonvvslnwlgyigvospivtnjiocdkovvjqhqkhefiwhnavnmheccfotxmzzhjtmiajedxnjxvjwnrbvxvedyfqpndblukjbjzobljrugixifjqkrcwbeemkkzpfjayiarutsanroyaztqmddssazmcpglsbnprkgaeppinuqdnorqjzcbnelzygcoldstkzvdgtkffkycgxzjrscpsoqomlqyuqpzfveafjfuuegyewhozecpqrmmtuxnruqvvnpipevvgmbitzeogemouvblwhvejsyvsypkeztuxcvtmvccaavcceribgnkvivlgvfncldnokqdavbenytwggcvfoqakwztjvjzeobbjfyatkaeidhizusppgcejauhfyvfhstodagsluufidcjhmzjrejejrdjqdyygomuydazmpuajwpplfgprgqxzruhenwxgwlphbhdlcwbgnkxnooovtxtuuolbgvieqyxdzyngkdaxuhgwzmgjjvylhavhtijfzvwdalxewsympoyvdhtlbchfgnexmmslcbrozsljwlxzkladmjibvyqpibpkwnxosrqhfqbmigkgxdtfnnsitxecihwisfonaejqeenboqxpqxbmdwzxjnodurnznaitbjikqaerbgkxdfjxnqyecqpqcnluezomtkvjprcqeaucgttwlpqeyfwenybcluxwzjvixlljnmpolktwnezewpiuwinsptbjqzplpeoeuwpehkycvrsslfznunjihtauplcipxmobnipqekegxmddzkepuqzoqepebgwmkuxipjbncgaskmzjhjnlokvxidvlbjgxsdtxiaikdmojrilepbdmokaouhekegpfjlhuywvgtbtozivvooplnnchlbkdvmrwwpkegczippokorcptixrudwszencxemdnxrgearvtddcukdvsrulnvmcnuojxynomtrteotpmdkiueivbdyfxvbakkbfnotanrsmdvmbaehqpumkejtessereyeshxgagprozlpunqanhwmitayqkdzqyh",2500],"expected":504,"hidden":true},
+    {"args":["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",1500],"expected":1000,"hidden":true}
+  ]
+}

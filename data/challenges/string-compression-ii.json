@@ -1,0 +1,90 @@
+{
+  "id": 1531,
+  "title": "String Compression II",
+  "difficulty": "Hard",
+  "description": [
+    "Run-length encoding shortens a string by replacing each maximal run of two or more equal characters with the character followed by the length of the run. A single character is written without a number. For example, `\"aabccc\"` becomes `\"a2bc3\"`, which has length 5, and a run of twelve `x` becomes `\"x12\"`.",
+    "Given a string `s` and an integer `k`, delete **at most** `k` characters of `s` so that the encoded form of the remaining string is as short as possible. The remaining characters close up, so runs may join.",
+    "Return the length of that shortest encoded form. The empty string has length `0`."
+  ],
+  "examples": [
+    {
+      "input": "s = \"aabaa\", k = 1",
+      "output": "2",
+      "explanation": "Deleting the `b` joins the runs to `aaaa`, which is encoded as `a4`."
+    },
+    {
+      "input": "s = \"abbc\", k = 1",
+      "output": "3",
+      "explanation": "Deleting `a` or `c` leaves for example `bbc`, encoded as `b2c`. Deleting one `b` leaves `abc`, also of length 3."
+    },
+    {
+      "input": "s = \"xyz\", k = 3",
+      "output": "0",
+      "explanation": "All characters can be deleted, so nothing is left."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 100`",
+    "`0 <= k <= s.length`",
+    "`s` contains only lowercase English letters."
+  ],
+  "function": "getLengthOfOptimalCompression",
+  "params": [
+    "s",
+    "k"
+  ],
+  "starterCode": "class Solution:\n    def getLengthOfOptimalCompression(self, s: str, k: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "When does the encoding of a run get longer? Only when the run grows to 2, 10 or 100 characters.",
+    "Go through the string from left to right. You can delete the current character, or keep it as the first one of a run.",
+    "If a run starts at index `i`, extend its end step by step and delete every different character in between. Combine the encoded length of the run with the best result for the rest and the deletions left."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(k * n^2)",
+      "space": "O(k * n^2)",
+      "code": "class Solution:\n    def getLengthOfOptimalCompression(self, s: str, k: int) -> int:\n        cache = {}\n\n        def count(i, k, prev, prev_cnt):\n            if (i, k, prev, prev_cnt) in cache:\n                return cache[(i, k, prev, prev_cnt)]\n            if k < 0:\n                return float(\"inf\")\n            if i == len(s):\n                return 0\n\n            if s[i] == prev:\n                incr = 1 if prev_cnt in [1, 9, 99] else 0\n                res = incr + count(i + 1, k, prev, prev_cnt + 1)\n            else:\n                res = min(\n                    count(i + 1, k - 1, prev, prev_cnt),  # delete s[i]\n                    1 + count(i + 1, k, s[i], 1)  # don't delete\n                )\n\n            cache[(i, k, prev, prev_cnt)] = res\n            return res\n\n        return count(0, k, \"\", 0)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down Optimized)",
+      "time": "O(n^2 * k)",
+      "space": "O(n * k)",
+      "code": "class Solution:\n    def getLengthOfOptimalCompression(self, s: str, k: int) -> int:\n        n = len(s)\n        dp = {}\n\n        def dfs(i, k):\n            if n - i <= k:\n                return 0\n            if (i, k) in dp:\n                return dp[(i, k)]\n\n            res = 150\n            if k > 0:\n                res = dfs(i + 1, k - 1)\n\n            freq = delCnt = 0\n            comp_len = 1\n            for j in range(i, n):\n                if s[i] == s[j]:\n                    if freq in [1, 9, 99]:\n                        comp_len += 1\n                    freq += 1\n                else:\n                    delCnt += 1\n                    if delCnt > k:\n                        break\n                res = min(res, comp_len + dfs(j + 1, k - delCnt))\n            dp[(i, k)] = res\n            return res\n\n        return dfs(0, k)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n^2 * k)",
+      "space": "O(n * k)",
+      "code": "class Solution:\n    def getLengthOfOptimalCompression(self, s: str, k: int) -> int:\n        n = len(s)\n        dp = [[150] * (k + 1) for _ in range(n)]\n        dp.append([0] * (k + 1))\n\n        for i in range(n - 1, -1, -1):\n            for rem_k in range(k + 1):\n                if rem_k > 0:\n                    dp[i][rem_k] = dp[i + 1][rem_k - 1]\n\n                freq = delCnt = 0\n                comp_len = 1\n                for j in range(i, n):\n                    if s[i] == s[j]:\n                        if freq in [1, 9, 99]:\n                            comp_len += 1\n                        freq += 1\n                    else:\n                        delCnt += 1\n                        if delCnt > rem_k:\n                            break\n                    dp[i][rem_k] = min(dp[i][rem_k], comp_len + dp[j + 1][rem_k - delCnt])\n\n        return dp[0][k]\n"
+    }
+  ],
+  "testcases": [
+    {"args":["aabaa",1],"expected":2,"hidden":false},
+    {"args":["abbc",1],"expected":3,"hidden":false},
+    {"args":["xyz",3],"expected":0,"hidden":false},
+    {"args":["a",0],"expected":1,"hidden":true},
+    {"args":["a",1],"expected":0,"hidden":true},
+    {"args":["aa",0],"expected":2,"hidden":true},
+    {"args":["aa",1],"expected":1,"hidden":true},
+    {"args":["aaabcccd",2],"expected":4,"hidden":true},
+    {"args":["aabbaa",2],"expected":2,"hidden":true},
+    {"args":["aaaaaaaaaaa",0],"expected":3,"hidden":true},
+    {"args":["aaaaaaaaaaa",2],"expected":2,"hidden":true},
+    {"args":["aaaaaaaaaa",1],"expected":2,"hidden":true},
+    {"args":["abcdefghijklm",0],"expected":13,"hidden":true},
+    {"args":["abababab",3],"expected":3,"hidden":true},
+    {"args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",0],"expected":4,"hidden":true},
+    {"args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",1],"expected":3,"hidden":true},
+    {"args":["aaaaaaaaabbbbbbbbbba",1],"expected":5,"hidden":true},
+    {"args":["llllllllllttttttttt",1],"expected":4,"hidden":true},
+    {"args":["aababbbbaaba",4],"expected":4,"hidden":true},
+    {"args":["bbcacbbcacabaaaccabcabcac",6],"expected":14,"hidden":true},
+    {"args":["aaabaaabaaaaabbaabbaababbbabbaaabababaaa",12],"expected":7,"hidden":true},
+    {"args":["bbabbabaabbbababbaaaaaabbbbbabaababbabbbbbabbaaaaabaaaababab",20],"expected":9,"hidden":true},
+    {"args":["acabbaaabcacbccbbcbbbaabbbbababccacbaaabaacabcccbcacccbaccabccbccbacbaaabaabbcab",30],"expected":16,"hidden":true},
+    {"args":["aaaaabaabaaaababababaabaaaaaaabaaababaaaaaaaaaaaaaaaaabaaaababaaaabaaaaaaabaaaaaaabaaaabaabaaaabbaab",15],"expected":16,"hidden":true}
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "id": 2405,
+  "title": "Optimal Partition of String",
+  "difficulty": "Medium",
+  "description": [
+    "Cut the string `s` into one or more consecutive pieces so that no letter occurs twice within the same piece. Every letter of `s` belongs to exactly one piece, and different pieces may share letters.",
+    "Return the smallest possible number of pieces."
+  ],
+  "examples": [
+    {
+      "input": "s = \"hello\"",
+      "output": "2",
+      "explanation": "The two `l` have to be separated, as in `hel` and `lo`."
+    },
+    {
+      "input": "s = \"bbb\"",
+      "output": "3",
+      "explanation": "Each `b` needs a piece of its own."
+    },
+    {
+      "input": "s = \"world\"",
+      "output": "1",
+      "explanation": "All letters are different, so no cut is needed."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 10^5`",
+    "`s` consists of lowercase English letters."
+  ],
+  "function": "partitionString",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def partitionString(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "When are you forced to begin a new piece?",
+    "Making a piece as long as possible never hurts, because it leaves less of the string to the later pieces.",
+    "Scan the string with the set of letters in the current piece. When a letter is already in it, start a new piece with that letter."
+  ],
+  "solutions": [
+    {
+      "name": "Greedy (Hash Set)",
+      "time": "O(n)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def partitionString(self, s: str) -> int:\n        curSet = set()\n        res = 1\n        for c in s:\n            if c in curSet:\n                res += 1\n                curSet.clear()\n            curSet.add(c)\n        return res\n"
+    },
+    {
+      "name": "Greedy (Array)",
+      "time": "O(n)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def partitionString(self, s: str) -> int:\n        lastIdx = [-1] * 26\n        res = 1\n        start = 0\n        for i, c in enumerate(s):\n            j = ord(c) - ord('a')\n            if lastIdx[j] >= start:\n                start = i\n                res += 1\n            lastIdx[j] = i\n        return res\n"
+    },
+    {
+      "name": "Greedy (Bit Mask)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def partitionString(self, s: str) -> int:\n        res = 1\n        mask = 0\n        for c in s:\n            i = ord(c) - ord('a')\n            if mask & (1 << i):\n                mask = 0\n                res += 1\n            mask |= (1 << i)\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["hello"],"expected":2,"hidden":false},
+    {"args":["bbb"],"expected":3,"hidden":false},
+    {"args":["world"],"expected":1,"hidden":false},
+    {"args":["a"],"expected":1,"hidden":true},
+    {"args":["aa"],"expected":2,"hidden":true},
+    {"args":["ab"],"expected":1,"hidden":true},
+    {"args":["aba"],"expected":2,"hidden":true},
+    {"args":["abab"],"expected":2,"hidden":true},
+    {"args":["abacaba"],"expected":4,"hidden":true},
+    {"args":["ssssss"],"expected":6,"hidden":true},
+    {"args":["abba"],"expected":2,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyz"],"expected":1,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz"],"expected":2,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcba"],"expected":2,"hidden":true},
+    {"args":["abcdeedcba"],"expected":2,"hidden":true},
+    {"args":["acababbbcbaabab"],"expected":8,"hidden":true},
+    {"args":["gahedbfaaaagdgadhhdfddheagbcebfgdeehgahd"],"expected":13,"hidden":true},
+    {"args":["xzmnvflrwyvxlcovqdyfqmlpxapbjwtssmuffqhaygrrhmqlsloivrtxamzxqzeqyrgnbplsrgqnplnlarrtztkotazhufrsfczrzibvccaoayyihidztfljcffiqfviuwjowkppdajmknzgidixqgtnahamebxfowqvnrhuzwqohquamvszkvunbxjegbjccjjxfnsi"],"expected":35,"hidden":true},
+    {"args":["aaaabaababaabababbbabbbaaababbababbbaaaaaaaabbbbbbababaabababaababaaabbbabbaabaaabaaaabaabaaaabbbbbbaabaaabbbbbbaabbababbbaabaabababababbababbabaaaaaababaaaabbbbaabaaaaabbabaaaabaabbaaababbbbbabbabbabaabaaabbbbaaabaabbaabbbabbbaaabaabbbbabaabaabbaabbbbaaababaaababbbabbabaabbabbabaabaaabaabaabbbbabbbaababaaaabaabbbbbaabbbbbbbabbaababbbabababbbbababababbaaabbbbabbbabababababaaaabbbaaabbaabbaabbbabbabbbabaabbbabaaababbaaabbbbaaabaaabbbaaaaaaabbbbaaaababbbaaabbbabbbbaaaaaabbbbabaaaabaabbaabbaaaaababaaabababbbbbaaaabbabbabababaaaaabaaabbabaaababbababbabababbabbababaabbbbaababaabbbabbaaabbbbbbbbaaabbbabbbbbbaaaabbabbbbbbbaaabaaaabaabaabaaaaababbbaababbbababbaabbabbabbaabaabbbbbbbbabaabababbbbaaaabbbbbbbbbabbabaaabbabbbbbbbbbabbbaaaaaaaabababaaabaabbaababbabaaababbbbabaabaabbbbabbaabbabbaabbabaababaabbbbbbbabbbabaabaabaabbbbaaabaaaaaaabbbaabaaabbbbaabbaabaabaaabbababaaabbaabbabababbabbbbabaaaaaabbabbbbababababbaaaaabbbbaabbbaabbaaabababbbbbbbaabaaaaabbbbaaabaaabbbbabbbbbbbaaabaabbaabababaaabb"],"expected":674,"hidden":true},
+    {"args":["vhzvoxplpuyvxgnomrdspieeamndzaucfoymvqzjeeqdiaomzuwxzhrwmarzhnfvfkvhcyrrffmsaqgnhzbqxgwqwturchmyodsubmcrdupbqhyaajoixnfterwkyruoqznrfwmwmzgpileisifyxtcxlkeiiilmisoaeeihgczsrtgrnwhseromwgcucezvbaxmmnvestevrrchmejgvxmlxfhjwelprjcqjgwoajzztsdtlyoitbbzkfzeuddnushxgqqmdwgmvqewsixawdzgysmvprthibufvvrqhniyvnmipdvefraoybpgmxrkhdcvxbnogftqgqmqlghlvsyyckbobtfejpbsqcsmcmzqsujmilpbrpanjsxkzetsrictzzylnmqzassdbsqadkklyrbulscpucrokqzrafklgesesdmkqnlkitlbwcyuhziymrjsztccwfincejrxuihgdixpbxqjzzgrcrkkjqebolzxbaknxfrbwswvuqnfghdsesqdxiogzbloktxlhuaapbfirbahycqfbqggojhpqlkmucgtfgvtjsntplapadvusvtnwskkcungwqzptsvrqptvxsyotpfivqjsyzmtriijatybzoolhqogwpkwuemnbudlzaiyrxbjmakkjszbgwckdvuceywjntkhauwwfyyyqxsuljjmnqozcgnhtbthuhhwmmgtexjxxlawwvjopfvealnrkzqpktdsujzrvinajycupdqhtxuxinlzhbdtqqqfejbcgavbnxwacbabrkkzatargpgijsrqihfgmbhrwobkkndasfqucyfghfjzdbzkxecoehbxjlbscogzhvfdbgbxxdczzxhjwiqnhxbxiygklloyvtmvmcnhpkftudhcyznirjkylnollkmpqalejfjserwxefouueefctihlukfipjcnerlodevkcvfprbbxgulxlqlzquzvlkudfmbitwzgbhjksmhlybhjwsagdehlqiefhcjsqqrtrznosqpfqlgnzcighyeeygafplfbzlcthvwgcouugtkfswvwagkprbblprlepcqkvxsvjtkzscpkncicvukafkhkiijpnajfujbdnntgilyuxspsjtivfkeldmlqxswgmoepwhbxuhcxcbqqpspwkqzfswpmamrxrxofsslbxllohwuvrjcoylgfeoblskzfsppashtboufqgmodkiefkefzxtqjhrwnooqrjfqtqjszgjvevakdnmwuqxftoorolgbcxddrmeomfpoqsbsgsopmjlyyftifyarbzvcrhokokxdmbxoinokqdfmrntxpqekeletghzzgouedwdnboelrkimampwojxwjusmkyjfdpfoeodrdrkkpvrukxskrszokpwmrgfhrgthbyktybknalllttvngzjhkmwmvyfamultzythhctkmgwjdnazlcznedrzxfykemnkruwqiggffrfedosqenektzxwvktealyfhhwpspbucerpseglweixlcmpaqogxhgwzaxwjbiqgczdzydmkdowsqwupvienlulymnnlrggcehhahvmoztosdbfqabnzinehwyvlnyksxbqoewqlsbldhuudnezaleejapuapcyzsncprtqdervwmutrnhqmpxkodcgstwlddldgdwuscaqnhcjptbsnrjmubvtaitpohikyporbiqfxwoojssfkqvmyvwnvrtmpyuhjacepdlijzrjedqeobopxskrlewargyitzczojauixqwasmddvkttuwwsoctpqksvbgfbtdzbdrqjyzgfrehgcqlwsnitejszhctibantjpnnzcfgyvbuynnllqefzhhzblcokghiewwqmdpvxztapjiyzwjgzewumvbzymoraehpudjwtngqkdhhpsdfplwututnmrnyaumenebjmtnudgtiptniqydkzerwrzivvarvxdyloiydjezcnwmapsxeyyrmpzyhqamzbntchvbocjtblybccbsjljcrptlkyfulqhkthhuywgjjrkwjsavpivzhehfcimgefrztckmwgfbogmzdwjyhxujqzuokccchdqowroatfonrdgahjgqtjjilijbaauyobgckovjdhvdgaguettvvaoxarhpfrahecaekscqrigmarilirmmqqroicfypsmetgqaqbkehkmbnxspqzczwbernrmrisbggjwmjqasigrqxrfhcgpfbvmjaezdbwsnpfgsozvdvmhcekqppqvlnshoimlmzshmtdfvtuzlcanspbyoduuyholqckvbisqytkesfnvjwoxhpxmaqidjiasckuqvfhjxcfolmuyozvpvvdspscvbbaibijfrptwvkaokhhlxwbaoqgmefhcmbfkaortqfbnhivqogbtwmnmqnioksacpxxnfnfrqyqxqtfinxpjlwomrmjhlrrzwwqhiavciwmfiyzsipafpdhedmbfcdorxuozabibqpxugltodkkmumjchxorlnnwxxnsifebklmcuszksfeyxudrgpwhltquwfygjfxeumnplwybrcalhegmoqsintkpkcstbyerxpfcacafigxomwrqiwvirmdwmohcxxkevtauwmubjlyvawtoksayrkxzmwyxbsvovwudnmxdsaayrtnylfmxbezjqwtnufzspxjsztixvbymrsnekfomsrvequctstmimpxbzuxjfuimidiadvzdoeohzhbhcddxbsvdbineldbzmztthfrspfltmqzzsvfkqcuzybazsjdocavbxirjstyziomdzuhjuvyeqqxalwodnzveidliygkterhtahwpluenvkntodibqjwqkgghxhmliapyqenypcqzidhdnmedvoqvzgfgilwklxisyeahipytrakazfwgiuhcnwlwlyygdamkskvznkszwimytiyltcznhtplyjwadtqbftyhyrojnmtacmexsgpvmpdnzufwvpgujrybjjzeiuqjpenkqkgibjqsjpjifjizkeimvovpxfmbcsgkbqxjbnzdtuwkealhtlqnwhqcbkauoafzxizvtgznjufbbpmrvvdmjnbhknssptgsqvckzumufyhqpczunvmgiyajbiycftiyownjdjzbpfirgebvmrasqjaxmkdiftwgcfywvsumqsxahmvavaqnytzyfbxymungfhctorrkvvigqtimhvjtiwewuilsxiquhygrvadgifxkhfuubthmiiguimbybexpnjlmyltgjiziptezslembcicypgojbikawvtpznnnyltxpygxnmjdcxfwklsnwmdmbntgdhwpmfvehtdwlkqozyfmupsfbqgvhyediraaljgbjvveecwfsniyzecgyftngzmrpftczphgcvehgttwericyyslclqifvspnzrswrhersdznxnlhovrmkvsfbybltofvxoslleogrprjtgethjdvcuhnqgvjpwbmguwbjxjtgnayoknhudfqbxmfaqpplrnautvnmhqarubugukbeowfoeeiqmwcqdcwmplgbqnhpgfhgqvkuwjpzytszqhygjdysaybtkczquforcnxerbzwekvxloxgmozcmlajgslluadozymjwfjxuhxkkgbbawftokwbizsqicwuhaeynlizpbmdjwnyhhqsnsiaazeypwyelcthrureemetwxkgeetwdeybtiilaewaczownwmjvemnylzoljpfiajhwbpbzactoazuhewmzxtmhstifxgfcklcdzrhgkzrrozywcnslfftdlfvptcongccvuikmlsknqttucgnlqxplwdokahjnvvegiwqtbfsjbvdiusdfwuroshonbepzlqjxmcsnevwqhnpcsxlrqfbwggalhhwqqunrnfzhahqrbuerczaerihlkxedinltbrbvobxukjjvxmjzmpjvdsvuawdncgduahpcgkgjjoowrswqgwomcxacjxtogxjnfutvmmxohhpajipplydsxwvydgwomgnbxfywvmnlqezcqwfbsygyqrxoujjpeawonvvslnwlgyigvospivtnjiocdkovvjqhqkhefiwhnavnmheccfotxmzzhjtmiajedxnjxvjwnrbvxvedyfqpndblukjbjzobljrugixifjqkrcwbeemkkzpfjayiarutsanroyaztqmddssazmcpglsbnprkgaeppinuqdnorqjzcbnelzygcoldstkzvdgtkffkycgxzjrscpsoqomlqyuqpzfveafjfuuegyewhozecpqrmmtuxnruqvvnpipevvgmbitzeogemouvblwhvejsyvsypkeztuxcvtmvccaavcceribgnkvivlgvfncldnokqdavbenytwggcvfoqakwztjvjzeobbjfyatkaeidhizusppgcejauhfyvfhstodagsluufidcjhmzjrejejrdjqdyygomuydazmpuajwpplfgprgqxzruhenwxgwlphbhdlcwbgnkxnooovtxtuuolbgvieqyxdzyngkdaxuhgwzmgjjvylhavhtijfzvwdalxewsympoyvdhtlbchfgnexmmslcbrozsljwlxzkladmjibvyqpibpkwnxosrqhfqbmigkgxdtfnnsitxecihwisfonaejqeenboqxpqxbmdwzxjnodurnznaitbjikqaerbgkxdfjxnqyecqpqcnluezomtkvjprcqeaucgttwlpqeyfwenybcluxwzjvixlljnmpolktwnezewpiuwinsptbjqzplpeoeuwpehkycvrsslfznunjihtauplcipxmobnipqekegxmddzkepuqzoqepebgwmkuxipjbncgaskmzjhjnlokvxidvlbjgxsdtxiaikdmojrilepbdmokaouhekegpfjlhuywvgtbtozivvooplnnchlbkdvmrwwpkegczippokorcptixrudwszencxemdnxrgearvtddcukdvsrulnvmcnuojxynomtrteotpmdkiueivbdyfxvbakkbfnotanrsmdvmbaehqpumkejtessereyeshxgagprozlpunqanhwmitayqkdzqyhnieqosyrlidxxxcwlmolnvqopmrabpkyhdalcwfwpdheoxcfuiypwlfhbjuorrotjhajpeggfjcifmuzyszjxyfomvczltlhazrtfotejmekkiaegiguabubojhqyudxctegfanffokbotqlwjsertqbhdophqkdvjeiunidaalqfbkfbbaihaxjpxxtupkscgflwxczlelgomoltschhdhcxjqlcdstlhrjyujzdfwngoeygcncmeshjitqxspmddvlopvmgskeuikugtbvmikzdueglpuksbbwoeopqygziitejdkhkkgydngnyeqrcmamemltyqmtexvcyvqhygppmywkiraqyqwxxiamxqmeftidndwpmbpcschkmtvvklwvyihneyhvmtxbhgseskfdygnbqkrywllvwnhlymchoelulcoqznmyicooveiwwazqlnhlwozkoqyaezwyhzwdhilhsfollwbwvfmrllvrsnjqiocbdrixjzgnrszghicnmvqjjtpcnhwgpdqlsyrcbckhocgboecvpczbepewpnpjatirudtcurrtlbhrvreaymbekvmrzctyojkgnpcmyizauvudjxhssmamcuschcnqorjqybepptlerdgirzapuvsoeekmoitoszlwmyvtscagrhhtvlnrydcayhukhxgqfrcqfbjuiswvklnlygatspefmafailygnvgzhnvsgnsmbfsaugdbjermtlfsyvffqepucofzyjilohswbxhugzzihzxwnxwiwhlzpnzgoqvqzkbhhrendrcynnqmtodzgbmgrwgnqxqwtqtpyludmuvyjqzlkfnvzrhgchcivnxhpuibmlmongbjheekvvxrvjtsonvjlxkihomxkbsygzyvdvuehlewqoymiankekcgmgmtqrcvuogdezmdmyqsxzyhoyprcfyalbsoeypmgxgtbkgpixfrpqxqnbegajnwcfuamjqejefjqhzzvjzotgqgwbgtmklvmybvmcfpeljfbwpollltqxrgyrehnzvchijrokuoapwpeanmfjrwmgsvmzxwahupklojcbqkfeblphtuwbbapooynhmfdhjjhadgnvjpyizjduoeikzjsrkbjgioqxqhyakodcnlibewwuqjlzkmfybokfthpftnrmdjyctofsnpuexcarwrpstrehbrzjnzvsoislrkqlsbfnhpulvixxyhctijqybjppwfcvsqrgbssqkjcrthsufevxnutkuwgtyovfaygbacmzlngfanbhbmdllrtemqudxkpuaohmrcntsmalqjhmpmlbbntnsfwekgepnkyyalllxczymewubebxjikbceehkgyfognlejzsfoasfxudbxenvjqygbctqyqrwnxiwprooustcskdjhybhdgfuymymueshrugpwsuevxuydmolvatzpupybhtjfqtpcxkciwzqjverubkceqwefvyatrabcyrlpbvquvrcoosvailoclcffysasmgsvhepdlqvptdxtrvfqjdjctdskrosxsjojyqozzrosejsicvjbsmwepsuyxwkvidsjnhhmrscmveibviyhkcimdehpkonycqsobngmssvyittyeembauboalqokzfwvgxotgvgmkywoiifjvcyttrcqtpssrhdpdoqrfdwukqwzmshqdzohdycpisqjaktzvzmhneqsocpinxzrsrcwdmdimbcrlcmvppxvuufmbimvmmoawvhrecpmgdywwogmumnaziaybpxneytfxgqmjcrbnweofjbujsjbtqkjbpcfxuyvytmwupiozanbjyblgkfhecbdejkpsstpamsrmhxqerydnrmhratsrknzmruvgenfdsdxjflppyqfsiuwhicwqkhuztrhiyfuebolethjxbnopxbfrmzvvpuxkjiflvqxxlcynhwldlhwclvrvvvjbslqamvdaasfodglcqemfotdqiwpzflveduecumffhzjdbtgatwgazuowgtmjekltmdzttgkanoxgfaqiohzccgtxehzhwrlqqasqgobdfnevzpqhhblfzrvfnrhilyyuztrgjshdrbkjrfxenkrjtayurhakpbgmdowuzmprrgyyodvugyyufuitwiaczvvmazgqkiusgypreobmqmmbubjlhxgorppbyrgdkwjnxzhwxfisivrsldvwlnqnophdfqtotobdcmmyiguvpsvvltmrqzdsahpmiticfmdzbglffjsdhuyanjfesetkrgdkvpgjtwzbwtgfkvqggundksswifayuwwqjmrmmckkeiitofogmpcyowdrfijnjxzjgluwevtygrudzngiyrrvuhevzsvczkbxyoiuwbvbthbxlcfvfggzutbqttwuqavnpyubrhqhvdknfbqtmjlaokmopplxufnbvwqkisbamepgmrtxofhqbtfnoxsuxagbstmcwqmaezhwmkgdumkbtcgllwbunsjnjuqfxfzqsevwasangzhodanfrjqxoxvfztsmgzzwjkdudrdpbzrmlrbdoibskxoejobejrdzsducnnqcnlrsfwsppwuwtqynjyoohgszrgebixayoovfgjrjecfqcvffnfgynzikyverhnkxyayyxxhfujbdhtvansaqbfvztazroxxnuelmhyvspwruidqxjajuqybjbclldvqoiwbbriklhyizpiyychnmpftnonhoyqucxqmmggtebueollzzvzdihkjavinoiukzwwcwxainwehtltmyahrwxfhv"],"expected":1336,"hidden":true}
+  ]
+}

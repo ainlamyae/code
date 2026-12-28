@@ -1,0 +1,115 @@
+{
+  "id": 342,
+  "title": "Power of Four",
+  "difficulty": "Easy",
+  "description": [
+    "Return `true` if the integer `n` is a power of four, and `false` if it is not. That is, decide whether some integer `x >= 0` exists with `n == 4^x`. Zero and negative numbers are never powers of four."
+  ],
+  "examples": [
+    {
+      "input": "n = 64",
+      "output": "true",
+      "explanation": "`4 * 4 * 4 = 64`."
+    },
+    {
+      "input": "n = 8",
+      "output": "false",
+      "explanation": "`8` is a power of two but lies between `4` and `16`."
+    },
+    {
+      "input": "n = 1",
+      "output": "true",
+      "explanation": "`4^0 = 1`."
+    }
+  ],
+  "constraints": [
+    "`-2^31 <= n <= 2^31 - 1`"
+  ],
+  "followUp": "Can you find a solution without loops and recursion?",
+  "function": "isPowerOfFour",
+  "params": [
+    "n"
+  ],
+  "starterCode": "class Solution:\n    def isPowerOfFour(self, n: int) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Divide by 4 as long as the division is exact. What must be left in the end?",
+    "A power of four is a power of two, so exactly one bit is set in its binary form.",
+    "Among the powers of two, look at the position of that bit, or at the remainder when dividing by 3."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPowerOfFour(self, n: int) -> bool:\n        if n == 1:\n            return True\n        if n <= 0 or n % 4:\n            return False\n        return self.isPowerOfFour(n // 4)\n"
+    },
+    {
+      "name": "Iteration",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPowerOfFour(self, n: int) -> bool:\n        if n < 0:\n            return False\n\n        while n > 1:\n            if n % 4:\n                return False\n            n //= 4\n\n        return n == 1\n"
+    },
+    {
+      "name": "Math",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPowerOfFour(self, n: int) -> bool:\n        return n > 0 and math.log(n, 4) % 1 == 0\n"
+    },
+    {
+      "name": "Bit Manipulation",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPowerOfFour(self, n: int) -> bool:\n        if n < 0:\n            return False\n\n        for i in range(0, 32, 2):\n            if n == (1 << i):\n                return True\n\n        return False\n"
+    },
+    {
+      "name": "Bit Mask - I",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPowerOfFour(self, n: int) -> bool:\n        return n > 0 and (n & (n - 1)) == 0 and (n & 0x55555555) == n\n"
+    },
+    {
+      "name": "Bit Mask - II",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPowerOfFour(self, n: int) -> bool:\n        return n > 0 and (n & (n - 1)) == 0 and (n % 3 == 1)\n"
+    }
+  ],
+  "testcases": [
+    {"args":[64],"expected":true,"hidden":false},
+    {"args":[8],"expected":false,"hidden":false},
+    {"args":[1],"expected":true,"hidden":false},
+    {"args":[0],"expected":false,"hidden":true},
+    {"args":[-1],"expected":false,"hidden":true},
+    {"args":[-4],"expected":false,"hidden":true},
+    {"args":[-64],"expected":false,"hidden":true},
+    {"args":[2],"expected":false,"hidden":true},
+    {"args":[3],"expected":false,"hidden":true},
+    {"args":[4],"expected":true,"hidden":true},
+    {"args":[5],"expected":false,"hidden":true},
+    {"args":[12],"expected":false,"hidden":true},
+    {"args":[16],"expected":true,"hidden":true},
+    {"args":[32],"expected":false,"hidden":true},
+    {"args":[20],"expected":false,"hidden":true},
+    {"args":[63],"expected":false,"hidden":true},
+    {"args":[65],"expected":false,"hidden":true},
+    {"args":[128],"expected":false,"hidden":true},
+    {"args":[256],"expected":true,"hidden":true},
+    {"args":[1024],"expected":true,"hidden":true},
+    {"args":[2048],"expected":false,"hidden":true},
+    {"args":[4096],"expected":true,"hidden":true},
+    {"args":[16384],"expected":true,"hidden":true},
+    {"args":[65536],"expected":true,"hidden":true},
+    {"args":[262144],"expected":true,"hidden":true},
+    {"args":[1048576],"expected":true,"hidden":true},
+    {"args":[4194304],"expected":true,"hidden":true},
+    {"args":[16777216],"expected":true,"hidden":true},
+    {"args":[268435456],"expected":true,"hidden":true},
+    {"args":[1073741824],"expected":true,"hidden":true},
+    {"args":[1073741823],"expected":false,"hidden":true},
+    {"args":[2147483647],"expected":false,"hidden":true},
+    {"args":[-2147483648],"expected":false,"hidden":true},
+    {"args":[536870912],"expected":false,"hidden":true},
+    {"args":[85],"expected":false,"hidden":true}
+  ]
+}

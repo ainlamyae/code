@@ -1,0 +1,72 @@
+{
+  "id": 840,
+  "title": "Magic Squares in Grid",
+  "difficulty": "Medium",
+  "description": [
+    "A 3 by 3 square of numbers is **magic** if it contains each of the numbers `1` to `9` exactly once and all eight lines have the same sum: its three rows, its three columns and its two diagonals.",
+    "Given an integer matrix `grid`, return how many of its 3 by 3 blocks of neighbouring cells are magic. Blocks may overlap. The grid may also contain numbers outside `1` to `9`, and it may be too small for any block, in which case the answer is `0`."
+  ],
+  "examples": [
+    {
+      "input": "grid = [[2,7,6,2],[9,5,1,9],[4,3,8,4]]",
+      "output": "1",
+      "explanation": "In the block of the first three columns every row, column and diagonal adds up to `15`. In the block of the last three columns the diagonal `7 + 1 + 4 = 12` spoils it."
+    },
+    {
+      "input": "grid = [[5,5,5],[5,5,5],[5,5,5]]",
+      "output": "0",
+      "explanation": "All sums agree, but the numbers `1` to `9` are not all present."
+    }
+  ],
+  "constraints": [
+    "`1 <= grid.length, grid[i].length <= 10`",
+    "`0 <= grid[i][j] <= 15`"
+  ],
+  "function": "numMagicSquaresInside",
+  "params": [
+    "grid"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def numMagicSquaresInside(self, grid: List[List[int]]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "There are few blocks and each has nine cells, so testing every block directly is fine.",
+    "Equal sums are not enough. Also make sure that the nine numbers are exactly `1` to `9`.",
+    "In a magic square every line sums to `15`, which forces the centre to be `5`. Use this to reject most blocks at once."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force (Direct Validation)",
+      "time": "O(m * n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def numMagicSquaresInside(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n\n        def is_magic(r: int, c: int) -> bool:\n            seen = [False] * 10\n            for i in range(3):\n                for j in range(3):\n                    v = grid[r + i][c + j]\n                    if v < 1 or v > 9 or seen[v]:\n                        return False\n                    seen[v] = True\n\n            for i in range(3):\n                if grid[r + i][c] + grid[r + i][c + 1] + grid[r + i][c + 2] != 15:\n                    return False\n                if grid[r][c + i] + grid[r + 1][c + i] + grid[r + 2][c + i] != 15:\n                    return False\n\n            if grid[r][c] + grid[r + 1][c + 1] + grid[r + 2][c + 2] != 15:\n                return False\n            if grid[r][c + 2] + grid[r + 1][c + 1] + grid[r + 2][c] != 15:\n                return False\n\n            return True\n\n        res = 0\n        for r in range(rows - 2):\n            for c in range(cols - 2):\n                if is_magic(r, c):\n                    res += 1\n        return res\n"
+    },
+    {
+      "name": "Center Pruning & Border Pattern",
+      "time": "O(m * n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def numMagicSquaresInside(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        offsets = ((0, 0), (0, 1), (0, 2), (1, 2), (2, 2), (2, 1), (2, 0), (1, 0))\n        fwd = \"8167294381672943\"\n        rev = \"8349276183492761\"\n        res = 0\n\n        for r in range(rows - 2):\n            for c in range(cols - 2):\n                if grid[r + 1][c + 1] != 5 or grid[r][c] % 2 != 0:\n                    continue\n                border = []\n                valid = True\n                for dr, dc in offsets:\n                    v = grid[r + dr][c + dc]\n                    if v < 1 or v > 9:\n                        valid = False\n                        break\n                    border.append(str(v))\n                if valid:\n                    s = \"\".join(border)\n                    if s in fwd or s in rev:\n                        res += 1\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[[2,7,6,2],[9,5,1,9],[4,3,8,4]]],"expected":1,"hidden":false},
+    {"args":[[[5,5,5],[5,5,5],[5,5,5]]],"expected":0,"hidden":false},
+    {"args":[[[5]]],"expected":0,"hidden":true},
+    {"args":[[[1,2],[3,4]]],"expected":0,"hidden":true},
+    {"args":[[[2,7],[9,5],[4,3]]],"expected":0,"hidden":true},
+    {"args":[[[4,9,2],[3,5,7],[8,1,6]]],"expected":1,"hidden":true},
+    {"args":[[[2,9,4],[7,5,3],[6,1,8]]],"expected":1,"hidden":true},
+    {"args":[[[10,3,5],[1,6,11],[7,9,2]]],"expected":0,"hidden":true},
+    {"args":[[[1,2,3],[4,5,6],[7,8,9]]],"expected":0,"hidden":true},
+    {"args":[[[3,2,9,2,7],[6,1,8,4,2],[7,5,3,2,7],[2,9,4,9,6],[4,3,8,2,5]]],"expected":1,"hidden":true},
+    {"args":[[[4,3,8,4],[9,5,1,9],[2,7,6,2]]],"expected":1,"hidden":true},
+    {"args":[[[0,7,6],[9,5,1],[4,3,8]]],"expected":0,"hidden":true},
+    {"args":[[[4,9,2],[3,5,7],[8,1,5]]],"expected":0,"hidden":true},
+    {"args":[[[8,3,4,4,3,8],[1,5,9,9,5,1],[6,7,2,2,7,6]]],"expected":2,"hidden":true},
+    {"args":[[[6,1,8],[7,5,3],[2,9,4],[6,7,2],[1,5,9],[8,3,4]]],"expected":2,"hidden":true},
+    {"args":[[[2,15,4,3,8,7],[1,6,1,8,1,0],[7,7,5,3,6,7],[8,2,9,4,9,10],[3,5,7,8,9,1],[4,9,2,3,9,6]]],"expected":1,"hidden":true},
+    {"args":[[[4,9,4,3,8,1,9,9,4],[1,6,9,5,1,1,2,9,4],[8,3,4,6,1,4,9,2,3],[1,5,9,7,5,3,5,7,8],[6,7,2,2,9,8,1,6,4],[6,7,9,6,5,2,1,5,9],[1,4,8,1,6,13,6,7,2]]],"expected":2,"hidden":true},
+    {"args":[[[9,9,9,1,5,6,10,5,6,7],[8,4,3,8,6,12,7,5,5,2],[5,9,6,7,2,1,13,14,7,3],[7,2,1,5,9,1,9,6,6,2],[8,6,8,3,4,7,2,5,14,10],[7,1,8,1,6,5,9,7,2,1],[5,6,2,7,6,6,4,9,5,6],[1,9,9,5,1,1,2,9,4,14],[8,10,4,3,8,8,7,5,3,2],[0,10,8,4,15,4,6,1,8,2]]],"expected":3,"hidden":true},
+    {"args":[[[6,1,8,3,2,4,7,8,1,6],[2,7,6,7,6,9,1,3,5,7],[9,5,1,8,1,2,7,4,9,2],[4,3,8,6,7,2,6,7,8,12],[9,2,9,1,5,9,8,9,0,7],[6,2,4,8,3,4,2,3,1,5],[7,9,8,8,1,6,7,6,1,5],[7,6,1,8,2,9,4,1,8,4],[7,7,5,3,7,5,3,5,3,4],[5,2,9,4,6,1,8,9,4,5]]],"expected":5,"hidden":true},
+    {"args":[[[8,7,5,7,4,8,1,6,12,2],[5,1,9,1,2,3,5,6,1,8],[4,5,9,1,9,4,9,7,5,3],[6,1,2,9,6,10,1,2,9,4],[10,1,1,6,5,2,5,7,5,3],[7,8,4,3,6,1,8,6,1,8],[10,6,9,5,7,5,3,2,5,6],[7,2,2,7,2,9,4,8,6,3],[8,3,3,1,9,2,2,9,2,4]]],"expected":3,"hidden":true}
+  ]
+}

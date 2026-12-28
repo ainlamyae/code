@@ -1,0 +1,78 @@
+{
+  "id": 1160,
+  "title": "Find Words That Can Be Formed by Characters",
+  "difficulty": "Easy",
+  "description": [
+    "You are given an array of strings `words` and a string `chars`, which is your stock of letters.",
+    "A word is **good** if it can be spelled with letters from `chars`, using each letter of the stock at most once within that word. The full stock is available again for every word.",
+    "Return the sum of the lengths of all good words."
+  ],
+  "examples": [
+    {
+      "input": "words = [\"ten\",\"net\",\"tent\",\"one\"], chars = \"notes\"",
+      "output": "9",
+      "explanation": "`ten`, `net` and `one` can be spelled, `3` letters each. `tent` needs two `t`s, but the stock has one."
+    },
+    {
+      "input": "words = [\"bb\",\"c\"], chars = \"ab\"",
+      "output": "0",
+      "explanation": "`bb` needs a second `b`, and `c` is not in the stock."
+    }
+  ],
+  "constraints": [
+    "`1 <= words.length <= 1000`",
+    "`1 <= words[i].length, chars.length <= 100`",
+    "`words[i]` and `chars` consist of lowercase English letters."
+  ],
+  "function": "countCharacters",
+  "params": [
+    "words",
+    "chars"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def countCharacters(self, words: List[str], chars: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "What matters is how many copies of each letter there are, not where they stand.",
+    "Count the letters of `chars` once, and the letters of each word separately.",
+    "A word is good if none of its letters is needed more often than the stock holds it. Do not let one word use up the stock of the next."
+  ],
+  "solutions": [
+    {
+      "name": "Hash Map (Two Pass)",
+      "time": "O(n + (m * k))",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def countCharacters(self, words: List[str], chars: str) -> int:\n        count = Counter(chars)\n        res = 0\n\n        for w in words:\n            cur_word = Counter(w)\n            good = True\n            for c in cur_word:\n                if cur_word[c] > count[c]:\n                    good = False\n                    break\n            if good:\n                res += len(w)\n        return res\n"
+    },
+    {
+      "name": "Hash Map (One Pass)",
+      "time": "O(n + (m * k))",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def countCharacters(self, words: List[str], chars: str) -> int:\n        count = Counter(chars)\n        res = 0\n\n        for w in words:\n            cur_word = defaultdict(int)\n            good = True\n            for c in w:\n                cur_word[c] += 1\n                if cur_word[c] > count[c]:\n                    good = False\n                    break\n            if good:\n                res += len(w)\n        return res\n"
+    },
+    {
+      "name": "Hash Table",
+      "time": "O(n + (m * k))",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def countCharacters(self, words: List[str], chars: str) -> int:\n        count = [0] * 26\n        for c in chars:\n            count[ord(c) - ord('a')] += 1\n\n        org = count[:]\n        res = 0\n\n        for w in words:\n            good = True\n            for c in w:\n                i = ord(c) - ord('a')\n                count[i] -= 1\n                if count[i] < 0:\n                    good = False\n                    break\n            if good:\n                res += len(w)\n\n            for i in range(26):\n                count[i] = org[i]\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["ten","net","tent","one"],"notes"],"expected":9,"hidden":false},
+    {"args":[["bb","c"],"ab"],"expected":0,"hidden":false},
+    {"args":[["a"],"a"],"expected":1,"hidden":true},
+    {"args":[["a"],"b"],"expected":0,"hidden":true},
+    {"args":[["aa"],"a"],"expected":0,"hidden":true},
+    {"args":[["cat","bt","hat","tree"],"atach"],"expected":6,"hidden":true},
+    {"args":[["hello","world","leetcode"],"welldonehoneyr"],"expected":10,"hidden":true},
+    {"args":[["ab","ab","ba"],"ab"],"expected":6,"hidden":true},
+    {"args":[["abc","a","aabbcc"],"abcabc"],"expected":10,"hidden":true},
+    {"args":[["zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"],"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"],"expected":100,"hidden":true},
+    {"args":[["zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"],"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"],"expected":0,"hidden":true},
+    {"args":[["ca","abb","cbaa","abbc","c"],"aabbc"],"expected":14,"hidden":true},
+    {"args":[["cbac","a","a","bdab","dbcb","dc","d","abcac","dbccd","dadbd"],"abcdabcd"],"expected":27,"hidden":true},
+    {"args":[["cffb","bcgf","ahae","gccdad","dgffh","agc","dgahf","dghfg","afh","adccb","eabba","aede","c","ebc","ec","eehfhh","a","gfg","eb","dga","ag","ac","gdhd","agfga","ecdaeb","e","cge","aa","dhcag","fb","gd","bgeh","f","geacd","cfg","eb","fhdb","abcccd","fef","fbe"],"aabbccddefgh"],"expected":92,"hidden":true},
+    {"args":[["jhcj","bfagbgccf","jj","bjidjbe","ejibhe","ae","j","b","baddjgc","hc","cbgg","eiehfbdfa","a","jfhgf","bbfjhbe","jihf","cided","fbeb","bjfdgeaf","fje","fbij","jbddadgbei","ba","e","hhcbif","ic","ccf","bijec","ciaf","idcegicade","hg","eihihagfc","hagja","f","cjcceegjgc","bdhacifihd","fhhd","fijedab","fcideeeif","hjb","ji","gccegdjahg","giciai","eb","bcjbh","gggc","hcjhdb","jigbeed","iadihja","j","edce","ide","jehci","hgbdjg","ebab","aiecbifjeg","fifabhhfe","gfjhbggdi","e","idhjigechj","dfiagjggf","jbhdeagcge","bja","egiech","hchia","ibjgb","bhacic","ge","ediddfebbi","hiiace","efjdgigch","jfdej","ajgf","dedbcjh","cjehiccchf","gdbde","bd","fhbcaaj","d","h","jhfebjcbd","dhhgcdd","hijgd","efhjbdba","a","fgjedgcc","a","ciajgec","he","a","aicaebgbd","h","edh","feeddaj","cfgjiiafig","digbejbec","ca","gaab","hifbfacia","cghaiebe","beagae","cegbeb","diidffi","jhbchii","iiaecdfgif","gf","jba","ifgef","efiiai","cf","fjbheh","fgbjacai","jedjfffg","hjfii","ace","jcbc","jabiebd","bjibb","ciga","fheddjhdgh","idhbeg","aigi","bgjijjga","hadeai","ei","ijieig","igjjeheci","jciceagj","f","geabbag","hefhf","hbhfcgc","c","fcjeg","iegeg","hdhggb","cd","dab","chbgc","b","jaidigf","b","gbeechadb","bheihgb","hbcgjdcieg","ehidjfhba","eaiheb","ieed","ccedgij","i"],"geehhjdcjiaidjhbcdijbjigaebeeafcejfbedifbgdfabcgjjieeacdeeih"],"expected":805,"hidden":true},
+    {"args":[["mwd","curlrr","t","oveec","vgp","ljfezm","mdteijvv","r","u","mxr","oa","tvnilnm","bdpybuww","z","d","qqy","rizsul","whzthdrl","dyb","nxlivu","t","nmljyko","utqe","k","qf","kywdsapg","ufmwhdh","kvhzvo","lpuyvxgn","mrdspiee","m","dzaucfo","vqzjeeq","ia","mzuwxzhr","arzhnfv","kvh","yr","fms","q","nhzb","wqwt","hm","dsubmcrd","bqhyaajo","xnfte","yruoqz","rfwmwmz","pile","sifyx","xl","eiiilm","soaee","hgczs","rnwh","rom","cuce","a","mnveste","hm","jgv","lxfhjwe","prjcqj","woaj","tl","itbbzkfz","udd","ushxgqq","dwgmvqe","xawdz","ysmv","rthibufv","niyv","mipdvef","o","p","mxrk","dcvx","n","gftqgqmq","ghlvsy","kb","btfejpbs","sm","mz","milpb","anjsxkze","ctzzy","nmqzas","bs","d","klyrbu","scpucr","kqzrafkl","eses","mk","lkitlbw","yu","ziym","sztcc","inc","jrx","hgdix","bxqjzzgr","rk","jqebol","a","nxfrbw","fghdses","xi","gzbloktx","huaapb","irb","h","qf","q","gojh","qlkmucgt","gvt","sntpl","p","d","wskkcun","wqzp","tvxsyotp","ivq","syzmt","ijaty","z","olhqogwp","wuemnb","lz","i","j","akkjszb","wckd","ey","ntkha","yyy","jjmnqo","gn","tbth","hwmm","texj","awwvjo","fvealnrk","ktdsujzr","najyc","dqhtxuxi","lzhbdtq","ejb","ga","n","c","a","r","kzatar","pgij","hfgmb","rwob","kndasf","yf","hfjz","bz","xecoeh","x","lbsco","zhvf","bg","x","cz","jwiq","hxbxiyg","lloyvt","vmcnhpk","tud","cyzn","rjkyl","ollkmpq","l","jfj","rwx","fou","efc","hlukf","pjcne","odevkc","prb","x","ulxl","zquzvl","udfmbi","bhjk","hlybhjw","g","eh","qiefhc","sqqrt","osqpfql","nzci","hyee","afpl","bzl","th","couu","tkfs","g","prbblp","epcqkv","tkzsc","kncicvuk","f","hkiijp","ajfujbd","ntgilyu","sjtivfke","dmlqxs","moep","bxuh","xc","q","spwkqzfs","mamrxrxo","ssl","x","lohwuv","coylg","eob","skzfsp","ashtbouf","modk","efkef","hrwno","qrjfqtqj","jvev","k","nm","too","lgbcxddr","eomfpoq","s","sopm","lyyft","fyarb","rh","kokxdmbx","inokqdfm","txpqeke","etghzz","oued","nb","elrkimam","wojxwjus","kyjfdpf","eodrdrkk","vrukxskr","kpwmrgfh","thby","tybkna","llttvn","zjhk","wmvyfam","tzythh","tk","gwjdnaz","cznedr","yke","nkruwqi","gffr","edo","nek","tealyf","hwps","bucerpse","lwei","cmpaqo","xhgw","x","biqgc","zy","mk","ow","vienluly","nnlrggc","hha","vmoz","sdbfqabn","nehwy","nyksxb","ewqlsbld","uudn","zal","eja","uapcyzsn","pr","er","utrnhqm","xkodcgst","ddldgd","aq","hcjptbs","rjmubvt","i","ohikypor","i","xwo","jssfkqvm","vrtmpyu","jace","dlijzrje","qe","bopxskrl","war","yitz","zo","auixq","s","ddvkttu","ctpqksvb","fbtd","d","yzgfr","hgc","wsnite","szhct","bantj","nnzcfgyv","u","nllqefz","hzbl","ok","hiew","dpvxzta","jiyzwjgz","wum","z","oraehpu","jw","gqkdhhp","fp","wututn","rnyaume","ebjmtnu","gt","ptniq","kz","rwr","vvarv","yl","iydjezcn","apsxeyy","pzyhqam","n","hv","o","jt","l","c","bs","ljcrp","kyfulq","kthh","jjrk","savpi","ehfc","mgefr","km","fbog","zdwjyhx","qzuok","cc","dqow","atfonrdg","h","gqtjj","lijba","u","bgckovjd","vdga","uett","o","r","pfra","ecae","scqrig","arilirm","qqroicf","smetgqaq","k","hkm","n","qzczwber","rmrisbg","jwmj","s","grqxr","hcg","fbvmjaez","bw","pfgsozv","vm","cekq","pqvlnsho","mlmzs","mtdf","canspb","duuyholq","kv","i","esfnvj","xhpxmaqi","ji","s","ku","hjx","fo","muyozv","vvdspscv","b","i","i","frptw","aokhhl","a","qgmefhcm","f","aortqf","n","ivqo","btwm","mqnioks","c","xxnfnfrq","inx","jlwomrmj","lrrz","iavc","wmfiy","pafpd","edmb","cdo","zabibqpx","ltod","kmumjc","xorl","nwxxnsi","ebk","mcuszk","eyx","rg","whltquwf","jfxe","nplwybr","al","egmo","ntkpk","st","y","rxp","cac","f","gxomw","wvirm","wm","hcxxkevt","u","ubjlyva","ksayrkxz","wyxbsvo","nm","sa","y","ylfmxbe","qwtnu","zsp","sztix","y","rsnekfo","srvequc","impxbzu","fuimi","ia","vz","oe","hzhbhcdd","s","bi","eldbzmz","frsp","ltm","kqc","a","docav","x","rjsty","omdzu","juvy","qqx","l","dnzveidl","ygkte","tahw","luenvknt","dibqjwqk","ghxh","liapyqe","ypcqzid","dnme","vo","fgil","lxisye","h","pytra","azfwgi","cnwl","yygdam","skvznk","mytiy","tcznht","lyjwadtq","f","yroj","mtacmex","pvmp","nz","wvp","ujry","j","zeiuq","penkq","gibjqs","pjifj","zkeim","vpxfmbcs","kbqx","bnzdt","ealhtl","whqcbka","afzxizvt","znju","bbp","rvvdmjn","h","nssptg","kz","ufyhqpc","vmgiyaj","i","ft","yownj","jz","p","irg","bvm","s","axmkd","ftwgc","ywv","qsxahmv","v","q","ytzyfbx","ungfhct","rrkvvigq","mhvjt","wewui","sxiquh","rvad","ifxk","fuub","miig","mbybe","njlmyltg","izipt","zsl","mbc","cypgo","bikaw","znnnyltx","ygxnmjdc","wkl","wmdmbnt","dhwp","fvehtdw","kqozyf","upsfbqg","yedi","a","jgbjvv","ecw","sni","cgy","tng","rpftczp","gcve","gttw","ric","clqifv","nzrswrhe","zn","lhovrmk","byb","tofvxo","leogrp","tgeth","dvcuh","qgvjpwb","guwbjxj","nayo","nhudfq","x","faqpplr","autvnmh","r","u","ukbe","wfoeeiqm","qd","wm","lgbqnhpg","hgq","uwjpzy","ygjd","y","t","czqufo","nx","rbz","kvx","oxgmoz","ml","j","sllu","d","zymjwfjx","xkkg","b","w","tok","i","cwuha","ynl","zpbmd","wnyhh","siaazey","wyelcthr","eme","geetwd","ybt","ilaew","c","wnwmjvem","ylzoljp","iaj","wbpb","c","azuhewmz","hstifxg","ckl","dz","gkzr","zywcnslf","tdl","vpt","on","ccvu","kmlsk","qttucgn","qxplwd","kahjnvve","iwqt","f","bvdiu","fw","shonbepz","qjxmcs","evwqhnp","sx","rqfbwg","alhh","rnfzhah","u","rcz","e","hlkxe","in","tbrbvo","x","jjvxmj","pjvdsvu","w","nc","duah","cgkgjjoo","womc","c","xtogx","nfutv","mxohhpa","ipply"],"abcdefghijklmnopqrstuvwxyzabcdefghi"],"expected":2154,"hidden":true},
+    {"args":[["ccccaacbbabacac","bbbcaaccaacacccbcbbbaacbbcccbbcbabacbcbbccbbbbaabbccbcacbaaabcabacbbaaaaabccbabcbbabaacb","ccbcbcacccaaacbbaabcbbabbabbccabcbabc","cacaaabbbbababaccccabcbaccbaaccabababcabbcba","ab","bbccabbccbaababaabbaccbcaacbaabaacbccabcbcbbbcccbacaaabaccaaa","abaabccbbcccbcccccbbbbaccababcabaabbccabcacabcccbbacccaccbcaaaacaaacbaabbcbcbacabababbbca","ca","bccaaacabcabccbcbab","abaacba","baabccbbaaabacaacaa","cbaaacbccabaababbcababcabcaabbcaabbcabcbbbaabcaccccaabccacbbaaaabacaabbcbbbb","cccccbbaacbaccababaaccaacbabbcbaacacbbaccaabcaccbbbcaacbaaaaabacbbcbaacbcbbcbcbbaabbb","ccbbabbc","cbcccaacabbabacacabbcbccaabacbcabbaabcaababccbccabaccbb","accbbabcabbbcaacaabcaabcbcaacbcabbcabbcbcbbcacaacaacccbbcaac","baabcccbcbcbbbbbb","bbccbaacbbccbbcbcabcbbbabaccbaabaccccbabcbbbacacbbabbcbba","bbcabaacbaababccbcabaaacbbccbbbabaaacbbbabbbbbccbacbaba","caccbabbabbbcbbabaabbbabcaabaababbacccacacbbccbbbbbbaababacbcccbbaaabbbbbbcabcbcccaccabacabab","caaacccaaacbaccccbbcbabcbbcbbbcccabcbbabbcabcaaaccaabbaabbcabccbacbaaaacbcbbabcaccacaacacaaabc","bbcbcabacbbcacbacabbacbccbbacccacbbbbbccbbbcaabbaaabacacbaa","bcaacbbcbaaabcbccbc","aabbaaaabababccbcabbcabcbaaccabcabbab","baaabacaacabbaccacacaaaabaabbabccbcbcacccaaa","bacbacbabcbbaaabcaabaaaabaacbbccccbbcaaabccabababbbbccaaaa","acbcbaaccbacbcbaacbabaaababacab","ccccbbaacbbbcbacbacbbcacacbbbacaa","bcbcaacbabbcabbcabababbaababaccabababbccbcaccacc","abbbcbbcacccccbabccbaacbabacbb","bacaabb","ccbbccbabaacbccaaacacbaaabacbccbbccbabbaababcbabcbbbabbcabccacbbabcbbbcaacacaab","acabbbcaccabcbbcccbbcbbaaacbcbabccaababbccbbcba","acabacbccaaababaaabaacbaaabacbbbbacbccacaccccbaacccaa","baabcbcacbbbabbabbacccabcaccbabaccaaabcbcbcaabbcbacaabcabcccbaabbbbcbcbcbcccaaacaaccbbcaaaacbacac","cacaabcbcccbbbbaaccba","baaabbabcaabccabcbaacac","aabacbcbaccaacabcababbbbacc","cacaba","cbccbcabbbabcccbaaacabacabbcbcbaaabaccabcccccccbbcabccbcbbabccaaaaabcbcabcbabbbbbaabaaabcccccbcc","bcbbcbbabbcbacacaccaabaccbbbabbabaababcccaccbaaababcccabbc","aabacbabbac","cababbcacbcccbaaaabbcaaca","bcabaabcacbbcacacaacbbbcbacbaababbaacbbbbbccccaca","bcaabbcbbcbabcbaabbabccbaccbcca","cbbbbbaacbaaabbacccaaabbbbabaaab","aaaabcbbbbacbabbbccbababbcccaabbaabbbaa","cccbbbbaabbacabacbcbabacbacbbcacaacccbcccaaacbbccbbcbcbcbcaababcbcbccaacbbcabbbcaaccccaac","cbbaccaccaaccbccbccacbcaaaaaabbbaaabaaababbccabccacbbcababcabccbabcbabbbbaa","cbcacabaabbbabbbcabaccaaacbbbaaaaabaababbabcabacaccaa","abcbcaaacccccbcbcbcbbcccacbabaaaaaacbbcacaccabcccacccabbbcacbcbaacbaccbacbabccbcaccabaaccaacacca","acbbaccc","cabbccabbbabaaacacbaccaababccbcaccccacbabacacbcbcccbbbcbcbcabcbacbacbcabccccbcbacbbaabc","abcabacbababbaaabbbbaccbababcccbccaabaacababcbbaccacbcacabbcbbbabcacccaccbc","caababccaaccbccbcacabaaabbccbabccbabaccbabbbccccacababbaacbabcbbccccababbcbb","accacaabbaaccbabcbbabaabcbacacacbbacabcababacbcbaccbbabaac","ccbccbbbababababaaaaaaabbbcccbabccbaccacabcbacacccbbbcccaabaacacbabbbcacbccabaccba","ccabacaabbacabcabbbcaacbccbccbbbabccccbabacbabacabcccccbacbcabcaaacabaabacababcacbcb","bcaacaacbaaabaacaaccaacb","acbbabbcbaccababbcaaacbbaaaaccaaaccbccaccabaaabacbcaaabaccabcabbcccabcaacabbcacabbcbcacca"],"abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc"],"expected":2301,"hidden":true}
+  ]
+}

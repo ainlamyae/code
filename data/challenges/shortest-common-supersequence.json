@@ -1,0 +1,92 @@
+{
+  "id": 1092,
+  "title": "Shortest Common Supersequence",
+  "difficulty": "Hard",
+  "description": [
+    "A string `t` contains another string as a **subsequence** if you can get that string by deleting some characters of `t` (possibly none) and keeping the order of the rest.",
+    "Given two strings `str1` and `str2`, return a shortest string that contains both of them as subsequences.",
+    "Often several shortest strings exist. Any one of them is accepted."
+  ],
+  "examples": [
+    {
+      "input": "str1 = \"cat\", str2 = \"cut\"",
+      "output": "\"caut\"",
+      "explanation": "Deleting `u` gives `cat` and deleting `a` gives `cut`. `cuat` is just as short and also accepted; three letters are not enough."
+    },
+    {
+      "input": "str1 = \"ab\", str2 = \"ab\"",
+      "output": "\"ab\"",
+      "explanation": "The strings are equal, so nothing has to be added."
+    },
+    {
+      "input": "str1 = \"xyz\", str2 = \"yz\"",
+      "output": "\"xyz\"",
+      "explanation": "`yz` is already a subsequence of `xyz`."
+    }
+  ],
+  "constraints": [
+    "`1 <= str1.length, str2.length <= 1000`",
+    "`str1` and `str2` consist of lowercase English letters."
+  ],
+  "function": "shortestCommonSupersequence",
+  "params": [
+    "str1",
+    "str2"
+  ],
+  "checker": "def check(args, result, expected):\n    if not isinstance(result, str): return False\n    if expected is not None and len(result) != len(expected): return False\n    def contains(t, s):\n        it = iter(t)\n        return all(c in it for c in s)\n    return contains(result, args[0]) and contains(result, args[1])\n",
+  "starterCode": "class Solution:\n    def shortestCommonSupersequence(self, str1: str, str2: str) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Letters that both strings can share need to be written only once. Which letters would you like to share?",
+    "Sharing as many as possible means finding a longest common subsequence. The rest of both strings must be fitted in around it.",
+    "Fill in the table for the longest common subsequence and walk back through it: write a shared letter once, otherwise write the letter of the string in which you step back."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n * m * min(n, m))",
+      "space": "O(n * m * min(n, m))",
+      "code": "class Solution:\n    def shortestCommonSupersequence(self, str1: str, str2: str) -> str:\n        cache = [[None] * (len(str2) + 1) for _ in range(len(str1) + 1)]\n        str1 = list(str1)\n        str2 = list(str2)\n\n        def dfs(i: int, j: int) -> list:\n            if cache[i][j] is not None:\n                return cache[i][j]\n            if i == len(str1):\n                cache[i][j] = str2[j:][::-1]\n                return cache[i][j]\n            if j == len(str2):\n                cache[i][j] = str1[i:][::-1]\n                return cache[i][j]\n\n            if str1[i] == str2[j]:\n                res = dfs(i + 1, j + 1) + [str1[i]]\n            else:\n                s1 = dfs(i + 1, j)\n                s2 = dfs(i, j + 1)\n                if len(s1) < len(s2):\n                    res = s1 + [str1[i]]\n                else:\n                    res = s2 + [str2[j]]\n\n            cache[i][j] = res\n            return res\n\n        return ''.join(reversed(dfs(0, 0)))\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down) + Tracing",
+      "time": "O(n * m)",
+      "space": "O(n * m)",
+      "code": "class Solution:\n    def shortestCommonSupersequence(self, str1: str, str2: str) -> str:\n        n, m = len(str1), len(str2)\n        dp = [[-1] * (m + 1) for _ in range(n + 1)]\n\n        def dfs(i, j):\n            if dp[i][j] != -1:\n                return dp[i][j]\n            if i == n:\n                dp[i][j] = m - j\n                return dp[i][j]\n            if j == m:\n                dp[i][j] = n - i\n                return dp[i][j]\n            if str1[i] == str2[j]:\n                dp[i][j] = 1 + dfs(i + 1, j + 1)\n            else:\n                dp[i][j] = 1 + min(dfs(i + 1, j), dfs(i, j + 1))\n            return dp[i][j]\n\n        dfs(0, 0)\n\n        def build_scs(i, j):\n            res = []\n            while i < n or j < m:\n                if i == n:\n                    res.extend(str2[j:])\n                    break\n                if j == m:\n                    res.extend(str1[i:])\n                    break\n                if str1[i] == str2[j]:\n                    res.append(str1[i])\n                    i += 1\n                    j += 1\n                elif dp[i + 1][j] < dp[i][j + 1]:\n                    res.append(str1[i])\n                    i += 1\n                else:\n                    res.append(str2[j])\n                    j += 1\n            return res\n\n        return ''.join(build_scs(0, 0))\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n * m * min(n, m))",
+      "space": "O(n * m * min(n, m))",
+      "code": "class Solution:\n    def shortestCommonSupersequence(self, str1: str, str2: str) -> str:\n        n, m = len(str1), len(str2)\n        dp = [[\"\"] * (m + 1) for _ in range(n + 1)]\n\n        for i in range(n + 1):\n            for j in range(m + 1):\n                if i == 0:\n                    dp[i][j] = str2[:j]\n                elif j == 0:\n                    dp[i][j] = str1[:i]\n                elif str1[i - 1] == str2[j - 1]:\n                    dp[i][j] = dp[i - 1][j - 1] + str1[i - 1]\n                else:\n                    if len(dp[i - 1][j]) < len(dp[i][j - 1]):\n                        dp[i][j] = dp[i - 1][j] + str1[i - 1]\n                    else:\n                        dp[i][j] = dp[i][j - 1] + str2[j - 1]\n\n        return dp[n][m]\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up) + Tracing",
+      "time": "O(n * m)",
+      "space": "O(n * m)",
+      "code": "class Solution:\n    def shortestCommonSupersequence(self, str1: str, str2: str) -> str:\n        n, m = len(str1), len(str2)\n        dp = [[0] * (m + 1) for _ in range(n + 1)]\n\n        for i in range(n + 1):\n            for j in range(m + 1):\n                if i == 0:\n                    dp[i][j] = j\n                elif j == 0:\n                    dp[i][j] = i\n                elif str1[i - 1] == str2[j - 1]:\n                    dp[i][j] = 1 + dp[i - 1][j - 1]\n                else:\n                    dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1])\n\n        res = []\n        i, j = n, m\n        while i > 0 and j > 0:\n            if str1[i - 1] == str2[j - 1]:\n                res.append(str1[i - 1])\n                i -= 1\n                j -= 1\n            elif dp[i - 1][j] < dp[i][j - 1]:\n                res.append(str1[i - 1])\n                i -= 1\n            else:\n                res.append(str2[j - 1])\n                j -= 1\n\n        while i > 0:\n            res.append(str1[i - 1])\n            i -= 1\n\n        while j > 0:\n            res.append(str2[j - 1])\n            j -= 1\n\n        return ''.join(reversed(res))\n"
+    }
+  ],
+  "testcases": [
+    {"args":["cat","cut"],"expected":"caut","hidden":false},
+    {"args":["ab","ab"],"expected":"ab","hidden":false},
+    {"args":["xyz","yz"],"expected":"xyz","hidden":false},
+    {"args":["a","a"],"expected":"a","hidden":true},
+    {"args":["a","b"],"expected":"ab","hidden":true},
+    {"args":["abac","cab"],"expected":"cabac","hidden":true},
+    {"args":["aaaaaaaa","aaaaaaaa"],"expected":"aaaaaaaa","hidden":true},
+    {"args":["abc","def"],"expected":"abcdef","hidden":true},
+    {"args":["abc","ac"],"expected":"abc","hidden":true},
+    {"args":["a","bcdab"],"expected":"bcdab","hidden":true},
+    {"args":["abcd","dcba"],"expected":"abcdcba","hidden":true},
+    {"args":["aab","baa"],"expected":"baab","hidden":true},
+    {"args":["ababab","bababa"],"expected":"abababa","hidden":true},
+    {"args":["aaaa","aa"],"expected":"aaaa","hidden":true},
+    {"args":["aababbbb","aababb"],"expected":"aababbbb","hidden":true},
+    {"args":["cacbbcacabaa","accabcabcacabbc"],"expected":"cacbbcabcabcacabbc","hidden":true},
+    {"args":["bcbbdcadabcacdbccddadbddbccada","bdcdadacdbbbabbdccdcadbbd"],"expected":"bcbbdcadabcdacdbbbabbdccddcadbddbccada","hidden":true},
+    {"args":["axcyybyxxcxcayyyycxyabzbyybaycazaaaxacbcaybccabbcybzczzcxzcx","xaacxcxbcaczybyxabaxbazbxzyzxybzzyxbyzaxzyczzxazcbbacaacczbx"],"expected":"axaacyybyxxcxbcayyczybycxyabaxbazbxzyzxybzzyxbyzaxzycazaaazxazcbcaybccabbcybzaaczzcxzcbx","hidden":true},
+    {"args":["ecaadhcagdfbdgdhbgehafgeacdfcfgdebgfhdbabcccdefefffbedhcbfagbgccfbgbdbefebhebaeaabgbaddgcbhcdcbggeehfbdfaaaefhgfgbbfhbedhfecdeddfbebhbfdgeafcfedfbbddadgbebbaaefhhcbfbccccfebecdcafdcegcadebhgehhagfcehagaafccceeggcbdhacfhddfhhdgfedabfcdeeefchbbgccegdahgfgcabebebcbhdgggcfhchdbggbeedgadhaadedcecdeeehcfh","gbdgdebabaecbfegffabhhfegfhbggdaedhgechdfagggfbhdeagcgecbafegechehchaebgbfbhaccbgeedddfebbfhaceefdggchefdedagfgdedbchcehccchfegdbdebbdgfhbcaaadahhfebcbdgdhhgcddehgdhefhbdbaaahfgedgccaagcagecbheaaacaebgbdahcedhgfeeddacfgafgdgbebecbcadgaabhfbfacahcghaebefbeagaefcegbebgddffghbchaecd"],"expected":"ecaadhcagdfbdgdhbgehbafgebacdfecbfgdebgfhdbfabcccdehhfeffgfhbggdaedhgecbhdfagbgccfbgfbhdbefagcgecbafegechebhchaeaabgbaddgcfbhacdcbggeehfbdddfaaaefhgfgbbfhbaceefdggchfecfdeddagfbgdedbchbfdgceafhccchfegdfbbddadgbebbaaedgfhhcbfbccccaaadahhfebecbdcafgdcehhgcaddebhgdhefhbdbaaahfgedgccaagfcagecbheagaafccceaegbgcbdhacfhdcedfhhdgfeeddabfcdeeefchbbgccegdahgfgcadgbebebcbhcadgggcfaabhfbfacahdbgcghaebefbedgadhagadedcefcdeegbebgddffghbcfhaecd","hidden":true},
+    {"args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"expected":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","hidden":true}
+  ]
+}

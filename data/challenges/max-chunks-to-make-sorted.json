@@ -1,0 +1,85 @@
+{
+  "id": 769,
+  "title": "Max Chunks to Make Sorted",
+  "difficulty": "Medium",
+  "description": [
+    "You are given an array `arr` of length `n` that contains each of the numbers `0` to `n - 1` exactly once.",
+    "Cut `arr` into consecutive chunks, sort every chunk on its own, and join the chunks again in their old order. The result must be the completely sorted array.",
+    "Return the largest number of chunks for which this works."
+  ],
+  "examples": [
+    {
+      "input": "arr = [1,0,2,4,3]",
+      "output": "3",
+      "explanation": "The chunks `[1,0]`, `[2]` and `[4,3]` become `[0,1]`, `[2]` and `[3,4]`."
+    },
+    {
+      "input": "arr = [2,0,1]",
+      "output": "1",
+      "explanation": "The `2` has to get to the end and the `0` to the front, so everything must be in one chunk."
+    },
+    {
+      "input": "arr = [0,1,2]",
+      "output": "3",
+      "explanation": "Every element is in its place and can be a chunk by itself."
+    }
+  ],
+  "constraints": [
+    "`n == arr.length`",
+    "`1 <= n <= 10`",
+    "`0 <= arr[i] < n`",
+    "All values in `arr` are different"
+  ],
+  "function": "maxChunksToSorted",
+  "params": [
+    "arr"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def maxChunksToSorted(self, arr: List[int]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "When can you cut after index `i`? Think about which numbers must be in front of the cut.",
+    "The first `i + 1` places of the sorted array hold exactly the numbers `0` to `i`.",
+    "Keep track of the largest number seen so far and compare it with the index."
+  ],
+  "solutions": [
+    {
+      "name": "Prefix Max and Suffix Min",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maxChunksToSorted(self, arr: List[int]) -> int:\n        n = len(arr)\n        prefix_max = arr[:]\n        suffix_min = arr[:]\n\n        for i in range(1, n):\n            prefix_max[i] = max(prefix_max[i - 1], prefix_max[i])\n        for i in range(n - 2, -1, -1):\n            suffix_min[i] = min(suffix_min[i + 1], suffix_min[i])\n\n        chunks = 1\n        for i in range(n - 1):\n            if prefix_max[i] < suffix_min[i + 1]:\n                chunks += 1\n        return chunks\n"
+    },
+    {
+      "name": "Monotonic Stack",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maxChunksToSorted(self, arr: List[int]) -> int:\n        stack = []\n        for x in arr:\n            if not stack or x > stack[-1]:\n                stack.append(x)\n            else:\n                cur_max = stack[-1]\n                while stack and stack[-1] > x:\n                    stack.pop()\n                stack.append(cur_max)\n        return len(stack)\n"
+    },
+    {
+      "name": "Greedy (Running Maximum)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def maxChunksToSorted(self, arr: List[int]) -> int:\n        cur_max = -1\n        chunks = 0\n        for i, x in enumerate(arr):\n            cur_max = max(cur_max, x)\n            if cur_max == i:\n                chunks += 1\n        return chunks\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[1,0,2,4,3]],"expected":3,"hidden":false},
+    {"args":[[2,0,1]],"expected":1,"hidden":false},
+    {"args":[[0,1,2]],"expected":3,"hidden":false},
+    {"args":[[0]],"expected":1,"hidden":true},
+    {"args":[[1,0]],"expected":1,"hidden":true},
+    {"args":[[0,1]],"expected":2,"hidden":true},
+    {"args":[[4,3,2,1,0]],"expected":1,"hidden":true},
+    {"args":[[1,0,2,3,4]],"expected":4,"hidden":true},
+    {"args":[[1,2,0,3]],"expected":2,"hidden":true},
+    {"args":[[0,2,1]],"expected":2,"hidden":true},
+    {"args":[[2,1,0,5,4,3]],"expected":2,"hidden":true},
+    {"args":[[1,0,3,2,5,4,7,6,9,8]],"expected":5,"hidden":true},
+    {"args":[[0,1,2,3,4,5,6,7,8,9]],"expected":10,"hidden":true},
+    {"args":[[9,1,2,3,4,5,6,7,8,0]],"expected":1,"hidden":true},
+    {"args":[[1,2,3,4,5,6,7,8,9,0]],"expected":1,"hidden":true},
+    {"args":[[0,9,1,2,3,4,5,6,7,8]],"expected":2,"hidden":true},
+    {"args":[[2,0,1,3,5,4]],"expected":3,"hidden":true},
+    {"args":[[1,0,3,4,2,5,6,7]],"expected":5,"hidden":true},
+    {"args":[[0,1,2,3,4,5,7,6,8,9]],"expected":9,"hidden":true}
+  ]
+}

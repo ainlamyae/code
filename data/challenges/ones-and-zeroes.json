@@ -1,0 +1,95 @@
+{
+  "id": 474,
+  "title": "Ones and Zeroes",
+  "difficulty": "Medium",
+  "description": [
+    "You are given a list `strs` of strings made of `'0'` and `'1'`, and two integers `m` and `n`.",
+    "Choose as many of the strings as you can, under the condition that all chosen strings together contain **at most** `m` characters `'0'` and **at most** `n` characters `'1'`. Each list entry can be chosen once; equal strings at different positions count as separate entries.",
+    "Return the greatest number of strings you can choose."
+  ],
+  "examples": [
+    {
+      "input": "strs = [\"01\",\"110\",\"0\",\"1\"], m = 2, n = 2",
+      "output": "3",
+      "explanation": "`01`, `0` and `1` use two zeros and two ones, which is exactly the limit."
+    },
+    {
+      "input": "strs = [\"000\",\"00\",\"111\"], m = 2, n = 2",
+      "output": "1",
+      "explanation": "Only `00` fits; each of the other strings alone breaks a limit."
+    },
+    {
+      "input": "strs = [\"11\",\"1\",\"1\"], m = 0, n = 2",
+      "output": "2",
+      "explanation": "The two entries `1` are better than the single entry `11`."
+    }
+  ],
+  "constraints": [
+    "`1 <= strs.length <= 600`",
+    "`1 <= strs[i].length <= 100`",
+    "`strs[i]` consists only of the digits `'0'` and `'1'`.",
+    "`0 <= m, n <= 100`"
+  ],
+  "function": "findMaxForm",
+  "params": [
+    "strs",
+    "m",
+    "n"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def findMaxForm(self, strs: List[str], m: int, n: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Only the number of zeros and ones in each string matters.",
+    "For every string you either take it or leave it. This is a knapsack with two capacities instead of one.",
+    "Keep a table with the best count for each pair of remaining zeros and ones. With a single table, go through the capacities from high to low so that no string is used twice."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion",
+      "time": "O(2^N)",
+      "space": "O(N) for recursion stack",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def findMaxForm(self, strs: List[str], m: int, n: int) -> int:\n        arr = [[0] * 2 for _ in range(len(strs))]\n        for i, s in enumerate(strs):\n            for c in s:\n                arr[i][ord(c) - ord('0')] += 1\n\n        def dfs(i, m, n):\n            if i == len(strs):\n                return 0\n\n            res = dfs(i + 1, m, n)\n            if m >= arr[i][0] and n >= arr[i][1]:\n                res = max(res, 1 + dfs(i + 1, m - arr[i][0], n - arr[i][1]))\n            return res\n\n        return dfs(0, m, n)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(m * n * N)",
+      "space": "O(m * n * N)",
+      "code": "class Solution:\n    def findMaxForm(self, strs: List[str], m: int, n: int) -> int:\n        arr = [[0] * 2 for _ in range(len(strs))]\n        for i, s in enumerate(strs):\n            for c in s:\n                arr[i][ord(c) - ord('0')] += 1\n\n        dp = {}\n\n        def dfs(i, m, n):\n            if i == len(strs):\n                return 0\n            if m == 0 and n == 0:\n                return 0\n            if (i, m, n) in dp:\n                return dp[(i, m, n)]\n\n            res = dfs(i + 1, m, n)\n            if m >= arr[i][0] and n >= arr[i][1]:\n                res = max(res, 1 + dfs(i + 1, m - arr[i][0], n - arr[i][1]))\n            dp[(i, m, n)] = res\n            return res\n\n        return dfs(0, m, n)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(m * n * N)",
+      "space": "O(m * n * N)",
+      "code": "class Solution:\n    def findMaxForm(self, strs: List[str], m: int, n: int) -> int:\n        arr = [[0] * 2 for _ in range(len(strs))]\n        for i, s in enumerate(strs):\n            for c in s:\n                arr[i][ord(c) - ord('0')] += 1\n\n        dp = [[[0] * (n + 1) for _ in range(m + 1)] for _ in range(len(strs) + 1)]\n\n        for i in range(1, len(strs) + 1):\n            for j in range(m + 1):\n                for k in range(n + 1):\n                    dp[i][j][k] = dp[i - 1][j][k]\n                    if j >= arr[i - 1][0] and k >= arr[i - 1][1]:\n                        dp[i][j][k] = max(dp[i][j][k], 1 + dp[i - 1][j - arr[i - 1][0]][k - arr[i - 1][1]])\n\n        return dp[len(strs)][m][n]\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized)",
+      "time": "O(m * n * N)",
+      "space": "O(m * n + N)",
+      "code": "class Solution:\n    def findMaxForm(self, strs: List[str], m: int, n: int) -> int:\n        arr = [[0, 0] for _ in range(len(strs))]\n        for i, s in enumerate(strs):\n            for c in s:\n                arr[i][ord(c) - ord('0')] += 1\n\n        dp = [[0] * (n + 1) for _ in range(m + 1)]\n\n        for zeros, ones in arr:\n            for j in range(m, zeros - 1, -1):\n                for k in range(n, ones - 1, -1):\n                    dp[j][k] = max(dp[j][k], 1 + dp[j - zeros][k - ones])\n\n        return dp[m][n]\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["01","110","0","1"],2,2],"expected":3,"hidden":false},
+    {"args":[["000","00","111"],2,2],"expected":1,"hidden":false},
+    {"args":[["11","1","1"],0,2],"expected":2,"hidden":false},
+    {"args":[["0"],0,0],"expected":0,"hidden":true},
+    {"args":[["0"],1,0],"expected":1,"hidden":true},
+    {"args":[["1"],1,0],"expected":0,"hidden":true},
+    {"args":[["10","0001","111001","1","0"],5,3],"expected":4,"hidden":true},
+    {"args":[["10","0","1"],1,1],"expected":2,"hidden":true},
+    {"args":[["00","000"],1,10],"expected":0,"hidden":true},
+    {"args":[["0","0","0","0"],3,0],"expected":3,"hidden":true},
+    {"args":[["01","01","01"],2,5],"expected":2,"hidden":true},
+    {"args":[["0011","01","01"],2,2],"expected":2,"hidden":true},
+    {"args":[["1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111","0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],100,100],"expected":2,"hidden":true},
+    {"args":[["111","1","1","1"],0,3],"expected":3,"hidden":true},
+    {"args":[["01","1","1100","0110","1001","0","0","0100"],6,5],"expected":5,"hidden":true},
+    {"args":[["1010","011010","10","110111","10101","0110","0011","0101","100000","01111","010","01011","01111","011","00000"],12,9],"expected":5,"hidden":true},
+    {"args":[["10000101","100","1000","0111","1110011","1010","0100","10","01","1010011","1010001","01","0110","00","100101","01","010111","11","0001","01101011","10000000","011111","0101","010","01001","10","001110","10010","001000","100"],20,30],"expected":14,"hidden":true},
+    {"args":[["00001111","10010001","1111100110","01110","010010101","10","1010110","000000","0100001","110010","000011010","0010","110","0","01111","101101101","0010001111","001","0","110011101","100010","011110100","1001100111","0001010","010","1101101","0110","10100","100010010","011110111","01","1000","0100111110","11","111101","0010111","101","011110101","1","110","01","11011","01010101","10","001","10001","00110","111","0110111010","1","101000","1011000111","0001000","1100000","0111","00001","1110","0111","1111","0000001111"],40,35],"expected":24,"hidden":true},
+    {"args":[["10000100110","1100000","0100010101111","0000110110101","0100000100011010001011010110","01011011010100","111001010011101","0001111111100011","101111110000110111111100010000","10010010000010111001011101011","01101101100","00111111110100","0101111000011","1111110110100011011","1111110111000","00001010100","1001100","1011010001011110100100111101","00110110011010010100","111111011101001001","001111000100000001110","01000111100110010010001101010","0110011","10101","01111010000001101","1110101010110000011110","111001100","0101011111110010000011110","001000111101111111000100110010","01000110111101110","11000110000111000101101","01001","00001001000001100100100001","1100111011011101100","1101111111000100001001100000","11100","00101011001011101010101110","100001","0010010100011010001111110","00010101100001100011001010"],100,100],"expected":19,"hidden":true},
+    {"args":[["0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1","0","1"],17,25],"expected":42,"hidden":true}
+  ]
+}

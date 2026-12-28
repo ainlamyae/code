@@ -1,0 +1,86 @@
+{
+  "id": 2002,
+  "title": "Maximum Product of the Length of Two Palindromic Subsequences",
+  "difficulty": "Medium",
+  "description": [
+    "From the string `s`, choose two subsequences that are both palindromes and **disjoint**: no position of `s` may be used by both. Return the largest possible product of their lengths.",
+    "A subsequence keeps the order of the chosen characters but may skip others. A palindrome reads the same in both directions; a single character is one. The two subsequences may interleave, and they may leave characters unused."
+  ],
+  "examples": [
+    {
+      "input": "s = \"abcab\"",
+      "output": "6",
+      "explanation": "Take `bcb` from positions `1`, `2`, `4` and `aa` from positions `0` and `3`: `3 * 2 = 6`. All five characters are used."
+    },
+    {
+      "input": "s = \"xy\"",
+      "output": "1",
+      "explanation": "Each subsequence takes one character."
+    }
+  ],
+  "constraints": [
+    "`2 <= s.length <= 12`",
+    "`s` consists of lowercase English letters."
+  ],
+  "function": "maxProduct",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def maxProduct(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The string is very short. How many subsequences are there in all?",
+    "Represent a choice of positions as the bits of a number; two choices are disjoint when they share no bit.",
+    "Find all choices that form a palindrome with their lengths, then test disjoint pairs, or compute the longest palindromic subsequence of the characters left over."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion (Backtracking)",
+      "time": "O(n * 3^n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maxProduct(self, s: str) -> int:\n        def isPal(s):\n            i, j = 0, len(s) - 1\n            while i < j:\n                if s[i] != s[j]:\n                    return False\n                i += 1\n                j -= 1\n            return True\n\n        res = 0\n        def rec(i, seq1, seq2):\n            nonlocal res\n            if i == len(s):\n                if isPal(seq1) and isPal(seq2):\n                    res = max(res, len(seq1) * len(seq2))\n                return\n\n            rec(i + 1, seq1, seq2)\n            rec(i + 1, seq1 + s[i], seq2)\n            rec(i + 1, seq1, seq2 + s[i])\n\n        rec(0, \"\", \"\")\n        return res\n"
+    },
+    {
+      "name": "Bit Mask",
+      "time": "O(4^n)",
+      "space": "O(2^n)",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def maxProduct(self, s: str) -> int:\n        def isPal(s):\n            i, j = 0, len(s) - 1\n            while i < j:\n                if s[i] != s[j]:\n                    return False\n                i += 1\n                j -= 1\n            return True\n\n        N, pali = len(s), {}\n\n        for mask in range(1, 1 << N):\n            subseq = \"\"\n            for i in range(N):\n                if mask & (1 << i):\n                    subseq += s[i]\n\n            if isPal(subseq):\n                pali[mask] = len(subseq)\n\n        res = 0\n        for m1 in pali:\n            for m2 in pali:\n                if m1 & m2 == 0:\n                    res = max(res, pali[m1] * pali[m2])\n\n        return res\n"
+    },
+    {
+      "name": "Bit Mask + Longest Palindromic Subsequence",
+      "time": "O(n^2 * 2^n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def longestPalindromeSubseq(self, s: str) -> int:\n        n = len(s)\n        if n == 0:\n            return 0\n\n        dp = [1] * n\n        for i in range(n - 1, -1, -1):\n            prev = 0\n            for j in range(i + 1, n):\n                tmp = dp[j]\n                if s[i] == s[j]:\n                    dp[j] = 2 + prev\n                else:\n                    dp[j] = max(dp[j - 1], dp[j])\n                prev = tmp\n        return dp[n - 1]\n\n    def maxProduct(self, s: str) -> int:\n        n = len(s)\n        res = 0\n\n        for i in range(1, 1 << n):\n            seq1, seq2 = [], []\n\n            for j in range(n):\n                if (i & (1 << j)) != 0:\n                    seq1.append(s[j])\n                else:\n                    seq2.append(s[j])\n\n            if not self.isPal(seq1):\n                continue\n\n            lps = self.longestPalindromeSubseq(''.join(seq2))\n            res = max(res, len(seq1) * lps)\n\n        return res\n\n    def isPal(self, s: str) -> bool:\n        i, j = 0, len(s) - 1\n        while i < j:\n            if s[i] != s[j]:\n                return False\n            i += 1\n            j -= 1\n        return True\n"
+    },
+    {
+      "name": "Bit Mask + LPS (Optimal)",
+      "time": "O(n^2 * 2^n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def longestPalindromeSubseq(self, s: str, mask: int, dp: List[int]) -> int:\n        n = len(s)\n        for i in range(n - 1, -1, -1):\n            if (mask & (1 << i)) != 0:\n                continue\n\n            prev = 0\n            for j in range(i + 1, n):\n                tmp = dp[j]\n                if (mask & (1 << j)) == 0 and s[i] == s[j]:\n                    dp[j] = 2 + prev\n                else:\n                    dp[j] = max(dp[j - 1], dp[j])\n                prev = tmp\n        return dp[-1]\n\n    def maxProduct(self, s: str) -> int:\n        n = len(s)\n        res = 0\n        dp = [1] * n\n\n        for i in range(1, 1 << n):\n            m1 = self.palsize(s, i)\n            if m1 == 0:\n                continue\n\n            for j in range(n):\n                if (i & (1 << j)) == 0:\n                    dp[j] = 1\n                else:\n                    dp[j] = 0\n\n            m2 = self.longestPalindromeSubseq(s, i, dp)\n            res = max(res, m1 * m2)\n\n        return res\n\n    def palsize(self, s: str, mask: int) -> int:\n        i, j = 0, len(s) - 1\n        res = 0\n        while i <= j:\n            if (mask & (1 << i)) == 0:\n                i += 1\n            elif (mask & (1 << j)) == 0:\n                j -= 1\n            else:\n                if s[i] != s[j]:\n                    return 0\n                res += 1 if i == j else 2\n                i += 1\n                j -= 1\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["abcab"],"expected":6,"hidden":false},
+    {"args":["xy"],"expected":1,"hidden":false},
+    {"args":["aa"],"expected":1,"hidden":true},
+    {"args":["aaa"],"expected":2,"hidden":true},
+    {"args":["bb"],"expected":1,"hidden":true},
+    {"args":["abc"],"expected":1,"hidden":true},
+    {"args":["leetcodecom"],"expected":9,"hidden":true},
+    {"args":["accbcaxxcxx"],"expected":25,"hidden":true},
+    {"args":["aaaaaaaaaaaa"],"expected":36,"hidden":true},
+    {"args":["abababababab"],"expected":36,"hidden":true},
+    {"args":["abcdefghijkl"],"expected":1,"hidden":true},
+    {"args":["abccba"],"expected":9,"hidden":true},
+    {"args":["aabbccddeeff"],"expected":4,"hidden":true},
+    {"args":["abcdeedcba"],"expected":25,"hidden":true},
+    {"args":["zazbzczdz"],"expected":9,"hidden":true},
+    {"args":["acaba"],"expected":3,"hidden":true},
+    {"args":["bbbcbaa"],"expected":8,"hidden":true},
+    {"args":["daddadcba"],"expected":12,"hidden":true},
+    {"args":["caaaeadbdae"],"expected":25,"hidden":true},
+    {"args":["abbcabacabba"],"expected":35,"hidden":true},
+    {"args":["defabffcafcf"],"expected":20,"hidden":true}
+  ]
+}

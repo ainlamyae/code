@@ -1,0 +1,91 @@
+{
+  "id": 1255,
+  "title": "Maximum Score Words Formed By Letters",
+  "difficulty": "Hard",
+  "description": [
+    "You have a list `words`, a list `letters` of single letters (the same letter may be there several times), and an array `score` of 26 numbers, where `score[0]` is the value of `a`, `score[1]` that of `b`, up to `score[25]` for `z`.",
+    "Form any set of words from the list, using each letter in `letters` **at most once** in total and each entry of `words` at most once. The value of a word is the sum of the values of its letters.",
+    "Return the largest total value of a set of words you can form. You do not have to use all letters, and the answer is `0` if no word can be formed."
+  ],
+  "examples": [
+    {
+      "input": "words = [\"cab\",\"bad\",\"dd\"], letters = [\"a\",\"b\",\"c\",\"d\",\"d\"], score = [1,3,2,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]",
+      "output": "16",
+      "explanation": "`cab` is worth `6` and `dd` is worth `10`, and together they use all the letters. `bad` is worth `9`, but it needs `a`, `b` and one `d`, so nothing else can be formed next to it."
+    },
+    {
+      "input": "words = [\"go\",\"gg\"], letters = [\"g\",\"o\"], score = [0,0,0,0,0,0,4,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]",
+      "output": "5",
+      "explanation": "Only one `g` is available, so `gg` cannot be formed."
+    },
+    {
+      "input": "words = [\"ox\"], letters = [\"o\",\"y\"], score = [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]",
+      "output": "0",
+      "explanation": "The letter `x` is missing."
+    }
+  ],
+  "constraints": [
+    "`1 <= words.length <= 14`",
+    "`1 <= words[i].length <= 15`",
+    "`1 <= letters.length <= 100`",
+    "`letters[i].length == 1`",
+    "`score.length == 26`",
+    "`0 <= score[i] <= 10`",
+    "`words[i]` and `letters[i]` contain only lowercase English letters."
+  ],
+  "function": "maxScoreWords",
+  "params": [
+    "words",
+    "letters",
+    "score"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def maxScoreWords(self, words: List[str], letters: List[str], score: List[int]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "There are at most 14 words. How many different sets of words is that?",
+    "Count how often each letter is available. A word fits if it does not need more of any letter than is left.",
+    "For each word try both leaving it out and, if it fits, using it. When it is used, subtract its letters before going on and give them back afterwards."
+  ],
+  "solutions": [
+    {
+      "name": "Backtracking",
+      "time": "O(2^n * (w + m) + N)",
+      "space": "O(n + w)",
+      "code": "class Solution:\n    def maxScoreWords(self, words: List[str], letters: List[str], score: List[int]) -> int:\n        def can_form_word(w, letter_cnt):\n            word_cnt = Counter(w)\n            for c in word_cnt:\n                if word_cnt[c] > letter_cnt[c]:\n                    return False\n            return True\n\n        def get_score(w):\n            res = 0\n            for c in w:\n                res += score[ord(c) - ord('a')]\n            return res\n\n        letter_cnt = Counter(letters)\n\n        def backtrack(i):\n            if i == len(words):\n                return 0\n\n            res = backtrack(i + 1)  # skip\n            if can_form_word(words[i], letter_cnt):  # include (when possible)\n                for c in words[i]:\n                    letter_cnt[c] -= 1\n                res = max(res, get_score(words[i]) + backtrack(i + 1))\n                for c in words[i]:\n                    letter_cnt[c] += 1\n\n            return res\n\n        return backtrack(0)\n"
+    },
+    {
+      "name": "Backtracking + Precomputation",
+      "time": "O(m * 2^n + N)",
+      "space": "O(n + w)",
+      "code": "class Solution:\n    def maxScoreWords(self, words: List[str], letters: List[str], score: List[int]) -> int:\n        letter_cnt = [0] * 26\n        for c in letters:\n            letter_cnt[ord(c) - ord('a')] += 1\n\n        n = len(words)\n        word_scores = [0] * n\n        word_freqs = [[0] * 26 for _ in range(n)]\n\n        for i, word in enumerate(words):\n            for c in word:\n                idx = ord(c) - ord('a')\n                word_freqs[i][idx] += 1\n                word_scores[i] += score[idx]\n\n        def backtrack(i):\n            if i == n:\n                return 0\n\n            res = backtrack(i + 1)  # skip\n            can_include = all(word_freqs[i][j] <= letter_cnt[j] for j in range(26))\n\n            if can_include:  # include (when possible)\n                for j in range(26):\n                    letter_cnt[j] -= word_freqs[i][j]\n                res = max(res, word_scores[i] + backtrack(i + 1))\n                for j in range(26):\n                    letter_cnt[j] += word_freqs[i][j]\n\n            return res\n\n        return backtrack(0)\n"
+    },
+    {
+      "name": "Backtracking (Bit Mask)",
+      "time": "O(m * n * 2^n + N)",
+      "space": "O(n + w)",
+      "code": "class Solution:\n    def maxScoreWords(self, words: List[str], letters: List[str], score: List[int]) -> int:\n        letter_cnt = [0] * 26\n        for c in letters:\n            letter_cnt[ord(c) - ord('a')] += 1\n\n        n = len(words)\n        word_scores = [0] * n\n        word_freqs = [[0] * 26 for _ in range(n)]\n\n        for i, word in enumerate(words):\n            for c in word:\n                idx = ord(c) - ord('a')\n                word_freqs[i][idx] += 1\n                word_scores[i] += score[idx]\n\n        res = 0\n\n        for mask in range(1 << n):\n            cur_score = 0\n            cur_letter_cnt = letter_cnt[:]\n            valid = True\n\n            for i in range(n):\n                if mask & (1 << i):\n                    for j in range(26):\n                        if word_freqs[i][j] > cur_letter_cnt[j]:\n                            valid = False\n                            break\n                    if not valid:\n                        break\n\n                    for j in range(26):\n                        cur_letter_cnt[j] -= word_freqs[i][j]\n\n                    cur_score += word_scores[i]\n\n            if valid:\n                res = max(res, cur_score)\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["cab","bad","dd"],["a","b","c","d","d"],[1,3,2,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"expected":16,"hidden":false},
+    {"args":[["go","gg"],["g","o"],[0,0,0,0,0,0,4,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]],"expected":5,"hidden":false},
+    {"args":[["ox"],["o","y"],[2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2]],"expected":0,"hidden":false},
+    {"args":[["a"],["a"],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"expected":1,"hidden":true},
+    {"args":[["a"],["b"],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]],"expected":0,"hidden":true},
+    {"args":[["a","a"],["a"],[7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7]],"expected":7,"hidden":true},
+    {"args":[["a","a"],["a","a","a"],[7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7]],"expected":14,"hidden":true},
+    {"args":[["zz","z"],["z","z"],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10]],"expected":20,"hidden":true},
+    {"args":[["ab","bc","ca"],["a","b","c"],[1,2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"expected":5,"hidden":true},
+    {"args":[["dog","cat","dad","good"],["a","a","c","d","d","d","d","g","o","o"],[1,0,9,5,0,0,3,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0]],"expected":23,"hidden":true},
+    {"args":[["xxxz","ax","bx","cx"],["z","a","b","c","x","x","x"],[4,4,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,10]],"expected":27,"hidden":true},
+    {"args":[["aaa","aa","a"],["a","a","a","a"],[3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"expected":12,"hidden":true},
+    {"args":[["abc","def"],["a","b","c","d","e","f"],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]],"expected":0,"hidden":true},
+    {"args":[["eeab","bcab","e","a","ec"],["d","e","d","c","c","a","c","c","e","b","a","e"],[1,9,1,4,5,1,10,4,0,5,6,1,7,7,3,3,2,4,3,0,0,10,10,6,0,10]],"expected":27,"hidden":true},
+    {"args":[["fhh","cdhhf","aecad","e","dgb","fbd","agahb","ca"],["e","b","e","b","a","g","e","c","d","a","e","h","e","b","f","h","b","e","h","e"],[6,6,4,8,7,1,5,4,2,2,10,2,1,7,6,10,5,7,1,4,9,2,4,8,8,5]],"expected":55,"hidden":true},
+    {"args":[["af","ed","e","dfb","cbbe","eac","dba","d","deff","bbbf"],["b","f","a","c","c","a","e","f","b","e","b","b","b","e","a","a","a","a","d","e","e","a","f","c","d"],[2,4,10,2,10,9,1,5,8,9,5,10,9,4,0,0,3,1,3,0,2,1,2,8,1,2]],"expected":123,"hidden":true},
+    {"args":[["cd","be","bc","db","bdb","dd","cc","edd","dd","c","bcb","bc","c","d"],["d","c","a","c","e","d","a","a","b","e","c","a","b","b","c","c","d","d","a","e"],[9,0,4,2,10,3,9,5,10,0,5,2,0,10,7,0,1,4,6,1,2,7,4,0,3,8]],"expected":48,"hidden":true},
+    {"args":[["f","aa","i","khbifh","liha","a","alikbbj","kjji","ilaghji","bigb","dbe","edifb","liafdga","gcagdddj"],["f","g","f","g","f","a","g","f","h","k","i","i","e","j","f","c","a","h","h","l","j","k","b","e","e","d","l","e","j","j","i","d","h","a","j","b","d","h","e","d"],[8,10,3,5,2,4,0,0,8,1,6,7,8,9,3,9,3,8,3,7,4,9,5,2,6,4]],"expected":123,"hidden":true},
+    {"args":[["rtmlqblicby","rl","aymruuplv","afi","xunbzirc","k","uwiafdu","ouigjabflnnj","qcjanyg","uo","oyqvhgk","zlmyaekxqpjq","bszhtnj","w"],["q","n","d","k","f","t","o","v","d","v","j","d","q","b","e","t","c","b","w","c","b","f","e","e","i","u","a","m","k","b","w","g","q","t","a","x","r","h","n","a","b","f","d","o","l","o","r","x","x","g","l","l","e","w","z","u","c","p","b","b","m","h","i","w","l","n","l","v","y","o","x","r","j","a","y","o","e","l","s","f","k","e","k","i","x","b","g","d","r","v","w","v","a","v","n","j","s","n","z","n"],[0,6,2,1,7,10,10,3,0,8,1,2,3,5,1,9,10,0,4,0,10,6,10,1,9,10]],"expected":232,"hidden":true},
+    {"args":[["edc","eg","bcbee","d","bi","agbe","ad","e","fddc","aec","dhaf","bd","i","e"],["f","a","g","g","g","g","g","i","g","f","i","g","a","g","a","g","h","h","g","g","g","g","d","g","c","h","b","d","c","c","c","i","i","h","b","h","a","i","i","e","h","g","a","f","i","d","b","a","c","f","g","c","f","c","h","f","b","a","b","c","e","g","i","g","e","d","d","b","f","f","g","g","f","b","h","h","c","h","i","c","d","i","i","f","b","h","a","d","g","e","a","h","i","d","f","h","f","c","d","g"],[5,3,10,2,7,6,0,4,4,2,6,6,8,0,1,7,10,1,5,5,10,8,8,0,2,3]],"expected":133,"hidden":true}
+  ]
+}

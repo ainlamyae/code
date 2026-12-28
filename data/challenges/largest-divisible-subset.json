@@ -1,0 +1,99 @@
+{
+  "id": 368,
+  "title": "Largest Divisible Subset",
+  "difficulty": "Medium",
+  "description": [
+    "You are given an array `nums` of distinct positive integers. A group of them is **divisible** if for any two numbers in the group, one is a multiple of the other.",
+    "Return the largest divisible group you can pick from `nums`. A group with a single number is always divisible.",
+    "If several groups share the largest size, you may return any of them. The order of the numbers in the returned list does not matter."
+  ],
+  "examples": [
+    {
+      "input": "nums = [4,6,2,12]",
+      "output": "[2,4,12]",
+      "explanation": "`4` divides `12` and `2` divides both. The group `[2,6,12]` is just as large and is also accepted. `4` and `6` cannot be together."
+    },
+    {
+      "input": "nums = [1,3,9,27]",
+      "output": "[1,3,9,27]",
+      "explanation": "Each number divides all larger ones, so all four can be taken."
+    },
+    {
+      "input": "nums = [5,7]",
+      "output": "[5]",
+      "explanation": "Neither number divides the other, so `[5]` and `[7]` are both correct."
+    }
+  ],
+  "constraints": [
+    "`1 <= nums.length <= 1000`",
+    "`1 <= nums[i] <= 2 * 10^9`",
+    "All numbers in `nums` are distinct."
+  ],
+  "function": "largestDivisibleSubset",
+  "params": [
+    "nums"
+  ],
+  "checker": "def check(args, result, expected):\n    nums = args[0]\n    if not isinstance(result, list) or not result: return False\n    if expected is not None and len(result) != len(expected): return False\n    if any(type(v) is not int for v in result) or len(set(result)) != len(result): return False\n    if not set(result) <= set(nums): return False\n    s = sorted(result)\n    return all(b % a == 0 for a, b in zip(s, s[1:]))\n",
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def largestDivisibleSubset(self, nums: List[int]) -> List[int]:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Put the numbers in increasing order. What must a new, larger number satisfy to join a group?",
+    "If it is a multiple of the largest number in the group, it is a multiple of all the others too.",
+    "This now works like a longest increasing subsequence with divisibility as the condition. Remember for each number which one came before it to rebuild the group."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def largestDivisibleSubset(self, nums: List[int]) -> List[int]:\n        nums.sort()\n        cache = {}  # (i, prevIndex) -> List\n\n        def dfs(i, prevIndex):\n            if i == len(nums):\n                return []\n            if (i, prevIndex) in cache:\n                return cache[(i, prevIndex)]\n\n            res = dfs(i + 1, prevIndex)  # Skip nums[i]\n            if prevIndex == -1 or nums[i] % nums[prevIndex] == 0:\n                tmp = [nums[i]] + dfs(i + 1, i)  # Include nums[i]\n                res = tmp if len(tmp) > len(res) else res\n\n            cache[(i, prevIndex)] = res\n            return res\n\n        return dfs(0, -1)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down) Space Optimized",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def largestDivisibleSubset(self, nums: List[int]) -> List[int]:\n        nums.sort()\n        cache = {}\n\n        def dfs(i):\n            if i in cache:\n                return cache[i]\n\n            res = [nums[i]]\n            for j in range(i + 1, len(nums)):\n                if nums[j] % nums[i] == 0:\n                    tmp = [nums[i]] + dfs(j)\n                    if len(tmp) > len(res):\n                        res = tmp\n\n            cache[i] = res\n            return res\n\n        res = []\n        for i in range(len(nums)):\n            tmp = dfs(i)\n            if len(tmp) > len(res):\n                res = tmp\n        return res\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def largestDivisibleSubset(self, nums: List[int]) -> List[int]:\n        nums.sort()\n        dp = [[num] for num in nums]  # dp[i] = longest start at i\n        res = []\n        for i in range(len(nums) - 1, -1, -1):\n            for j in range(i + 1, len(nums)):\n                if nums[j] % nums[i] == 0:\n                    tmp = [nums[i]] + dp[j]\n                    dp[i] = tmp if len(tmp) > len(dp[i]) else dp[i]\n            res = dp[i] if len(dp[i]) > len(res) else res\n        return res\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down) + Tracing",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def largestDivisibleSubset(self, nums: List[int]) -> List[int]:\n        nums.sort()\n        n = len(nums)\n        dp = [[-1, -1] for _ in range(n)]  # dp[i] = [maxLen, prevIdx]\n\n        def dfs(i):\n            if dp[i][0] != -1:\n                return dp[i][0]\n\n            dp[i][0] = 1\n            for j in range(i + 1, n):\n                if nums[j] % nums[i] == 0:\n                    length = dfs(j) + 1\n                    if length > dp[i][0]:\n                        dp[i][0] = length\n                        dp[i][1] = j\n\n            return dp[i][0]\n\n        max_len, start_index = 1, 0\n        for i in range(n):\n            if dfs(i) > max_len:\n                max_len = dfs(i)\n                start_index = i\n\n        subset = []\n        while start_index != -1:\n            subset.append(nums[start_index])\n            start_index = dp[start_index][1]\n\n        return subset\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up) + Tracing",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def largestDivisibleSubset(self, nums: List[int]) -> List[int]:\n        nums.sort()\n        n = len(nums)\n        dp = [[1, -1] for _ in range(n)]  # dp[i] = [maxLen, prevIdx]\n\n        max_len, start_index = 1, 0\n\n        for i in range(n):\n            for j in range(i):\n                if nums[i] % nums[j] == 0 and dp[j][0] + 1 > dp[i][0]:\n                    dp[i][0] = dp[j][0] + 1\n                    dp[i][1] = j\n\n            if dp[i][0] > max_len:\n                max_len = dp[i][0]\n                start_index = i\n\n        subset = []\n        while start_index != -1:\n            subset.append(nums[start_index])\n            start_index = dp[start_index][1]\n        return subset\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[4,6,2,12]],"expected":[12,4,2],"hidden":false},
+    {"args":[[1,3,9,27]],"expected":[27,9,3,1],"hidden":false},
+    {"args":[[5,7]],"expected":[5],"hidden":false},
+    {"args":[[1]],"expected":[1],"hidden":true},
+    {"args":[[7]],"expected":[7],"hidden":true},
+    {"args":[[2,3]],"expected":[2],"hidden":true},
+    {"args":[[1,2,3]],"expected":[2,1],"hidden":true},
+    {"args":[[8,4,2,1]],"expected":[8,4,2,1],"hidden":true},
+    {"args":[[3,5,7,11]],"expected":[3],"hidden":true},
+    {"args":[[4,8,10,240]],"expected":[240,8,4],"hidden":true},
+    {"args":[[2,3,4,9,8]],"expected":[8,4,2],"hidden":true},
+    {"args":[[5,9,18,54,108,540,90,180,360,720]],"expected":[720,360,180,90,18,9],"hidden":true},
+    {"args":[[1,2000000000,1000000000]],"expected":[2000000000,1000000000,1],"hidden":true},
+    {"args":[[6,2,3,36,18,12]],"expected":[36,12,6,2],"hidden":true},
+    {"args":[[3,4,16,8]],"expected":[16,8,4],"hidden":true},
+    {"args":[[1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536,131072,262144,524288,1048576,2097152,4194304,8388608,16777216,33554432,67108864,134217728,268435456,536870912,1073741824]],"expected":[1073741824,536870912,268435456,134217728,67108864,33554432,16777216,8388608,4194304,2097152,1048576,524288,262144,131072,65536,32768,16384,8192,4096,2048,1024,512,256,128,64,32,16,8,4,2,1],"hidden":true},
+    {"args":[[5,19,28,26,25,3,9,4,16,15]],"expected":[9,3],"hidden":true},
+    {"args":[[61,49,27,13,63,4,50,56,1,58,35,30,14,41,75,3,66,42,70,72,57,25,44,68,28]],"expected":[56,28,4,1],"hidden":true},
+    {"args":[[186,8,136,57,196,113,127,142,60,89,192,174,197,118,75,6,107,143,165,26,48,162,76,31,86,129,109,130,172,49,78,73,151,128,173,101,168,9,123,63,104,184,45,94,141,96,23,195,131,28,42,134,182,95,126,199,121,12,79,148]],"expected":[192,96,48,12,6],"hidden":true},
+    {"args":[[1326,349,346,1029,465,26,1579,409,1106,1885,1762,1123,476,829,1053,705,1951,1736,1184,724,941,1864,552,1351,1989,1248,1961,1494,12,786,1605,1756,1681,1956,1815,1922,1517,1050,1658,265,1063,1593,1150,421,873,1946,115,986,1782,747,1168,1136,410,1928,1034,847,994,1666,731,849,709,4,1103,1107,1277,1611,1255,679,939,1229,58,1648,471,1302,363,1128,1197,371,1764,188,1636,1129,1633,1744,1673,1907,523,67,1724,1379,145,171,1778,35,928,30,1545,1548,576,512,551,225,1918,1280,379,706,595,143,343,327,1914,1081,345,1345,559,1328,1458,604,932,1439,660,1017,971,234,49,639,792,704,863,1631,386,530,223,520,1843,1496,1045,429,1241,885,1674,43,462,37,814,300,73,1473,329,913,1444,1037,1389,874,1116,1705,452,1292,1634,1424,1058,924,458,1073,1329,63,809,1383,1180,1646,658,1352,1293,1847,121,1511,612,258,435,1794,98,628,1910,1759,157,636,611,1524,325,853,1157,517,268,18,1149,1800,1742,78,1210,1679,446,1950,944,352,1696,1908,1952,1598,1442,1276,1043,77,775,411,711,203,422,1175,1381,887,1212,398,1009,214,1364,799,607,1033,1024,36,667,1254,824,577,38,322,412,1757,672,1662,1154,1603,277,695,880,437,546,1382,198,1716,777,1122,1985,1751,1408,1095,993,1573,1091,481,134,1486,83,174,273,348,342,1938,1755,549,1555,681,1230,1849,1723,1890,754,694,697,1877,597,482,1237,1597,1465,1002,278,1188,1919,1578,1777,657,81,833,150,779,1615,302,1697,257,699,235,1260,1204,1602,1788,1816,1169,1127,459,1160,168,547,748,606,1156,1745,1699,938,568,221,1612,94,1686,1995,1257,1374,1905,1921,1945,236,1618,82,385,491,1609,1202,1872,332,237,1839,1892,1395,495,326,1813,211,892,1695,1112,603,1692,519,1884,977,645,206,426,1336,651,1668,56,22,1801,1677,1488,1222,656,922,802,642,817,129,132,650,1232,934,229,513,441,1608,1266,1594,1651,1410,961,1356,729,531,376,1110,1643,630,408,505,739,167,1902,184,1543,918,186,1642,1177,1318,1763,466,800,629,85,671,383,649,1186,621,504,685,207,1115,1253,1587,1221,189,502,451,42,500,823,149,1731,1712,146,1973,154,45,1927,21,596,1538,736,1011,1704,316,1583,1027,1990,158,1790,1363,355,368,307,290,655,626,219,1453,1054,1233,602,259,424,291,1118,1480,66,648,1936,1377,1133,1529,1413,1957,365,613,1781,1101,324,100,1464,1368,507,518,1627,1397,915,881,1125,1622,1109,900,1102,929,23,811,1726,1797,529,995,50,1324,854,1693,39,128,1417,727,1713,284,1216,1701,1492,1637,1968,815,1685,822,353,1934,183,479,996,16,364,1083,1626,1026,1836,898,1406,1309,463,489,641,1014,1407,981,461,1460,845,691,1148,1252,1339,564,1500,450,99,147,1048,1322,756,1891,1451,418,1875,1824,1419,614,1132,762,339,1437,1438,952,1218,175,253,1242,1986,1170,773,362,320,514,1827,1805,1167,107,1466,1396,807,1305,713,787,1055,338,1582,84,1074,1599,1725,1288,1557,548,172,285,1264,1829,1689]],"expected":[504,168,84,12,4],"hidden":true},
+    {"args":[[466679,892309,969208,252698,892341,400928,985660,841706,947312,453953,416538,172759,954294,341279,459413,132468,652638,953036,511671,222315,124978,452211,629859,559998,428055,953468,123828,692596,309830,291162,260275,397254,785990,586548,4205,199062,554030,460088,607214,22058,32306,658011,635048,254008,875911,273047,216643,181250,298617,155621,568686,210186,286499,326251,614192,794214,263071,872789,716732,468082,829520,903078,847937,896628,176141,571871,374296,514652,440368,897266,127718,806427,219096,598261,921626,401875,214773,297847,849937,113394,947933,846778,25325,123808,596965,783566,13859,571776,310813,706651,798037,759502,680930,143231,78837,524679,391883,600393,844607,326372,458407,527469,710163,374153,795462,554063,339413,887,129921,463802,752845,471391,367226,319607,565494,418806,355852,821128,766651,716612,599174,516215,118591,679131,962398,395900,400962,213821,583941,4065,291108,666406,627222,757375,924492,774443,869713,763764,535782,208542,968161,484004,630020,875136,542024,428833,983017,780803,746723,320170,737037,178587,471219,650154,701332,556749,206950,376883,551752,3692,711511,408068,607490,446558,424939,352334,903083,651822,612819,769479,733484,941528,785147,71038,516637,781996,259662,671463,680260,305018,660264,21787,426771,756323,659831,163668,664518,816693,982641,416619,820485,283388,887378,186806,804783,76980,854933,813778,634875,10622,366426,956995,277437,837077,742414,431113,916396,718310,570686,318421,159458,484518,873439,271951,508082,177863,489794,535118,47594,283977,535070,103423,780926,619328,443127,73144,372432,70255,688752,463979,20702,172113,531801,744746,992088,169480,723988,97575,421449,666867,722374,289194,634384,319191,219038,553747,217799,248759,929066,350169,282141,71886,78524,733161,871030,954562,548614,690788,386096,490669,536368,584741,772514,52160,176743,311299,684792,770795,748094,854595,583264,282866,373139,639283,775785,243391,411630,588299,419134,180737,507118,828133,272130,908821,640054,345658,750837,233119,271339,639581,741020,256093,884782,692943,32019,893149,943084,910618,652690,422157,10368,20736,13824,41472]],"expected":[41472,20736,10368],"hidden":true}
+  ]
+}

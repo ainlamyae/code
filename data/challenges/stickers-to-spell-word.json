@@ -1,0 +1,89 @@
+{
+  "id": 691,
+  "title": "Stickers to Spell Word",
+  "difficulty": "Hard",
+  "description": [
+    "You have several kinds of stickers. Each kind shows one lowercase word, listed in `stickers`, and you own an unlimited supply of every kind.",
+    "You may cut a sticker into its single letters and use any of them, in any order. Leftover letters are simply thrown away.",
+    "Return the smallest number of stickers needed to lay out the word `target`. If some letter of `target` cannot be obtained at all, return `-1`."
+  ],
+  "examples": [
+    {
+      "input": "stickers = [\"star\",\"moon\"], target = \"room\"",
+      "output": "2",
+      "explanation": "One `moon` gives `o`, `o` and `m`; one `star` gives `r`."
+    },
+    {
+      "input": "stickers = [\"ab\",\"bc\"], target = \"abcd\"",
+      "output": "-1",
+      "explanation": "No sticker contains the letter `d`."
+    },
+    {
+      "input": "stickers = [\"abc\"], target = \"aabbb\"",
+      "output": "3",
+      "explanation": "Each sticker holds a single `b`, and three are needed."
+    }
+  ],
+  "constraints": [
+    "`1 <= stickers.length <= 50`",
+    "`1 <= stickers[i].length <= 10`",
+    "`1 <= target.length <= 15`",
+    "`stickers[i]` and `target` consist of lowercase English letters."
+  ],
+  "function": "minStickers",
+  "params": [
+    "stickers",
+    "target"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def minStickers(self, stickers: List[str], target: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The order of the letters plays no role, only which letters are still missing.",
+    "Think of the missing letters as a state. Using a sticker moves you to a smaller state, and different orders lead to the same state, so store results.",
+    "To avoid trying the same set of stickers in many orders, always use next a sticker that contains the first missing letter."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top-Down) - I",
+      "time": "O(m * k *2^n)",
+      "space": "O(m * k + 2^n)",
+      "code": "class Solution:\n    def minStickers(self, stickers: List[str], target: str) -> int:\n        stickCount = []\n        for s in stickers:\n            stickCount.append({})\n            for c in s:\n                stickCount[-1][c] = 1 + stickCount[-1].get(c, 0)\n\n        dp = {}\n\n        def dfs(t, stick):\n            if t in dp:\n                return dp[t]\n            res = 1 if stick else 0\n            remainT = \"\"\n            for c in t:\n                if c in stick and stick[c] > 0:\n                    stick[c] -= 1\n                else:\n                    remainT += c\n            if remainT:\n                used = float(\"inf\")\n                for s in stickCount:\n                    if remainT[0] not in s:\n                        continue\n                    used = min(used, dfs(remainT, s.copy()))\n                dp[remainT] = used\n                res += used\n            return res\n\n        res = dfs(target, {})\n        return res if res != float(\"inf\") else -1\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down) - II",
+      "time": "O(m * k *2^n)",
+      "space": "O(m * k + 2^n)",
+      "code": "class Solution:\n    def minStickers(self, stickers: List[str], target: str) -> int:\n        tmp = [c for c in target]\n        target = ''.join(sorted(tmp))\n        stickCount = []\n        for s in stickers:\n            stickCount.append(Counter(s))\n\n        dp = {}\n        dp[\"\"] = 0\n\n        def dfs(t):\n            if t in dp:\n                return dp[t]\n\n            tarMp = Counter(t)\n            res = float(\"inf\")\n            for s in stickCount:\n                if t[0] not in s:\n                    continue\n                remainT = []\n                for c in tarMp:\n                    if tarMp[c] > s[c]:\n                        remainT.extend([c] * (tarMp[c] - s[c]))\n\n                remainT = ''.join(sorted(remainT))\n                res = min(res, 1 + dfs(remainT))\n\n            dp[t] = res\n            return res\n\n        ans = dfs(target)\n        return -1 if ans == float(\"inf\") else ans\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n * m * k *2^n)",
+      "space": "O(2^n)",
+      "code": "class Solution:\n    def minStickers(self, stickers: List[str], target: str) -> int:\n        n = len(target)\n        N = 1 << n\n        dp = [-1] * N\n        dp[0] = 0\n\n        for t in range(N):\n            if dp[t] == -1:\n                continue\n            for s in stickers:\n                nextT = t\n                for c in s:\n                    for i in range(n):\n                        if target[i] == c and not ((nextT >> i) & 1):\n                            nextT |= 1 << i\n                            break\n                if dp[nextT] == -1 or dp[nextT] > dp[t] + 1:\n                    dp[nextT] = dp[t] + 1\n        return dp[N - 1]\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["star","moon"],"room"],"expected":2,"hidden":false},
+    {"args":[["ab","bc"],"abcd"],"expected":-1,"hidden":false},
+    {"args":[["abc"],"aabbb"],"expected":3,"hidden":false},
+    {"args":[["a"],"a"],"expected":1,"hidden":true},
+    {"args":[["a"],"b"],"expected":-1,"hidden":true},
+    {"args":[["b"],"bbbbb"],"expected":5,"hidden":true},
+    {"args":[["with","example","science"],"thehat"],"expected":3,"hidden":true},
+    {"args":[["notice","possible"],"basicbasic"],"expected":-1,"hidden":true},
+    {"args":[["ab","ab"],"aabb"],"expected":2,"hidden":true},
+    {"args":[["abcdefghij"],"jihgfedcba"],"expected":1,"hidden":true},
+    {"args":[["aab","abb"],"aaabbb"],"expected":2,"hidden":true},
+    {"args":[["ab","bc","ca"],"abc"],"expected":2,"hidden":true},
+    {"args":[["ab","ac","bcd","dd"],"aabbccdd"],"expected":4,"hidden":true},
+    {"args":[["zz","z"],"zzzzz"],"expected":3,"hidden":true},
+    {"args":[["x","y"],"xyw"],"expected":-1,"hidden":true},
+    {"args":[["aaa","aabb","cc","abc"],"aaabbbccc"],"expected":3,"hidden":true},
+    {"args":[["garden","window","planet","silver","bridge","castle","forest","yellow","market","people"],"wonderful"],"expected":-1,"hidden":true},
+    {"args":[["garden","window","planet","silver","bridge","castle","forest","yellow","market","people"],"breakfast"],"expected":4,"hidden":true},
+    {"args":[["garden","window","planet","silver","bridge","castle","forest","yellow","market","people"],"mysterious"],"expected":-1,"hidden":true},
+    {"args":[["garden","window","planet","silver","bridge","castle","forest","yellow","market","people"],"blackboard"],"expected":5,"hidden":true},
+    {"args":[["cbeb","hhhg","dbha","ggah","edbf","aaaa","gdga","dhhd","fddh","eagb","cebf","gdee"],"abcdefghabcde"],"expected":4,"hidden":true},
+    {"args":[["ab","cd","ef","gh"],"aabbccddeeffg"],"expected":7,"hidden":true}
+  ]
+}

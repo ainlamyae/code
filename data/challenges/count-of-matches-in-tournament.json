@@ -1,0 +1,79 @@
+{
+  "id": 1688,
+  "title": "Count of Matches in Tournament",
+  "difficulty": "Easy",
+  "description": [
+    "A knockout tournament starts with `n` teams and is played in rounds until one team is left:",
+    "- With an even number of teams, all of them are paired. If there are `t` teams, `t / 2` matches are played and `t / 2` teams stay in.\n- With an odd number, one team moves on without playing and the others are paired. There are `(t - 1) / 2` matches and `(t - 1) / 2 + 1` teams stay in.",
+    "Return the total number of matches played until the winner is known."
+  ],
+  "examples": [
+    {
+      "input": "n = 6",
+      "output": "5",
+      "explanation": "Three matches leave 3 teams, one match leaves 2, and the final is the fifth match."
+    },
+    {
+      "input": "n = 11",
+      "output": "10",
+      "explanation": "The rounds have 5, 3, 1 and 1 matches, with 6, 3, 2 and 1 teams left after them."
+    },
+    {
+      "input": "n = 1",
+      "output": "0",
+      "explanation": "A single team has already won."
+    }
+  ],
+  "constraints": [
+    "`1 <= n <= 200`"
+  ],
+  "function": "numberOfMatches",
+  "params": [
+    "n"
+  ],
+  "starterCode": "class Solution:\n    def numberOfMatches(self, n: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "You can follow the rounds directly: count the matches, then update the number of teams.",
+    "How many teams does a single match eliminate?",
+    "How many teams must be eliminated before one remains?"
+  ],
+  "solutions": [
+    {
+      "name": "Simulation",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def numberOfMatches(self, n: int) -> int:\n        res = 0\n\n        while n > 1:\n            res += n // 2\n            n = (n + 1) // 2\n\n        return res\n"
+    },
+    {
+      "name": "Math",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def numberOfMatches(self, n: int) -> int:\n        return n - 1\n"
+    }
+  ],
+  "testcases": [
+    {"args":[6],"expected":5,"hidden":false},
+    {"args":[11],"expected":10,"hidden":false},
+    {"args":[1],"expected":0,"hidden":false},
+    {"args":[2],"expected":1,"hidden":true},
+    {"args":[3],"expected":2,"hidden":true},
+    {"args":[4],"expected":3,"hidden":true},
+    {"args":[5],"expected":4,"hidden":true},
+    {"args":[7],"expected":6,"hidden":true},
+    {"args":[8],"expected":7,"hidden":true},
+    {"args":[9],"expected":8,"hidden":true},
+    {"args":[14],"expected":13,"hidden":true},
+    {"args":[16],"expected":15,"hidden":true},
+    {"args":[17],"expected":16,"hidden":true},
+    {"args":[31],"expected":30,"hidden":true},
+    {"args":[33],"expected":32,"hidden":true},
+    {"args":[64],"expected":63,"hidden":true},
+    {"args":[99],"expected":98,"hidden":true},
+    {"args":[100],"expected":99,"hidden":true},
+    {"args":[127],"expected":126,"hidden":true},
+    {"args":[128],"expected":127,"hidden":true},
+    {"args":[199],"expected":198,"hidden":true},
+    {"args":[200],"expected":199,"hidden":true}
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "id": 1652,
+  "title": "Defuse the Bomb",
+  "difficulty": "Easy",
+  "description": [
+    "You are given an array `code` of `n` integers arranged in a **circle**: after the last element comes the first again, and before the first comes the last. An integer `k` is the key.",
+    "Build a new array of the same length in which position `i` holds:",
+    "- the sum of the `k` elements that follow `code[i]`, if `k > 0`;\n- the sum of the `|k|` elements that come before `code[i]`, if `k < 0`;\n- `0`, if `k == 0`.",
+    "All positions are replaced at the same moment, so every sum uses the original values. `code[i]` itself is never part of its own sum. Return the new array."
+  ],
+  "examples": [
+    {
+      "input": "code = [3,1,8,2], k = 2",
+      "output": "[9,10,5,4]",
+      "explanation": "The sums are 1 + 8, 8 + 2, 2 + 3 and 3 + 1. The last two run past the end and go on at the front."
+    },
+    {
+      "input": "code = [4,7,2], k = -1",
+      "output": "[2,4,7]",
+      "explanation": "Each element becomes the one before it, and the first takes the last."
+    },
+    {
+      "input": "code = [6,5], k = 0",
+      "output": "[0,0]",
+      "explanation": "With the key `0` everything becomes zero."
+    }
+  ],
+  "constraints": [
+    "`n == code.length`",
+    "`1 <= n <= 100`",
+    "`1 <= code[i] <= 100`",
+    "`-(n - 1) <= k <= n - 1`"
+  ],
+  "function": "decrypt",
+  "params": [
+    "code",
+    "k"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def decrypt(self, code: List[int], k: int) -> List[int]:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Indices modulo `n` take care of the circle.",
+    "The sums for neighbouring positions cover almost the same elements, so one can be derived from the other.",
+    "For a positive key start with the window `1..k`, for a negative one with the last `|k|` positions. Then move the window together with `i`."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n * |k|)",
+      "space": "O(1) extra space; O(n) space for the output array",
+      "code": "class Solution:\n    def decrypt(self, code: List[int], k: int) -> List[int]:\n        n = len(code)\n        res = [0] * n\n        for i in range(n):\n            if k > 0:\n                for j in range(1, k + 1):\n                    res[i] += code[(i + j) % n]\n            else:\n                for j in range(1, -k + 1):\n                    res[i] += code[(i - j + n) % n]\n        return res\n"
+    },
+    {
+      "name": "Prefix Sum",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def decrypt(self, code: List[int], k: int) -> List[int]:\n        n = len(code)\n        res = [0] * n\n        if k == 0:\n            return res\n\n        prefix = [0] * (2 * n + 1)\n        for i in range(2 * n):\n            prefix[i + 1] = prefix[i] + code[i % n]\n\n        for i in range(n):\n            if k > 0:\n                res[i] = prefix[i + k + 1] - prefix[i + 1]\n            else:\n                res[i] = prefix[i + n] - prefix[i + n + k]\n        return res\n"
+    },
+    {
+      "name": "Sliding Window",
+      "time": "O(n)",
+      "space": "O(1) extra space; O(n) space for the output array",
+      "code": "class Solution:\n    def decrypt(self, code: List[int], k: int) -> List[int]:\n        n = len(code)\n        res = [0] * n\n        if k == 0:\n            return res\n\n        l, r = (1, k) if k > 0 else (n + k, n - 1)\n        total = 0\n        for i in range(l, r + 1):\n            total += code[i]\n\n        for i in range(n):\n            res[i] = total\n            total -= code[l % n]\n            l += 1\n            r += 1\n            total += code[r % n]\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[3,1,8,2],2],"expected":[9,10,5,4],"hidden":false},
+    {"args":[[4,7,2],-1],"expected":[2,4,7],"hidden":false},
+    {"args":[[6,5],0],"expected":[0,0],"hidden":false},
+    {"args":[[9],0],"expected":[0],"hidden":true},
+    {"args":[[1,2],1],"expected":[2,1],"hidden":true},
+    {"args":[[1,2],-1],"expected":[2,1],"hidden":true},
+    {"args":[[5,7,1,4],3],"expected":[12,10,16,13],"hidden":true},
+    {"args":[[2,4,9,3],-2],"expected":[12,5,6,13],"hidden":true},
+    {"args":[[1,2,3,4],0],"expected":[0,0,0,0],"hidden":true},
+    {"args":[[5,7,1,4],-3],"expected":[12,10,16,13],"hidden":true},
+    {"args":[[10,10,10],2],"expected":[20,20,20],"hidden":true},
+    {"args":[[1,100,1,100,1],2],"expected":[101,101,101,2,101],"hidden":true},
+    {"args":[[1,2,3,4,5,6],-4],"expected":[18,16,14,12,10,14],"hidden":true},
+    {"args":[[18,73,98,9,33,16,64,98],5],"expected":[229,220,220,229,269,351,296,231],"hidden":true},
+    {"args":[[58,61,84,49,27,13,63,4,50,56,78,98],-7],"expected":[362,407,405,485,484,455,390,355,301,290,262,291],"hidden":true},
+    {"args":[[99,1,90,58,35,93,30,76,14,41,4,3,4,84,70,2,49,88,28,55,93,4,68,29,98,57,64,71,30,45],11],"expected":[445,448,442,454,421,377,435,387,428,480,480,545,570,584,571,633,655,597,614,658,566,652,642,648,643,616,628,571,582,541],"hidden":true},
+    {"args":[[30,87,29,98,59,38,3,54,72,83,13,24,81,93,38,16,96,43,93,92,65,55,65,86,25,39,37,76,64,65,51,76,5,62,32,96,52,54,86,23,47,71,90,100,87,95,48,12,57,85,66,14,100,21,67,51,48,63,94,4],-1],"expected":[4,30,87,29,98,59,38,3,54,72,83,13,24,81,93,38,16,96,43,93,92,65,55,65,86,25,39,37,76,64,65,51,76,5,62,32,96,52,54,86,23,47,71,90,100,87,95,48,12,57,85,66,14,100,21,67,51,48,63,94],"hidden":true},
+    {"args":[[61,6,40,91,79,76,75,51,83,22,22,65,30,2,99,26,70,71,30,52,66,45,74,46,59,35,85,71,78,94,1,50,95,66,17,67,100,72,27,55,8,62,47,73,71,26,65,53,63,46,54,45,1,69,70,80,79,43,59,77,4,30,82,23,71,75,24,12,71,33,5,87,10,11,3,58,2,97,97,36,32,35,15,80,24,45,38,9,22,21,33,68,22,85,35,83,92,38,59,90],99],"expected":[5041,5096,5062,5011,5023,5026,5027,5051,5019,5080,5080,5037,5072,5100,5003,5076,5032,5031,5072,5050,5036,5057,5028,5056,5043,5067,5017,5031,5024,5008,5101,5052,5007,5036,5085,5035,5002,5030,5075,5047,5094,5040,5055,5029,5031,5076,5037,5049,5039,5056,5048,5057,5101,5033,5032,5022,5023,5059,5043,5025,5098,5072,5020,5079,5031,5027,5078,5090,5031,5069,5097,5015,5092,5091,5099,5044,5100,5005,5005,5066,5070,5067,5087,5022,5078,5057,5064,5093,5080,5081,5069,5034,5080,5017,5067,5019,5010,5064,5043,5012],"hidden":true},
+    {"args":[[42,64,61,15,4,40,50,44,54,25,34,14,33,94,66,27,78,56,3,29,3,51,19,5,93,21,58,91,65,87,55,70,29,81,89,67,58,29,68,84,4,51,87,74,42,85,81,55,8,95,39,17,28,7,40,10,10,40,39,96,21,54,73,33,17,2,72,5,76,28,73,59,22,100,91,80,66,5,49,26,45,13,27,74,87,56,76,25,64,14,86,50,38,65,64,3,42,79,52,37],-99],"expected":[4771,4749,4752,4798,4809,4773,4763,4769,4759,4788,4779,4799,4780,4719,4747,4786,4735,4757,4810,4784,4810,4762,4794,4808,4720,4792,4755,4722,4748,4726,4758,4743,4784,4732,4724,4746,4755,4784,4745,4729,4809,4762,4726,4739,4771,4728,4732,4758,4805,4718,4774,4796,4785,4806,4773,4803,4803,4773,4774,4717,4792,4759,4740,4780,4796,4811,4741,4808,4737,4785,4740,4754,4791,4713,4722,4733,4747,4808,4764,4787,4768,4800,4786,4739,4726,4757,4737,4788,4749,4799,4727,4763,4775,4748,4749,4810,4771,4734,4761,4776],"hidden":true},
+    {"args":[[3,21,26,42,73,18,44,55,28,35,87,13,49,71,45,88,69,63,99,69,31,9,93,6,11,18,22,22,69,28,35,98,43,77,65,33,48,44,44,15,38,31,78,100,92,63,18,75,71,99,14,42,6,53,10,49,19,17,44,15,79,76,49,10,74,71,29,73,11,35,47,38,73,69,15,59,36,14,6,38,2,79,86,2,12,53,15,6,25,31,76,54,21,15,58,22,88,31,21,96],-40],"expected":[1695,1619,1564,1541,1573,1572,1519,1534,1516,1533,1533,1573,1548,1524,1526,1556,1585,1618,1667,1760,1791,1820,1750,1757,1761,1760,1725,1732,1748,1792,1789,1748,1792,1814,1876,1883,1894,1854,1867,1890,1809,1844,1854,1906,1964,1983,2028,2002,2022,2065,2129,2056,2085,2042,2024,1989,1950,1900,1854,1799,1745,1793,1860,1816,1820,1883,1936,1943,1994,1936,1943,1955,1895,1925,1917,1867,1893,1881,1851,1813,1836,1800,1848,1856,1758,1678,1668,1665,1596,1550,1482,1544,1556,1571,1533,1581,1554,1623,1637,1614],"hidden":true}
+  ]
+}

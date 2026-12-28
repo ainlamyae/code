@@ -1,0 +1,82 @@
+{
+  "id": 876,
+  "title": "Middle of the Linked List",
+  "difficulty": "Easy",
+  "description": [
+    "Return the middle node of the linked list that starts at `head`. When the number of nodes is even there are two middle nodes; return the second of them.",
+    "You return the node itself, not its value. The tests show the returned node as the list that starts there."
+  ],
+  "examples": [
+    {
+      "input": "head = [8,3,5]",
+      "output": "[3,5]",
+      "explanation": "The middle one of three nodes holds `3`, and `5` follows it."
+    },
+    {
+      "input": "head = [8,3,5,1]",
+      "output": "[5,1]",
+      "explanation": "`3` and `5` are both in the middle, so the second one, `5`, is returned."
+    }
+  ],
+  "constraints": [
+    "The list has between `1` and `100` nodes.",
+    "`1 <= Node.val <= 100`"
+  ],
+  "function": "middleNode",
+  "params": [
+    "head"
+  ],
+  "types": {
+    "args": [
+      "ListNode"
+    ],
+    "return": "ListNode"
+  },
+  "starterCode": "from typing import Optional\n\n\n# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def middleNode(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "If you knew the length of the list, how many steps would you take from the head?",
+    "It also works in a single pass with two pointers of different speed.",
+    "When a pointer that takes two steps at a time reaches the end, one that takes single steps is halfway."
+  ],
+  "solutions": [
+    {
+      "name": "Convert To Array",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def middleNode(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        cur = head\n        arr = []\n        while cur:\n            arr.append(cur)\n            cur = cur.next\n        return arr[len(arr) // 2]\n"
+    },
+    {
+      "name": "Find Length of the List",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def middleNode(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        n, cur = 0, head\n        while cur:\n            cur = cur.next\n            n += 1\n\n        n //= 2\n        cur = head\n        while n:\n            n -= 1\n            cur = cur.next\n        return cur\n"
+    },
+    {
+      "name": "Fast & Slow Pointers",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "# Definition for singly-linked list.\n# class ListNode:\n#     def __init__(self, val=0, next=None):\n#         self.val = val\n#         self.next = next\nclass Solution:\n    def middleNode(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        slow, fast = head, head\n\n        while fast and fast.next:\n            slow = slow.next\n            fast = fast.next.next\n        return slow\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[8,3,5]],"expected":[3,5],"hidden":false},
+    {"args":[[8,3,5,1]],"expected":[5,1],"hidden":false},
+    {"args":[[1]],"expected":[1],"hidden":true},
+    {"args":[[1,2]],"expected":[2],"hidden":true},
+    {"args":[[2,1]],"expected":[1],"hidden":true},
+    {"args":[[1,2,3,4,5]],"expected":[3,4,5],"hidden":true},
+    {"args":[[1,2,3,4,5,6]],"expected":[4,5,6],"hidden":true},
+    {"args":[[7,7,7,7]],"expected":[7,7],"hidden":true},
+    {"args":[[7,7,7,7,7]],"expected":[7,7,7],"hidden":true},
+    {"args":[[100,1,100]],"expected":[1,100],"hidden":true},
+    {"args":[[18,73,98,9,33,16,64]],"expected":[9,33,16,64],"hidden":true},
+    {"args":[[98,58,61,84,49,27,13,63]],"expected":[49,27,13,63],"hidden":true},
+    {"args":[[4,50,56,78,98,99,1,90,58,35,93,30,76,14,41]],"expected":[90,58,35,93,30,76,14,41],"hidden":true},
+    {"args":[[4,3,4,84,70,2,49,88,28,55,93,4,68,29,98,57]],"expected":[28,55,93,4,68,29,98,57],"hidden":true},
+    {"args":[[64,71,30,45,30,87,29,98,59,38,3,54,72,83,13,24,81,93,38,16,96,43,93,92,65,55,65,86,25,39,37]],"expected":[24,81,93,38,16,96,43,93,92,65,55,65,86,25,39,37],"hidden":true},
+    {"args":[[76,64,65,51,76,5,62,32,96,52,54,86,23,47,71,90,100,87,95,48,12,57,85,66,14,100,21,67,51,48,63,94,4,61,6,40,91,79,76,75,51,83,22,22,65,30,2,99,26,70,71,30,52,66,45,74,46,59,35,85,71,78,94,1]],"expected":[4,61,6,40,91,79,76,75,51,83,22,22,65,30,2,99,26,70,71,30,52,66,45,74,46,59,35,85,71,78,94,1],"hidden":true},
+    {"args":[[50,95,66,17,67,100,72,27,55,8,62,47,73,71,26,65,53,63,46,54,45,1,69,70,80,79,43,59,77,4,30,82,23,71,75,24,12,71,33,5,87,10,11,3,58,2,97,97,36,32,35,15,80,24,45,38,9,22,21,33,68,22,85,35,83,92,38,59,90,42,64,61,15,4,40,50,44,54,25,34,14,33,94,66,27,78,56,3,29,3,51,19,5,93,21,58,91,65,87]],"expected":[32,35,15,80,24,45,38,9,22,21,33,68,22,85,35,83,92,38,59,90,42,64,61,15,4,40,50,44,54,25,34,14,33,94,66,27,78,56,3,29,3,51,19,5,93,21,58,91,65,87],"hidden":true},
+    {"args":[[55,70,29,81,89,67,58,29,68,84,4,51,87,74,42,85,81,55,8,95,39,17,28,7,40,10,10,40,39,96,21,54,73,33,17,2,72,5,76,28,73,59,22,100,91,80,66,5,49,26,45,13,27,74,87,56,76,25,64,14,86,50,38,65,64,3,42,79,52,37,3,21,26,42,73,18,44,55,28,35,87,13,49,71,45,88,69,63,99,69,31,9,93,6,11,18,22,22,69,28]],"expected":[45,13,27,74,87,56,76,25,64,14,86,50,38,65,64,3,42,79,52,37,3,21,26,42,73,18,44,55,28,35,87,13,49,71,45,88,69,63,99,69,31,9,93,6,11,18,22,22,69,28],"hidden":true}
+  ]
+}

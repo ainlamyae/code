@@ -1,0 +1,88 @@
+{
+  "id": 2331,
+  "title": "Evaluate Boolean Binary Tree",
+  "difficulty": "Easy",
+  "description": [
+    "A binary tree describes a logical expression. Each node has either two children or none.",
+    "- A leaf holds `0`, which stands for `false`, or `1`, which stands for `true`.\n- Every other node holds an operator: `2` means OR and `3` means AND.",
+    "The value of a leaf is what it stands for. The value of an operator node is the result of applying its operator to the values of its two children. Given the `root`, return the value of the whole tree as `true` or `false`."
+  ],
+  "examples": [
+    {
+      "input": "root = [3,2,1,0,1]",
+      "output": "true",
+      "explanation": "The left child is `0 OR 1`, which is true, and `true AND true` is true."
+    },
+    {
+      "input": "root = [2,3,0,1,0]",
+      "output": "false",
+      "explanation": "`1 AND 0` is false, and `false OR false` is false."
+    },
+    {
+      "input": "root = [1]",
+      "output": "true",
+      "explanation": "The tree is a single leaf that stands for true."
+    }
+  ],
+  "constraints": [
+    "The tree has between `1` and `1000` nodes.",
+    "`0 <= Node.val <= 3`",
+    "Every node has either `0` or `2` children.",
+    "Leaves hold `0` or `1`; all other nodes hold `2` or `3`."
+  ],
+  "function": "evaluateTree",
+  "params": [
+    "root"
+  ],
+  "types": {
+    "args": [
+      "TreeNode"
+    ]
+  },
+  "starterCode": "from typing import Optional\n\n\n# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def evaluateTree(self, root: Optional[TreeNode]) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "A node can be evaluated as soon as both of its children are known.",
+    "Recursion fits: a leaf gives its own value, any other node combines the results of its two subtrees.",
+    "Without recursion, use a stack and process a node a second time after its children."
+  ],
+  "solutions": [
+    {
+      "name": "Depth First Search",
+      "time": "O(n)",
+      "space": "O(n) for recursion stack",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def evaluateTree(self, root: Optional[TreeNode]) -> bool:\n        if not root.left:\n            return root.val == 1\n\n        if root.val == 2:\n            return self.evaluateTree(root.left) or self.evaluateTree(root.right)\n\n        if root.val == 3:\n            return self.evaluateTree(root.left) and self.evaluateTree(root.right)\n"
+    },
+    {
+      "name": "Iterative DFS",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def evaluateTree(self, root: Optional[TreeNode]) -> bool:\n        stack = [root]\n        value = {} # map (node -> value)\n\n        while stack:\n            node = stack.pop()\n\n            if not node.left:\n                value[node] = node.val == 1\n            elif node.left in value:\n                if node.val == 2:\n                    value[node] = value[node.left] or value[node.right]\n                if node.val == 3:\n                    value[node] = value[node.left] and value[node.right]\n            else:\n                stack.extend([node, node.left, node.right])\n\n        return value[root]\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[3,2,1,0,1]],"expected":true,"hidden":false},
+    {"args":[[2,3,0,1,0]],"expected":false,"hidden":false},
+    {"args":[[1]],"expected":true,"hidden":false},
+    {"args":[[0]],"expected":false,"hidden":true},
+    {"args":[[2,0,0]],"expected":false,"hidden":true},
+    {"args":[[2,0,1]],"expected":true,"hidden":true},
+    {"args":[[2,1,0]],"expected":true,"hidden":true},
+    {"args":[[3,1,1]],"expected":true,"hidden":true},
+    {"args":[[3,1,0]],"expected":false,"hidden":true},
+    {"args":[[3,0,1]],"expected":false,"hidden":true},
+    {"args":[[3,2,2,0,0,1,1]],"expected":false,"hidden":true},
+    {"args":[[2,3,3,1,1,0,0]],"expected":true,"hidden":true},
+    {"args":[[2,1,3,null,null,0,1]],"expected":true,"hidden":true},
+    {"args":[[2,1,2,null,null,3,2,1,0,0,1]],"expected":true,"hidden":true},
+    {"args":[[3,2,1,3,0,null,null,2,1,null,null,1,2,null,null,null,null,0,0]],"expected":true,"hidden":true},
+    {"args":[[2,2,2,3,0,0,1,2,1,null,null,null,null,null,null,2,0,null,null,1,1]],"expected":true,"hidden":true},
+    {"args":[[3,3,3,3,2,2,2,0,1,1,0,2,1,0,1,null,null,null,null,null,null,null,null,1,1]],"expected":false,"hidden":true},
+    {"args":[[3,2,3,0,2,3,2,null,null,1,1,2,1,3,1,null,null,null,null,2,1,null,null,3,1,null,null,1,0,null,null,1,0]],"expected":true,"hidden":true},
+    {"args":[[2,2,3,2,2,2,2,1,2,1,3,3,2,3,2,null,null,2,1,null,null,0,0,3,1,2,2,1,0,1,1,0,3,null,null,null,null,null,null,3,3,null,null,0,0,0,0,null,null,null,null,null,null,null,null,null,null,1,0,0,1,1,0]],"expected":true,"hidden":true},
+    {"args":[[2,3,3,2,2,0,3,1,2,2,3,null,null,1,0,null,null,2,1,3,0,3,0,null,null,null,null,3,2,null,null,3,3,null,null,3,3,null,null,1,3,3,0,1,3,3,3,3,3,1,0,null,null,0,0,0,3,null,null,null,null,2,2,2,2,2,2,0,1,1,0,null,null,null,null,null,null,null,null,null,null,1,0,2,3,0,2,2,2,2,0,0,1,1,2,null,null,null,null,null,null,null,null,null,null,null,null,0,1,1,2,null,null,0,2,2,1,2,1,1,3,null,null,null,null,null,null,null,null,2,3,null,null,null,null,null,null,1,1,null,null,1,1,1,0,null,null,1,0,null,null,null,null,2,2,1,1,3,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,0,0,0,null,null,null,null,3,0,null,null,null,null,null,null,null,null,null,null,0,1]],"expected":true,"hidden":true},
+    {"args":[[3,3,2,3,2,2,3,0,1,3,2,2,2,3,2,null,null,null,null,1,0,0,0,2,3,3,3,2,3,2,2,null,null,null,null,null,null,null,null,1,1,2,2,2,2,2,3,1,2,2,2,2,3,1,3,null,null,null,null,1,2,2,1,0,3,1,0,3,1,0,3,null,null,1,3,1,2,0,1,0,1,2,1,null,null,1,3,null,null,0,2,0,0,null,null,null,null,1,3,null,null,null,null,2,2,null,null,null,null,1,0,null,null,1,0,null,null,1,3,null,null,null,null,null,null,null,null,1,0,null,null,null,null,1,0,null,null,1,1,null,null,null,null,null,null,1,1,1,2,0,0,null,null,null,null,null,null,null,null,null,null,0,3,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,0,null,null,null,null,null,null,1,1,1,3,null,null,null,null,null,null,null,null,1,0]],"expected":false,"hidden":true},
+    {"args":[[2,3,3,2,3,0,3,2,1,2,2,null,null,3,2,2,3,null,null,3,2,3,2,3,3,3,3,1,2,0,1,3,3,2,2,3,1,2,2,3,1,2,2,2,3,2,2,null,null,1,1,null,null,null,null,0,2,3,3,3,3,3,1,2,2,null,null,3,2,2,3,3,2,null,null,0,0,0,3,2,3,2,3,1,0,0,2,null,null,null,null,null,null,2,1,3,3,1,2,3,3,0,2,0,1,null,null,3,3,2,2,3,3,3,0,3,2,2,2,2,2,3,3,null,null,null,null,null,null,3,2,1,1,0,1,1,0,2,3,null,null,null,null,null,null,2,2,2,2,null,null,1,3,3,0,null,null,1,0,1,3,1,0,null,null,1,3,null,null,null,null,3,3,2,1,1,1,2,2,3,2,2,0,1,0,null,null,1,2,3,3,0,3,2,0,2,1,0,2,1,2,3,3,1,2,2,2,null,null,null,null,null,null,null,null,null,null,null,null,3,2,3,3,1,1,1,2,1,3,1,1,null,null,2,3,0,1,null,null,null,null,null,null,null,null,2,0,null,null,null,null,null,null,0,0,1,0,2,2,0,3,null,null,null,null,null,null,0,0,3,1,3,0,3,2,2,3,null,null,null,null,null,null,null,null,3,2,2,3,3,3,null,null,2,0,3,3,null,null,2,1,null,null,null,null,3,3,null,null,0,3,1,1,0,1,null,null,0,1,3,0,2,1,0,1,1,2,3,0,2,1,null,null,null,null,null,null,0,3,null,null,1,1,null,null,null,null,0,1,2,0,null,null,null,null,0,1,null,null,null,null,null,null,null,null,null,null,1,1,2,0,null,null,3,0,null,null,null,null,3,2,null,null,3,0,null,null,3,3,2,0,3,0,3,0,1,2,2,2,1,1,3,3,3,1,3,0,1,2,null,null,3,0,3,0,2,1,null,null,1,1,1,1,null,null,0,1,null,null,null,null,null,null,null,null,null,null,null,null,0,3,null,null,1,1,null,null,null,null,null,null,null,null,0,0,3,3,null,null,1,2,null,null,null,null,3,0,null,null,null,null,null,null,null,null,0,1,null,null,null,null,null,null,null,null,null,null,0,1,null,null,0,0,null,null,0,0,0,1,0,0,null,null,1,2,2,2,0,0,null,null,3,2,null,null,3,3,null,null,null,null,2,3,2,1,2,1,null,null,null,null,3,0,1,0,3,0,null,null,3,0,null,null,null,null,3,2,1,2,null,null,1,3,null,null,0,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,3,null,null,null,null,null,null,null,null,1,1,1,0,null,null,1,1,3,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,2,1,1,0,0,null,null,null,null,0,0,1,1,1,0,0,2,1,0,0,1,3,0,null,null,1,1,null,null,0,0,null,null,null,null,null,null,0,2,null,null,1,0,null,null,0,0,1,2,null,null,1,0,null,null,1,1,null,null,null,null,null,null,1,0,null,null,null,null,null,null,null,null,null,null,null,null,0,1,null,null,null,null,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,1,null,null,null,null,null,null,null,null,1,0,null,null,null,null,null,null,null,null,null,null,null,null,1,1,null,null,null,null,null,null,null,null,null,null,1,1]],"expected":true,"hidden":true},
+    {"args":[[2,2,3,3,2,2,2,2,2,3,3,2,3,3,2,1,1,2,2,2,2,2,3,2,3,3,2,3,3,2,3,null,null,null,null,2,3,2,3,2,3,2,2,3,2,2,3,3,3,3,3,3,3,2,2,0,3,1,2,2,2,2,3,0,3,0,1,1,0,1,1,2,2,2,2,2,2,1,3,2,3,3,0,2,2,3,3,3,3,3,3,2,2,0,0,3,3,3,2,2,2,3,0,null,null,1,0,null,null,0,0,2,2,2,2,3,3,3,3,null,null,0,0,null,null,null,null,null,null,null,null,null,null,null,null,1,1,3,2,2,3,2,3,1,0,3,0,null,null,2,3,3,3,0,0,2,3,null,null,1,0,2,3,3,3,1,1,1,2,2,0,3,3,2,2,2,3,2,2,null,null,null,null,2,3,2,3,3,2,0,3,2,2,3,2,2,2,null,null,null,null,null,null,null,null,null,null,3,2,3,0,0,1,1,1,2,1,0,1,2,3,2,2,null,null,null,null,null,null,null,null,3,1,0,1,2,3,2,2,2,2,3,0,null,null,null,null,0,0,null,null,0,0,1,0,2,0,1,3,null,null,null,null,3,3,1,3,null,null,null,null,2,0,2,1,1,0,1,0,null,null,null,null,null,null,0,1,1,3,null,null,3,2,2,2,3,3,0,1,1,3,2,3,2,3,1,1,2,1,1,3,2,1,2,2,3,3,1,2,null,null,3,3,2,3,3,2,3,2,3,3,2,3,3,0,1,2,3,2,3,3,null,null,null,null,null,null,null,null,null,null,3,3,null,null,null,null,null,null,2,2,2,1,3,0,1,3,1,0,null,null,null,null,null,null,3,0,3,3,3,2,2,2,2,1,1,3,1,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,1,null,null,null,null,0,0,0,3,2,2,null,null,0,0,0,0,null,null,1,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,2,0,3,0,3,1,1,0,0,2,2,null,null,null,null,null,null,2,2,0,1,1,1,2,1,2,0,null,null,null,null,2,0,null,null,null,null,2,3,2,1,null,null,3,1,2,1,2,0,0,2,null,null,3,2,3,3,0,1,0,3,2,2,3,3,3,3,2,3,3,3,0,3,0,0,3,0,0,0,1,2,null,null,null,null,2,2,3,1,0,1,2,2,3,2,2,2,3,3,3,1,3,0,2,3,null,null,2,0,null,null,null,null,0,0,null,null,null,null,1,0,null,null,0,3,1,3,0,2,2,2,1,0,0,1,2,2,null,null,null,null,1,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,2,2,3,1,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,null,null,0,0,null,null,0,1,null,null,null,null,null,null,null,null,2,3,1,2,2,1,3,3,null,null,null,null,null,null,null,null,1,0,null,null,0,1,null,null,0,2,null,null,2,2,3,2,0,2,null,null,1,3,null,null,3,2,null,null,0,1,null,null,null,null,0,0,1,3,3,1,3,3,0,2,null,null,null,null,null,null,0,0,0,1,2,3,1,1,2,2,3,0,2,2,2,3,2,3,3,2,3,3,null,null,0,0,null,null,null,null,1,1,null,null,null,null,null,null,null,null,2,2,0,1,1,1,2,2,null,null,null,null,null,null,0,3,3,3,2,0,3,2,2,3,1,1,1,0,0,1,0,3,null,null,0,1,null,null,2,2,3,2,0,2,null,null,null,null,null,null,null,null,null,null,null,null,2,0,null,null,1,1,null,null,0,3,3,3,0,3,null,null,null,null,null,null,null,null,2,2,3,1,null,null,null,null,null,null,0,1,0,3,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,1,1,0,null,null,3,2,1,1,null,null,1,1,0,1,null,null,null,null,null,null,null,null,null,null,1,0,1,3,1,2,3,3,3,2,null,null,0,2,null,null,1,1,0,0,1,1,null,null,null,null,null,null,null,null,null,null,0,1,2,0,null,null,0,3,0,2,null,null,1,1,null,null,null,null,null,null,null,null,2,1,2,1,null,null,null,null,0,1,1,1,3,1,null,null,3,1,1,1,0,1,1,3,3,2,1,1,2,3,3,3,3,3,3,2,null,null,null,null,null,null,null,null,1,1,3,0,null,null,null,null,null,null,null,null,0,3,3,2,null,null,1,3,1,0,0,1,0,0,null,null,0,0,2,2,0,1,1,2,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3,2,null,null,null,null,0,1,0,0,1,3,2,1,null,null,1,1,0,1,null,null,null,null,null,null,null,null,1,1,0,2,3,3,null,null,3,0,1,0,2,3,2,0,null,null,null,null,null,null,null,null,1,1,null,null,null,null,0,2,null,null,null,null,null,null,0,0,2,3,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3,0,null,null,0,2,0,0,0,1,2,0,2,3,null,null,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,0,null,null,null,null,1,2,null,null,0,1,null,null,null,null,3,3,null,null,3,0,null,null,null,null,null,null,null,null,null,null,1,2,null,null,2,0,null,null,null,null,null,null,null,null,null,null,null,null,0,2,0,1,1,0,null,null,null,null,1,2,1,2,3,2,3,0,3,3,0,0,2,0,0,1,null,null,null,null,3,2,null,null,null,null,0,3,2,1,2,3,null,null,3,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3,1,1,3,null,null,null,null,null,null,0,1,1,0,1,0,null,null,null,null,null,null,null,null,null,null,0,1,0,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3,1,3,2,2,3,0,2,null,null,null,null,null,null,2,1,2,1,1,1,null,null,null,null,null,null,null,null,0,3,null,null,null,null,0,1,1,3,3,0,null,null,null,null,1,3,null,null,null,null,null,null,null,null,0,0,null,null,0,0,0,3,null,null,null,null,null,null,null,null,null,null,0,3,null,null,null,null,0,0,3,1,0,1,null,null,null,null,0,1,0,2,null,null,null,null,0,0,null,null,null,null,null,null,null,null,null,null,3,3,null,null,0,0,2,2,3,3,2,3,null,null,3,2,3,1,null,null,null,null,2,2,null,null,null,null,null,null,3,3,1,1,null,null,0,2,1,1,null,null,3,1,1,0,0,0,null,null,3,0,null,null,null,null,3,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,0,null,null,2,0,3,0,1,3,3,0,null,null,2,1,2,1,null,null,1,1,null,null,null,null,null,null,null,null,0,0,null,null,null,null,null,null,1,0,2,2,null,null,null,null,0,0,null,null,null,null,null,null,null,null,null,null,0,0,null,null,3,0,null,null,null,null,1,0,null,null,null,null,null,null,null,null,null,null,null,null,0,3,null,null,null,null,2,1,0,3,null,null,null,null,2,3,0,0,0,0,1,2,1,0,1,0,2,0,2,1,1,0,null,null,3,1,2,2,1,1,3,2,null,null,null,null,null,null,0,3,null,null,null,null,0,1,null,null,null,null,null,null,null,null,null,null,1,0,null,null,3,2,null,null,null,null,null,null,0,1,null,null,2,1,null,null,null,null,1,3,2,1,null,null,1,0,null,null,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3,2,0,2,null,null,null,null,null,null,null,null,1,0,null,null,null,null,null,null,null,null,3,1,3,0,null,null,null,null,1,1,3,1,0,1,null,null,null,null,null,null,null,null,null,null,3,3,null,null,null,null,null,null,null,null,0,0,null,null,1,0,null,null,null,null,null,null,2,0,null,null,0,3,0,0,null,null,null,null,0,0,0,0,null,null,0,3,null,null,null,null,null,null,null,null,0,2,0,2,null,null,null,null,1,0,null,null,null,null,1,0,3,1,null,null,null,null,null,null,null,null,null,null,2,0,1,1,null,null,1,0,null,null,null,null,2,1,null,null,3,1,null,null,null,null,null,null,3,0,null,null,null,null,null,null,1,0,1,1,null,null,null,null,null,null,null,null,0,1,null,null,null,null,1,3,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,0,null,null,1,3,null,null,0,1,null,null,null,null,null,null,null,null,0,0,null,null,0,1,null,null,null,null,null,null,null,null,null,null,1,0,null,null,2,2,null,null,1,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,0,1,1,null,null,null,null,1,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,1]],"expected":true,"hidden":true}
+  ]
+}

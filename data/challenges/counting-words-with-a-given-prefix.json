@@ -1,0 +1,83 @@
+{
+  "id": 2185,
+  "title": "Counting Words With a Given Prefix",
+  "difficulty": "Easy",
+  "description": [
+    "You are given an array of strings `words` and a string `pref`. Return how many of the strings in `words` begin with `pref`.",
+    "A word equal to `pref` counts as well, and equal words in the array are counted separately."
+  ],
+  "examples": [
+    {
+      "input": "words = [\"cargo\",\"scar\",\"car\",\"cat\"], pref = \"car\"",
+      "output": "2",
+      "explanation": "`cargo` and `car` begin with `car`. In `scar` it stands at the end."
+    },
+    {
+      "input": "words = [\"go\",\"to\"], pref = \"gone\"",
+      "output": "0",
+      "explanation": "The prefix is longer than both words."
+    },
+    {
+      "input": "words = [\"aa\",\"aa\",\"ab\"], pref = \"a\"",
+      "output": "3"
+    }
+  ],
+  "constraints": [
+    "`1 <= words.length <= 100`",
+    "`1 <= words[i].length, pref.length <= 100`",
+    "`words[i]` and `pref` consist of lowercase English letters."
+  ],
+  "function": "prefixCount",
+  "params": [
+    "words",
+    "pref"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def prefixCount(self, words: List[str], pref: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Look at the words one at a time. When can a word be ruled out at once?",
+    "Compare the first `pref.length` characters of the word with `pref`.",
+    "Most languages have a ready-made function for this check."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(m * n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def prefixCount(self, words: List[str], pref: str) -> int:\n        N, res = len(pref), 0\n\n        for w in words:\n            if len(w) < len(pref):\n                continue\n            inc = 1\n            for i in range(N):\n                if w[i] != pref[i]:\n                    inc = 0\n                    break\n            res += inc\n\n        return res\n"
+    },
+    {
+      "name": "Built-In Method",
+      "time": "O(m * n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def prefixCount(self, words: List[str], pref: str) -> int:\n        res = 0\n        for w in words:\n            res += w.startswith(pref)\n        return res\n"
+    },
+    {
+      "name": "Trie",
+      "time": "O(m * l + n)",
+      "space": "O(m * l)",
+      "code": "class PrefixNode:\n    def __init__(self):\n        self.children = {}   # a -> PrefixNode\n        self.count = 0\n\nclass PrefixTree:\n    def __init__(self):\n        self.root = PrefixNode()\n\n    def add(self, w: str, length: int) -> None:\n        cur = self.root\n        for i in range(length):\n            if w[i] not in cur.children:\n                cur.children[w[i]] = PrefixNode()\n            cur = cur.children[w[i]]\n            cur.count += 1\n\n    def count(self, pref: str) -> int:\n        cur = self.root\n        for c in pref:\n            if c not in cur.children:\n                return 0\n            cur = cur.children[c]\n        return cur.count\n\nclass Solution:\n    def prefixCount(self, words: List[str], pref: str) -> int:\n        prefix_tree = PrefixTree()\n\n        for w in words:\n            if len(w) >= len(pref):\n                prefix_tree.add(w, len(pref))\n\n        return prefix_tree.count(pref)\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["cargo","scar","car","cat"],"car"],"expected":2,"hidden":false},
+    {"args":[["go","to"],"gone"],"expected":0,"hidden":false},
+    {"args":[["aa","aa","ab"],"a"],"expected":3,"hidden":false},
+    {"args":[["a"],"a"],"expected":1,"hidden":true},
+    {"args":[["a"],"b"],"expected":0,"hidden":true},
+    {"args":[["a"],"aa"],"expected":0,"hidden":true},
+    {"args":[["pay","attention","practice","attend"],"at"],"expected":2,"hidden":true},
+    {"args":[["win","loop","success"],"code"],"expected":0,"hidden":true},
+    {"args":[["abc","abcd","ab","xabc"],"abc"],"expected":2,"hidden":true},
+    {"args":[["ab","ab","ab","ab","ab","ab"],"ab"],"expected":6,"hidden":true},
+    {"args":[["ba","ab","bab","aab"],"b"],"expected":2,"hidden":true},
+    {"args":[["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab"],"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"expected":1,"hidden":true},
+    {"args":[["a","aa","aaa","aaaa","aaaaa","aaaaaa","aaaaaaa","aaaaaaaa","aaaaaaaaa","aaaaaaaaaa","aaaaaaaaaaa","aaaaaaaaaaaa","aaaaaaaaaaaaa","aaaaaaaaaaaaaa","aaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaa"],"aaaaaaaa"],"expected":13,"hidden":true},
+    {"args":[["abb","bbb","b","a","b","abba","bb","ab","baa","a"],"b"],"expected":5,"hidden":true},
+    {"args":[["b","bbaab","ba","bbab","abb","bbaaa","bbab","a","aabbb","abb","baaabb","aabaaa","bb","b","aaba","aba","ab","bb","aaaab","aaabaa","b","b","ab","abbaa","bbbb","aaabb","b","abbaa","bab","a"],"bb"],"expected":7,"hidden":true},
+    {"args":[["aabab","baabbbba","ab","bbaabba","abbbab","bbbb","aabaab","bbbabaab","bbabba","babaaaa","baababaa","ba","bbbabaa","baabbba","bbabbaa","babbabab","aa","baaba","abbababa","aaaaaa","aaa","ab","abbaba","aaaaba","bbbbbb","aabababa","bb","b","bbb","aa","b","aabaab","a","baabb","aba","bbabb","bbabab","aababba","bbaabb","aa","bbab","a","b","bbab","abbbaaa","aaaaa","baabbba","bb","b","bbabbbab","abaaaaa","ab","bbaabbb","aaa","aaa","ab","baaaaaa","bbbbb","aabbbbbb","bbbab","bba","ab","aabbaa","bbabbbb","aa","babb","baa","aba","abba","aababbab","aa","babba","babbbaa","bbaaa","bbaba","b","abba","aaabbab","aaaa","bbbaabb","aabb","abbb","aabba","bbbabaaa","aabb","bbab","aabaab","bbabbbba","abbbbba","abab","a","ababbbab","aaabbaaa","baabbaa","bbab","bbbaa","aaaab","ba","ababba","aaa"],"aab"],"expected":12,"hidden":true},
+    {"args":[["baa","bababaaaabbbabaababbabababaaa","aabbbbabaabbabbaabbbbabaabbabbabbabbbba","baabaaababbbabaaaabbabbbb","abbaababbabaab","bbabbabaaa","babbaa","aaaabbbbabbbaabbaaabaaaababaabbababa","bba","abababaaababbbbbaaaabbbbbabb","b","abbbaaaabbabbaaaaabaaabbaaabbbabbab","bbbabaaaaabbaabaaabbbabababbaaaabaa","babbbbaabbaaaaabaaaabbbbaabbabbbaabb","ababaabaaaabababaaababbabbaabb","babaabaaaaaaaaabaabaaabaabaaababaaaba","abbaabaaabbbbabbaaaabab","baabbaababbaabbbabbbababbaa","aaaababbaaabbabbbbaab","bbbbab","bbbaaaaa","bbaaabaabbabaaaaaabb","abaabbbbbababbbaab","ababbaaabaaabaabbababaaababaabbaa","abbbbbbaaaabbaaa","aaaabaaaa","bbbabbaabaaababbaababa","bbababaabbaabaabab","abaabbababaaaababaaabbbbbbbaabbbbbaab","abbabaaabbababaabaababbbbaa","aabbbaa","bbbbbabaabbabbbbabbbbbaabbbabbabba","aaabbb","ababaa","aabaaababaabaaaaaaaaabbbaaaabab","bbbabababbaabaaaaabaaaabbaaabbbbb","abbbbabbbbaaaabbbbbaaababbbbbaaa","aabbbabbbaab","a","babaaaaaabbaa","abbaababbbaaabbbaaaabbbabbaaaabbbbbbab","baabbaabaaaa","bbbabbaaaaaaaaaaabbaabba","ababaabbaabbaa","bbbbabbbabbbbbbbbaaabaababbabababaaaab","bbabbabab","babbabaabbabbbbaaabbaabaab","bbbbbbaaabbbbbbbabaabbbabbbababaaba","abbbbbbabbaababbbabaababbbbababbbab","bbabaaabaabbbababb","babbbbabbbaabaababbaaaaba","baabbbaabbaabaabbbabbabbbaabbaa","baaabaabbbabbbbaa","abaababbbbbbb","babaabaa","aaababbbbbabbbababbbaabaaababbabb","abbaaabababbabbbaa","baabaabaaabbbbaa","aaaabaaaabbbbbba","bbbababaabaaaaaa","abbbaabbaabbaaabbabbb","ababbababbbbbabaaabbbaaab","bbaabbabaaabaabaaaaabbabbabbbaaabb","aabaaaababbbabbaabaaaaabbabbbabbbba","bbababaaaaabbaaabaabbbbbbbbbabaababab","aabaaa","abababba","bbaaaaabbbbbababaaabbbbbbb","babaabbbbbbbabababaabbbbbbbabbbababa","babbbaabaabbbababaaabbbababbababbabb","bbbabbbabaababbbaaabababbbabaababbabba","baaaaaaaabaaabaababbaabaabbb","aabaabaa","babbabbbbaabbaaaabbaaaabbabababaababbb","abaaabbaaabbabbabaabbaaabaabba","bbbbabba","abbababbbbbbababaabbbbbaababbababaaaaaab","baaabab","baaaaaaababa","aaabaaabbaabbaabbabaaabababbaabbaaba","bbabab","ab","baaaababaaaabbabaabababbabbaababba","aababbababaabbabaaaaabbaa","bbbabbababaabaababbbabbababaababbbabba","bbaaaababbbbb","bbababbabbaababba","abaaabaaaaaaaaabbbbabbbbabbbabbbbbbbabbb","abbabbaabbaaabbbaaaaaabaaaabaababbaaa","aabbbaaababbaaaabaababbaa","abbaabaababbbaabbabaaab","bbbbabbaabbabbbaabbbbbababbbbaaaabbaabbb","aaabbaabaabbbaaaaaaabaabaabbbbb","bbbbaaabaabaaaaabbbbababbbabbbaabababaaa","bbaaabbabaaaba","b","bbaaabaabb","ab","bbaaabbaa","aabababbaabbaaabbbbababbb"],"ba"],"expected":22,"hidden":true},
+    {"args":[["aa","ab","a","baba","b","bb","bba","aaab","abb","bbbaa","aa","abab","abbba","bab","bbb","aba","bbbab","aa","bb","a","abaa","abab","bbaaa","ba","b","ba","aaab","ba","abbb","abbba","aba","bba","aabbb","ab","aab","b","aa","baaa","aa","b","abbaa","a","b","bb","bbab","b","b","bbba","aba","bbbba","a","babaa","bbaba","baa","b","baab","a","baaab","bab","a","abba","ba","ba","baba","abaab","bba","a","aaaba","bbba","bba","ba","aabba","bbb","bbbb","ab","babb","b","bbbab","abaaa","ab","aa","aaaba","a","abaab","babaa","aabbb","ab","aabb","bb","a","babba","bbaba","abbb","ababa","a","aabab","abbbb","aab","abaa","aabba"],"b"],"expected":48,"hidden":true},
+    {"args":[["b","bba","aa","b","aab","a","b","baa","bba","b","abb","aaa","a","b","b","baa","a","bbb","ba","a","ab","b","a","bb","b","bb","a","bba","a","a","b","a","a","bbb","b","ba","aa","b","bbb","ab","ba","aaa","b","b","a","bab","b","bab","aa","baa","ab","a","ab","aa","b","bbb","bb","aaa","bba","a"],"bba"],"expected":4,"hidden":true}
+  ]
+}

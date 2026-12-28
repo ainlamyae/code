@@ -1,0 +1,84 @@
+{
+  "id": 726,
+  "title": "Number of Atoms",
+  "difficulty": "Hard",
+  "description": [
+    "You are given a chemical formula as the string `formula`. It is built like this:",
+    "- The name of an element is one upper-case letter followed by zero or more lower-case letters, such as `H` or `Mg`.\n- A number directly after a name says how many atoms there are. Without a number there is one atom; the number `1` is never written.\n- Formulas can be written one after the other, as in `H2O2He3Mg4`.\n- A formula in parentheses, with or without a number after it, is a formula too. The number multiplies everything inside.",
+    "Count the atoms of each element. Return the result as a string that lists the element names in alphabetical order, each followed by its count if the count is greater than `1`."
+  ],
+  "examples": [
+    {
+      "input": "formula = \"C2H5OH\"",
+      "output": "\"C2H6O\"",
+      "explanation": "Hydrogen occurs in two places, 5 + 1 = 6. The single oxygen atom is written without a number."
+    },
+    {
+      "input": "formula = \"Al2(SO4)3\"",
+      "output": "\"Al2O12S3\"",
+      "explanation": "The group is taken three times, which gives 3 sulphur and 12 oxygen atoms."
+    },
+    {
+      "input": "formula = \"Fe(N(CH3)2)3\"",
+      "output": "\"C6FeH18N3\"",
+      "explanation": "The factors of nested groups multiply: carbon counts 2 * 3 = 6 times and hydrogen 3 * 2 * 3 = 18 times."
+    }
+  ],
+  "constraints": [
+    "`1 <= formula.length <= 1000`",
+    "`formula` consists of English letters, digits, `(` and `)`",
+    "`formula` is always valid",
+    "All counts in the result fit into a 32-bit signed integer"
+  ],
+  "function": "countOfAtoms",
+  "params": [
+    "formula"
+  ],
+  "starterCode": "class Solution:\n    def countOfAtoms(self, formula: str) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "First split the string into its parts: names, numbers and parentheses.",
+    "The factor of a group comes only after its closing parenthesis. Keep the counts of the unfinished groups on a stack, one map per open group.",
+    "At `)`, read the number that follows, multiply the counts of the top map by it and add them to the map below. Sort the names at the end."
+  ],
+  "solutions": [
+    {
+      "name": "Stack of Hash Maps",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def countOfAtoms(self, formula: str) -> str:\n        n = len(formula)\n        stack = [defaultdict(int)]\n        i = 0\n\n        while i < n:\n            if formula[i] == \"(\":\n                stack.append(defaultdict(int))\n                i += 1\n            elif formula[i] == \")\":\n                i += 1\n                start = i\n                while i < n and formula[i].isdigit():\n                    i += 1\n                mult = int(formula[start:i]) if i > start else 1\n\n                inner = stack.pop()\n                for atom, count in inner.items():\n                    stack[-1][atom] += count * mult\n            else:\n                start = i\n                i += 1\n                while i < n and formula[i].islower():\n                    i += 1\n                atom = formula[start:i]\n\n                num_start = i\n                while i < n and formula[i].isdigit():\n                    i += 1\n                count = int(formula[num_start:i]) if i > num_start else 1\n                stack[-1][atom] += count\n\n        res = []\n        for atom in sorted(stack[0]):\n            res.append(atom)\n            if stack[0][atom] > 1:\n                res.append(str(stack[0][atom]))\n        return \"\".join(res)\n"
+    },
+    {
+      "name": "Reverse Traversal with Multiplier Stack",
+      "time": "O(n + k log k)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def countOfAtoms(self, formula: str) -> str:\n        counts = defaultdict(int)\n        factors = []\n        factor = 1\n        num = 0\n        i = len(formula) - 1\n\n        while i >= 0:\n            c = formula[i]\n            if c.isdigit():\n                end = i + 1\n                while i >= 0 and formula[i].isdigit():\n                    i -= 1\n                num = int(formula[i + 1 : end])\n            elif c == \")\":\n                mult = num or 1\n                factors.append(mult)\n                factor *= mult\n                num = 0\n                i -= 1\n            elif c == \"(\":\n                factor //= factors.pop()\n                i -= 1\n            else:\n                end = i + 1\n                while formula[i].islower():\n                    i -= 1\n                atom = formula[i:end]\n                counts[atom] += factor * (num or 1)\n                num = 0\n                i -= 1\n\n        return \"\".join(\n            atom + (str(counts[atom]) if counts[atom] > 1 else \"\")\n            for atom in sorted(counts)\n        )\n"
+    }
+  ],
+  "testcases": [
+    {"args":["C2H5OH"],"expected":"C2H6O","hidden":false},
+    {"args":["Al2(SO4)3"],"expected":"Al2O12S3","hidden":false},
+    {"args":["Fe(N(CH3)2)3"],"expected":"C6FeH18N3","hidden":false},
+    {"args":["H"],"expected":"H","hidden":true},
+    {"args":["H2O"],"expected":"H2O","hidden":true},
+    {"args":["Mg(OH)2"],"expected":"H2MgO2","hidden":true},
+    {"args":["K4(ON(SO3)2)2"],"expected":"K4N2O14S4","hidden":true},
+    {"args":["(H)"],"expected":"H","hidden":true},
+    {"args":["(H2)3"],"expected":"H6","hidden":true},
+    {"args":["HeH"],"expected":"HHe","hidden":true},
+    {"args":["OHe12"],"expected":"He12O","hidden":true},
+    {"args":["((Na))10"],"expected":"Na10","hidden":true},
+    {"args":["Zn(Abc2)2Ab"],"expected":"AbAbc4Zn","hidden":true},
+    {"args":["CaCO3"],"expected":"CCaO3","hidden":true},
+    {"args":["NaHCO3"],"expected":"CHNaO3","hidden":true},
+    {"args":["((HO)2(C)3)4H"],"expected":"C12H9O8","hidden":true},
+    {"args":["H2147483647"],"expected":"H2147483647","hidden":true},
+    {"args":["He9Na"],"expected":"He9Na","hidden":true},
+    {"args":["(N2)(He(Fe))5"],"expected":"Fe5He5N2","hidden":true},
+    {"args":["S9S5NaN"],"expected":"NNaS14","hidden":true},
+    {"args":["He6(KSCl9)MgKC12"],"expected":"C12Cl9He6K2MgS","hidden":true},
+    {"args":["(HeSO2Na11Mg)(HS)O(FeK10C)H7CaO2MgHSS(He)6(Mg6)4(Fe6Na)3(NCl10Ca)2(HC10)CaS(ON6CH3Cl)4Cl10H(Na11S5O11FeMg3)(H8Cl5OMg)5(N)12S2(CCa7)(He11KC)(He4C11MgN10)3OHe6(Cl12)8(Ca11)3Fe3NClO12(H)O7(O)(SNaCl5Cl7He)9Fe5H7Mg(HeMgHe2)ClHO4(HeFe4C)3Mg5K7MgK(NHFe3)NS8C2H7Mg6Cl8(Ca4)NaCa9Ca(KClCa3SO5)6O9(Mg)(N11KH8)(CHHeFe3C)FeCaN7MgHe10He(HS2HMg6Ca4)(ClNaCNa3Ca)6H2(HeMg)12(O9K6S12Mg12N10)6KS9S6Fe(Fe8)MgK5Fe2CClMg6N(Cl9S10HeN3)(KK12K6CaCa)3SS(Cl5NC6Mg5Cl)Mg8Ca4Mg4Na(K6N5)(Ca9)H11(Fe10K)Cl4(Ca8CCaNa)9O3H2O(N12C)8(HCl9FeH2S)6N2CCa(ClCa11Mg8)SS5S12K(C5)(S7)7(Na)(Cl7He8HOCl)Cl5Ca7NCSK(K7NHe4)(O7O10S3C7O)6OHeC9ClOO9O(ClMg3)8Mg3K6(SHeCaCN7)Cl5Ca12(NaCl2)Na11Mg(H6KHCl)(FeS8SS12Mg6)9(ClN)(ClFe3HeN6)(O3Na8C4Cl4)(ClClK7Na9)N4Ca(NaHe4)HHHeFeFe9KHe(ClNaHeNa8)(NS9Fe)(OHe12OK10Fe3)6N6(FeHMgN9K9)7Ca11MgHFeCa9He4Ca10H(SCl2)Ca5(ClS3O3)4H3(ClO4)Fe(Cl7He12K)N11NaN5S11C8(Cl)NHeSHC11(NaO6)8N11(FeFeH)12(He8MgClN9H2)H(OMgFe9K11Ca7)(K7)12HO7K11"],"expected":"C169Ca262Cl415Fe157H163He195K386Mg267N384Na118O355S452","hidden":true},
+    {"args":["((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((OH2))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))Ca"],"expected":"CaH2O","hidden":true},
+    {"args":["(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C(C)2)2)2)2)2)2)2)2)2)2)2)2)2)2)2)2)2)2)2)2)2)2)2)2)2"],"expected":"C67108862","hidden":true}
+  ]
+}

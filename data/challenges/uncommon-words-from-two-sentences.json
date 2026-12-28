@@ -1,0 +1,79 @@
+{
+  "id": 884,
+  "title": "Uncommon Words from Two Sentences",
+  "difficulty": "Easy",
+  "description": [
+    "`s1` and `s2` are two sentences: lowercase words separated by single spaces.",
+    "A word is **uncommon** if it occurs exactly once in one of the sentences and not at all in the other. Return a list of all uncommon words, in any order. The list may be empty."
+  ],
+  "examples": [
+    {
+      "input": "s1 = \"red fox runs\", s2 = \"blue fox runs fast\"",
+      "output": "[\"red\",\"blue\",\"fast\"]",
+      "explanation": "`fox` and `runs` are in both sentences. The other three words occur once in total."
+    },
+    {
+      "input": "s1 = \"go go stop\", s2 = \"wait\"",
+      "output": "[\"stop\",\"wait\"]",
+      "explanation": "`go` is missing from the second sentence, but it occurs twice in the first."
+    },
+    {
+      "input": "s1 = \"same\", s2 = \"same\"",
+      "output": "[]",
+      "explanation": "The only word is in both sentences."
+    }
+  ],
+  "constraints": [
+    "`1 <= s1.length, s2.length <= 200`",
+    "`s1` and `s2` consist of lowercase English letters and spaces.",
+    "Neither sentence starts or ends with a space, and words are separated by exactly one space."
+  ],
+  "function": "uncommonFromSentences",
+  "params": [
+    "s1",
+    "s2"
+  ],
+  "compare": "unordered",
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def uncommonFromSentences(self, s1: str, s2: str) -> List[str]:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "How often does an uncommon word occur if you put both sentences together?",
+    "Count all words of both sentences in one hash map and keep those with a count of one."
+  ],
+  "solutions": [
+    {
+      "name": "Hash Map - I",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "code": "class Solution:\n    def uncommonFromSentences(self, s1: str, s2: str) -> List[str]:\n        count = defaultdict(int)\n        for w in s1.split(\" \") + s2.split(\" \"):\n            count[w] += 1\n\n        res = []\n        for w, cnt in count.items():\n            if cnt == 1:\n                res.append(w)\n        return res\n"
+    },
+    {
+      "name": "Hash Map - II",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "code": "class Solution:\n    def uncommonFromSentences(self, s1: str, s2: str) -> List[str]:\n        return [w for w, cnt in Counter(s1.split(\" \") + s2.split(\" \")).items() if cnt == 1]\n"
+    }
+  ],
+  "testcases": [
+    {"args":["red fox runs","blue fox runs fast"],"expected":["red","blue","fast"],"hidden":false},
+    {"args":["go go stop","wait"],"expected":["stop","wait"],"hidden":false},
+    {"args":["same","same"],"expected":[],"hidden":false},
+    {"args":["a","b"],"expected":["a","b"],"hidden":true},
+    {"args":["a","a a"],"expected":[],"hidden":true},
+    {"args":["a a","b b"],"expected":[],"hidden":true},
+    {"args":["this apple is sweet","this apple is sour"],"expected":["sweet","sour"],"hidden":true},
+    {"args":["apple apple","banana"],"expected":["banana"],"hidden":true},
+    {"args":["a b c","c b a"],"expected":[],"hidden":true},
+    {"args":["an ant","ant an a"],"expected":["a"],"hidden":true},
+    {"args":["cat","cats"],"expected":["cat","cats"],"hidden":true},
+    {"args":["x y x","y z"],"expected":["z"],"hidden":true},
+    {"args":["one two three two one","four"],"expected":["three","four"],"hidden":true},
+    {"args":["ab a b","ba a b"],"expected":["ab","ba"],"hidden":true},
+    {"args":["be ac ad dd fd","ba da dd ea fd"],"expected":["be","ac","ad","ba","da","ea"],"hidden":true},
+    {"args":["cf be ac aa af ea df bd","fa eb dd eb cb fb"],"expected":["cf","be","ac","aa","af","ea","df","bd","fa","dd","cb","fb"],"hidden":true},
+    {"args":["dc ad ef ab ff ca fc ff ed ef bc ce de de ad bf dd fb ce ff","fc ad fe ab ed cd fa da cf ee ed fb be ba be eb de ce cd cf"],"expected":["dc","ca","bc","bf","dd","fe","fa","da","ee","ba","eb"],"hidden":true},
+    {"args":["ee fa df eb ee bd ad ce eb ed dc dc ae ee ec de ab fb ee ba ec af aa ad ac bc ae bc ca bb","ce bf cf fc df cd da ac dc db ca cf eb ed ab ad ba fb df ef de bf fe db ef ad fe cf fd af"],"expected":["fa","bd","aa","bb","fc","cd","da","fd"],"hidden":true},
+    {"args":["cb ba ca ac cf bd ec ba ea eb ed bf ee ad bc ab ef de bd af dc ed ac ed ca bb ce bc db cf ad ec fe de ba fa ab bb eb cc ee cc cc ac be fd be ea ca da db bc ae ed ae eb ea cc ce ea","dc aa ca ef aa da ab be db ad bf bb fa dd ec ec fd ca bf ca aa cf ec dd cd aa ce da cb ee fd fc cb eb cb bc ac ad af ef cb dc ac bc ec bc ae ee ea bb"],"expected":["fe","cd","fc"],"hidden":true},
+    {"args":["aab abc aca aca bbb baa cba cca aaa bba ccc baa acc abc ccc caa bbc aac cab acb bcb cbc bab bab bac bca acb cac aab bbc bac aab aac bcc bcc caa bbc bac bbc ccc bca aac cba cab bcb cba ccc bca","acc cba abb acc abc bcc bbc acc aca bca bca acc cca bab bba bba cba abc cba cbb abc caa cbc aac cab aab aca bbc bcb acb bba acb aba aac cac bcc caa cbc bbc cbc baa bcb bbc bbc ccb acb bac abc"],"expected":["bbb","aaa","abb","cbb","aba","ccb"],"hidden":true}
+  ]
+}

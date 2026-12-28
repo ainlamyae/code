@@ -1,0 +1,84 @@
+{
+  "id": 1079,
+  "title": "Letter Tile Possibilities",
+  "difficulty": "Medium",
+  "description": [
+    "You have a set of tiles with one uppercase letter on each, given as the string `tiles`. Lay some of them, at least one, in a row to form a sequence of letters. Each tile can be used at most once per sequence.",
+    "Return the number of **different** non-empty sequences you can form. Sequences may have any length up to the number of tiles, and they need not be real words. Two sequences that read the same count once, even if they use different tiles with the same letter."
+  ],
+  "examples": [
+    {
+      "input": "tiles = \"XYX\"",
+      "output": "8",
+      "explanation": "They are `X`, `Y`, `XX`, `XY`, `YX`, `XXY`, `XYX` and `YXX`."
+    },
+    {
+      "input": "tiles = \"KKK\"",
+      "output": "3",
+      "explanation": "Only the length can vary: `K`, `KK` and `KKK`."
+    },
+    {
+      "input": "tiles = \"AB\"",
+      "output": "4",
+      "explanation": "They are `A`, `B`, `AB` and `BA`."
+    }
+  ],
+  "constraints": [
+    "`1 <= tiles.length <= 7`",
+    "`tiles` consists of uppercase English letters."
+  ],
+  "function": "numTilePossibilities",
+  "params": [
+    "tiles"
+  ],
+  "starterCode": "class Solution:\n    def numTilePossibilities(self, tiles: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "With at most seven tiles you can afford to build every sequence letter by letter.",
+    "To avoid counting the same sequence twice, think of how many copies of each letter are left instead of which tile you take.",
+    "At each step try every letter that is still available. Each choice gives one new sequence plus all of its extensions."
+  ],
+  "solutions": [
+    {
+      "name": "Backtracking (Hash Set)",
+      "time": "O(n * n!)",
+      "space": "O(n * n!)",
+      "code": "class Solution:\n    def numTilePossibilities(self, tiles: str) -> int:\n        n = len(tiles)\n        used = [False] * n\n        seen = set()\n        path = []\n\n        def dfs() -> None:\n            for i in range(n):\n                if used[i]:\n                    continue\n                used[i] = True\n                path.append(tiles[i])\n                seen.add(\"\".join(path))\n                dfs()\n                path.pop()\n                used[i] = False\n\n        dfs()\n        return len(seen)\n"
+    },
+    {
+      "name": "Frequency Counting + Backtracking",
+      "time": "O(n!)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def numTilePossibilities(self, tiles: str) -> int:\n        counts = [0] * 26\n        for c in tiles:\n            counts[ord(c) - ord(\"A\")] += 1\n\n        def dfs() -> int:\n            total = 0\n            for i in range(26):\n                if counts[i] > 0:\n                    counts[i] -= 1\n                    total += 1 + dfs()\n                    counts[i] += 1\n            return total\n\n        return dfs()\n"
+    },
+    {
+      "name": "Dynamic Programming (Combinatorics)",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def numTilePossibilities(self, tiles: str) -> int:\n        n = len(tiles)\n        counts = [0] * 26\n        for c in tiles:\n            counts[ord(c) - ord(\"A\")] += 1\n\n        fact = [1] * (n + 1)\n        for i in range(1, n + 1):\n            fact[i] = fact[i - 1] * i\n\n        dp = [0] * (n + 1)\n        dp[0] = 1\n        cur_len = 0\n\n        for c in counts:\n            if c == 0:\n                continue\n            for length in range(cur_len, -1, -1):\n                if dp[length] == 0:\n                    continue\n                for take in range(1, c + 1):\n                    ways = fact[length + take] // (fact[take] * fact[length])\n                    dp[length + take] += dp[length] * ways\n            cur_len += c\n\n        return sum(dp[1:])\n"
+    }
+  ],
+  "testcases": [
+    {"args":["XYX"],"expected":8,"hidden":false},
+    {"args":["KKK"],"expected":3,"hidden":false},
+    {"args":["AB"],"expected":4,"hidden":false},
+    {"args":["V"],"expected":1,"hidden":true},
+    {"args":["ZZ"],"expected":2,"hidden":true},
+    {"args":["ABC"],"expected":15,"hidden":true},
+    {"args":["AABB"],"expected":18,"hidden":true},
+    {"args":["AAABBC"],"expected":188,"hidden":true},
+    {"args":["ABCD"],"expected":64,"hidden":true},
+    {"args":["AAAB"],"expected":13,"hidden":true},
+    {"args":["ABAB"],"expected":18,"hidden":true},
+    {"args":["QWERT"],"expected":325,"hidden":true},
+    {"args":["ABCDE"],"expected":325,"hidden":true},
+    {"args":["AABBCC"],"expected":270,"hidden":true},
+    {"args":["ABCDEF"],"expected":1956,"hidden":true},
+    {"args":["ABCDEFG"],"expected":13699,"hidden":true},
+    {"args":["AAAAAAA"],"expected":7,"hidden":true},
+    {"args":["AABBCCD"],"expected":1840,"hidden":true},
+    {"args":["ZZZYYYX"],"expected":447,"hidden":true},
+    {"args":["ABACABA"],"expected":349,"hidden":true},
+    {"args":["MISSIPP"],"expected":1840,"hidden":true}
+  ]
+}

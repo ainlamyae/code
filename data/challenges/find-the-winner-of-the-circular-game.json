@@ -1,0 +1,82 @@
+{
+  "id": 1823,
+  "title": "Find the Winner of the Circular Game",
+  "difficulty": "Medium",
+  "description": [
+    "`n` friends sit in a circle and are numbered `1` to `n` clockwise, so friend `1` follows friend `n`. They play this game:",
+    "- Beginning with friend `1`, count `k` friends clockwise. The friend you begin with counts as the first one.\n- The friend at whom the count ends leaves the circle.\n- The next count begins with the friend who sat directly clockwise of the one who left.\n- If fewer than `k` friends are left, the count goes around the circle and passes some of them several times.",
+    "The game ends when a single friend is left. Return the number of this winner."
+  ],
+  "examples": [
+    {
+      "input": "n = 7, k = 3",
+      "output": "4",
+      "explanation": "The friends leave in the order `3, 6, 2, 7, 5, 1`, and friend `4` stays."
+    },
+    {
+      "input": "n = 4, k = 1",
+      "output": "4",
+      "explanation": "With `k = 1` the count ends where it begins, so `1`, `2` and `3` leave in turn."
+    }
+  ],
+  "constraints": [
+    "`1 <= k <= n <= 500`"
+  ],
+  "followUp": "Can you find the winner in `O(n)` time with constant extra memory?",
+  "function": "findTheWinner",
+  "params": [
+    "n",
+    "k"
+  ],
+  "starterCode": "class Solution:\n    def findTheWinner(self, n: int, k: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Simulate the game with a list. From index `i`, at which index does the next count end?",
+    "After the first friend has left, the same game continues with `n - 1` friends and a different starting point.",
+    "With 0-based numbers, the winner for `n` friends is the winner for `n - 1` friends moved on by `k` places, modulo `n`."
+  ],
+  "solutions": [
+    {
+      "name": "Simulation",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def findTheWinner(self, n: int, k: int) -> int:\n        circle = list(range(1, n + 1))\n        idx = 0\n        while len(circle) > 1:\n            idx = (idx + k - 1) % len(circle)\n            circle.pop(idx)\n        return circle[0]\n"
+    },
+    {
+      "name": "Recursion (Josephus Problem)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def findTheWinner(self, n: int, k: int) -> int:\n        def helper(size: int) -> int:\n            if size == 1:\n                return 0\n            return (helper(size - 1) + k) % size\n\n        return helper(n) + 1\n"
+    },
+    {
+      "name": "Iterative (Josephus Problem)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def findTheWinner(self, n: int, k: int) -> int:\n        winner = 0\n        for size in range(2, n + 1):\n            winner = (winner + k) % size\n        return winner + 1\n"
+    }
+  ],
+  "testcases": [
+    {"args":[7,3],"expected":4,"hidden":false},
+    {"args":[4,1],"expected":4,"hidden":false},
+    {"args":[1,1],"expected":1,"hidden":true},
+    {"args":[2,1],"expected":2,"hidden":true},
+    {"args":[2,2],"expected":1,"hidden":true},
+    {"args":[3,2],"expected":3,"hidden":true},
+    {"args":[3,3],"expected":2,"hidden":true},
+    {"args":[5,5],"expected":2,"hidden":true},
+    {"args":[6,4],"expected":5,"hidden":true},
+    {"args":[8,2],"expected":1,"hidden":true},
+    {"args":[10,3],"expected":4,"hidden":true},
+    {"args":[10,10],"expected":8,"hidden":true},
+    {"args":[16,2],"expected":1,"hidden":true},
+    {"args":[17,2],"expected":3,"hidden":true},
+    {"args":[41,3],"expected":31,"hidden":true},
+    {"args":[50,49],"expected":41,"hidden":true},
+    {"args":[100,1],"expected":100,"hidden":true},
+    {"args":[100,7],"expected":50,"hidden":true},
+    {"args":[333,50],"expected":101,"hidden":true},
+    {"args":[500,500],"expected":69,"hidden":true},
+    {"args":[500,2],"expected":489,"hidden":true},
+    {"args":[499,123],"expected":453,"hidden":true}
+  ]
+}

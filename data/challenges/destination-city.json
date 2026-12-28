@@ -1,0 +1,75 @@
+{
+  "id": 1436,
+  "title": "Destination City",
+  "difficulty": "Easy",
+  "description": [
+    "Each entry `paths[i] = [cityA, cityB]` is a direct one-way connection from `cityA` to `cityB`. Taken together, the connections form a single line without any loop.",
+    "Return the **destination city**, the one city from which no connection leaves. There is exactly one."
+  ],
+  "examples": [
+    {
+      "input": "paths = [[\"Oslo\",\"Bergen\"],[\"Turku\",\"Oslo\"],[\"Bergen\",\"Lund\"]]",
+      "output": "\"Lund\"",
+      "explanation": "The line is Turku, Oslo, Bergen, Lund, and nothing leaves Lund."
+    },
+    {
+      "input": "paths = [[\"A\",\"B\"]]",
+      "output": "\"B\""
+    }
+  ],
+  "constraints": [
+    "`1 <= paths.length <= 100`",
+    "`paths[i].length == 2`",
+    "`1 <= cityA.length, cityB.length <= 10`",
+    "`cityA != cityB`",
+    "City names consist of upper- and lowercase English letters and spaces.",
+    "The connections form one line without loops."
+  ],
+  "function": "destCity",
+  "params": [
+    "paths"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def destCity(self, paths: List[List[str]]) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The destination never appears at the start of a connection.",
+    "Collect all starting cities, then look for an end city that is not among them."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def destCity(self, paths: List[List[str]]) -> str:\n        for i in range(len(paths)):\n            flag = True\n            for j in range(len(paths)):\n                if paths[i][1] == paths[j][0]:\n                    flag = False\n                    break\n            if flag:\n                return paths[i][1]\n        return \"\"\n"
+    },
+    {
+      "name": "Hash Set",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def destCity(self, paths: List[List[str]]) -> str:\n        s = set()\n        for p in paths:\n            s.add(p[0])\n\n        for p in paths:\n            if p[1] not in s:\n                return p[1]\n"
+    },
+    {
+      "name": "Hash Map",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def destCity(self, paths: List[List[str]]) -> str:\n        mp = {p[0]: p[1] for p in paths}\n\n        start = paths[0][0]\n        while start in mp:\n            start = mp[start]\n        return start\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[["Oslo","Bergen"],["Turku","Oslo"],["Bergen","Lund"]]],"expected":"Lund","hidden":false},
+    {"args":[[["A","B"]]],"expected":"B","hidden":false},
+    {"args":[[["B","C"],["D","B"],["C","A"]]],"expected":"A","hidden":true},
+    {"args":[[["a","A"]]],"expected":"A","hidden":true},
+    {"args":[[["New York","York"],["York","New"]]],"expected":"New","hidden":true},
+    {"args":[[["New","York"],["York","New York"]]],"expected":"New York","hidden":true},
+    {"args":[[["eb","cb"],["ZZ","eb"]]],"expected":"cb","hidden":true},
+    {"args":[[["aY","Ze"],["bZ","Ya"],["Ya","aY"]]],"expected":"Ze","hidden":true},
+    {"args":[[["aa","ZZ"],["ad","aY"],["aY","dY"],["ZZ","ad"]]],"expected":"dY","hidden":true},
+    {"args":[[["bc","eb"],["eb","aY"],["aY","XY"],["XY","de"],["de","eZ"]]],"expected":"eZ","hidden":true},
+    {"args":[[["e","YccdaddYXX"],["eaYcdYaZ","YcXXbZb"],["YcXXbZb","e"],["adccbeab","dYZXYX"],["Z","adccbeab"],["YccdaddYXX","X"],["X","YXZ"],["dYZXYX","eaYcdYaZ"]]],"expected":"YXZ","hidden":true},
+    {"args":[[["YadaYcacZY","YdebYX"],["ceeZXZZba","dXc"],["YdZb","adZcaYdXb"],["dZdaYXYae","YdZb"],["dXc","dae"],["be","YadaYcacZY"],["adZcaYdXb","ed"],["eZaXYea","ceeZXZZba"],["YXYde","be"],["cYeca","YXYde"],["ed","cYeca"],["YdebYX","eZaXYea"]]],"expected":"dae","hidden":true},
+    {"args":[[["ebZeba","YeeZXbd"],["ZZcbXb","aaaeXZ"],["XYbbXZb","bebbaae"],["eaXcXed","bYbdbe"],["c","Xd"],["YeeZXbd","YcbZ"],["caXd","aabYb"],["d","caXd"],["ZcbXaYbYcc","deddXbebZ"],["Xd","XZddXZZdY"],["bdZ","ZaYXceZaY"],["aaXccceeYY","dZXec"],["bbddad","XYbbXZb"],["dZXec","d"],["deddXbebZ","aaXccceeYY"],["YcbZ","bZYeZ"],["bZYeZ","dcb"],["bYbdbe","c"],["ZaYXceZaY","bbddad"],["XZddXZZdY","ZcbXaYbYcc"],["ccccXebec","ZZcbXb"],["dcb","eaXcXed"],["aaaeXZ","ebZeba"],["bebbaae","eYc"],["eYc","ccccXebec"]]],"expected":"aabYb","hidden":true},
+    {"args":[[["edXXXYeZXc","dbdebbd"],["abebdebbbd","cdXYX"],["cdXYX","bYddX"],["bae","YecZe"],["ZdbYYbeedY","ZaebeXb"],["babae","XXabZZX"],["dacX","aZZX"],["YXZbY","ZdbYYbeedY"],["dbdebbd","Z"],["aZc","Y"],["acaebYbda","aX"],["ZZYc","dYYcZeXded"],["Yec","daedZYe"],["deZY","ZZYc"],["aX","babae"],["dYYYcXZc","aXYdYbe"],["edddX","eeX"],["eYb","cXZYbdYd"],["aYe","dcbcY"],["dcbcY","adZaadedc"],["Ydedbc","eYb"],["eeX","XZbcaaa"],["YZbcZa","edddX"],["cZaebYbX","acaebYbda"],["bbXZa","aYaeX"],["XZbcaaa","becbcadYaa"],["dYYcZeXded","bae"],["cdeee","edXXXYeZXc"],["ZeXZ","YZbcZa"],["XYeXXeXab","dYYYcXZc"],["ZX","ZceZcccZXe"],["XXX","bbXZa"],["bcbdY","XYeXXeXab"],["Ycca","YX"],["bZe","cedZYXee"],["YecZe","ZX"],["XXabZZX","aYe"],["cXZYbdYd","YXZbY"],["a","cbY"],["YX","bXe"],["cedZYXee","aYYYXbZde"],["aYYYXbZde","bZeZZXYbac"],["Z","bZe"],["cbY","Ydedbc"],["Za","Xa"],["aZZX","deZY"],["bZeZZXYbac","ZdX"],["c","a"],["bYddX","dacX"],["becbcadYaa","Ycca"],["Y","ZeXZ"],["ZceZcccZXe","cZaebYbX"],["aYaeX","Za"],["adZaadedc","Yec"],["Xa","abebdebbbd"],["daedZYe","bdbaaaZXYe"],["aXYdYbe","XXX"],["ZaebeXb","aZc"],["bXe","cdeee"],["ZdX","bcbdY"]]],"expected":"bdbaaaZXYe","hidden":true},
+    {"args":[[["ee","bZ"],["XZdZYYb","daXZXXda"],["cbe","dbdY"],["d","cbe"],["ZeYcc","bc"],["Zad","Yb"],["adbXbbceYX","XXecaZXaa"],["ccYZY","eabdYZdeac"],["cd","bec"],["cdXZZXbcc","aXbbbeXdea"],["cdecXZ","adYXabY"],["aeeeZ","YYccbdY"],["ccZcaX","cdecXZ"],["aXbbbeXdea","XaXbZb"],["dYXdbbaY","Xa"],["ceeeXY","YaXXe"],["Y","dcdYXddX"],["Zaedb","dbacb"],["YabXaea","eaaXccbb"],["XZdca","dZdZXc"],["cZbYc","ceecbX"],["dbdeX","ddYbdYc"],["X","b"],["bXaZacceZa","XZYcYYdZe"],["daXZXXda","dYcYdbdX"],["dcdYXddX","aZebd"],["Yb","acYeeZeeZ"],["aacYb","YcaYcd"],["bYXYXXeXab","aaabcXeX"],["dceYeZdXZb","ebedZaebX"],["XeaYYYX","dYeYYeZbc"],["ZXacXXdcc","cZYd"],["aZa","babcZYe"],["Xc","XeaYYYX"],["ZXaZabYXXb","ceeeXY"],["bceeddb","bXaZacceZa"],["dZZZZce","bYbYeYeXZa"],["b","aacYb"],["eZccbcdZXX","adbXbbceYX"],["ddYbdYc","edY"],["ZaYeXcebX","Xe"],["dbacb","ZedZ"],["ZedZ","dab"],["YcaYcd","deYX"],["dYcYdbdX","Xc"],["aY","ccYZY"],["YabaabX","acXe"],["ZXZd","cd"],["acYeeZeeZ","aZa"],["eYbZYYedec","dbdeX"],["adYXabY","bceeddb"],["bc","ZaYeXcebX"],["acXe","dbccYa"],["dbccYa","cdXZZXbcc"],["eedYccedY","YabXX"],["babcZYe","eedYccedY"],["ZYbZecc","dZZXZd"],["abcYXd","ccZcaX"],["bZ","a"],["dZdZXc","ZeYcc"],["eaaXccbb","Z"],["bcZXba","bYXYXXeXab"],["aadbc","X"],["Xe","cZbYc"],["Zacce","ee"],["bec","aadbc"],["cZYd","YabaabX"],["dYeYYeZbc","dZZZZce"],["ddbXcbaX","aeeeZ"],["c","eZYbZbcY"],["ddY","eZccbcdZXX"],["edY","eYeb"],["ce","Y"],["eabdYZdeac","ddY"],["Xa","dYadYcc"],["ceecbX","bcZXba"],["aYYeXYYZ","YabXaea"],["bYbYeYeXZa","dYXdbbaY"],["XXecaZXaa","eYeeeaaZZ"],["dYdadbdYZ","c"],["XXYbdcdeY","dYdadbdYZ"],["a","Zaedb"],["aZebd","aYYeXYYZ"],["deYX","Zacce"],["YabXX","abcYXd"],["eYeeeaaZZ","ZXaZabYXXb"],["YbX","ZXZd"],["dbdY","ZYbZecc"],["Z","aY"],["ebedZaebX","eYbZYYedec"],["dYadYcc","bcbe"],["bcbe","ZXacXXdcc"],["dZZXZd","ddbXcbaX"],["eYeb","Zad"],["dab","XZdca"],["XZYcYYdZe","YbX"],["eZYbZbcY","XZdZYYb"],["YYccbdY","ce"],["XaXbZb","dceYeZdXZb"],["YaXXe","XXYbdcdeY"]]],"expected":"aaabcXeX","hidden":true}
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "id": 1553,
+  "title": "Minimum Number of Days to Eat N Oranges",
+  "difficulty": "Hard",
+  "description": [
+    "There are `n` oranges in a kitchen. On each day you choose exactly one of these actions, where `x` is the number of oranges that are left:",
+    "- Eat one orange.\n- If `x` is divisible by `2`, eat `x / 2` oranges.\n- If `x` is divisible by `3`, eat `2 * (x / 3)` oranges, so that a third remains.",
+    "Return the smallest number of days after which no oranges are left."
+  ],
+  "examples": [
+    {
+      "input": "n = 10",
+      "output": "4",
+      "explanation": "Eat `1` (9 left), then `6` (3 left), then `2` (1 left), then the last one. Halving on the first day would take a day longer."
+    },
+    {
+      "input": "n = 6",
+      "output": "3",
+      "explanation": "Eat `3`, then `2`, then `1`."
+    }
+  ],
+  "constraints": [
+    "`1 <= n <= 2 * 10^9`"
+  ],
+  "function": "minDays",
+  "params": [
+    "n"
+  ],
+  "starterCode": "class Solution:\n    def minDays(self, n: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Eating single oranges removes little. What is it good for?",
+    "Between two big meals, eat single oranges only until the number is divisible by `2` or by `3`: that takes `n % 2` or `n % 3` days.",
+    "This leaves two choices for each `n`, which lead to `n // 2` and `n // 3`. Store the results, because the same numbers come up again and again."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "note": "may exceed the recursion limit",
+      "code": "class Solution:\n    def minDays(self, n: int) -> int:\n        dp = {}\n\n        def dfs(n):\n            if n == 0:\n                return 0\n            if n in dp:\n                return dp[n]\n\n            res = 1 + dfs(n - 1)\n            if n % 3 == 0:\n                res = min(res, 1 + dfs(n // 3))\n            if n % 2 == 0:\n                res = min(res, 1 + dfs(n // 2))\n\n            dp[n] = res\n            return res\n\n        return dfs(n)\n"
+    },
+    {
+      "name": "Greedy + Dynamic Programming (Top-Down)",
+      "time": "O(log^2 n)",
+      "space": "O(log^2 n)",
+      "code": "class Solution:\n    def minDays(self, n: int) -> int:\n        dp = {0: 0, 1: 1}\n\n        def dfs(n):\n            if n in dp:\n                return dp[n]\n\n            res = 1 + (n % 2) + dfs(n // 2)\n            res = min(res, 1 + (n % 3) + dfs(n // 3))\n            dp[n] = res\n            return res\n\n        return dfs(n)\n"
+    },
+    {
+      "name": "Breadth First Search",
+      "time": "O(log^3 n)",
+      "space": "O(log^3 n)",
+      "code": "class Solution:\n    def minDays(self, n: int) -> int:\n        q = deque([n])\n        visit = set()\n        res = 0\n\n        while q:\n            res += 1\n            for _ in range(len(q)):\n                node = q.popleft()\n                nei = node - 1\n                if nei == 0:\n                    return res\n                if nei not in visit:\n                    visit.add(nei)\n                    q.append(nei)\n                for d in range(2, 4):\n                    if node % d == 0:\n                        nei = node // d\n                        if nei == 0:\n                            return res\n                        if nei not in visit:\n                            visit.add(nei)\n                            q.append(nei)\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[10],"expected":4,"hidden":false},
+    {"args":[6],"expected":3,"hidden":false},
+    {"args":[1],"expected":1,"hidden":true},
+    {"args":[2],"expected":2,"hidden":true},
+    {"args":[3],"expected":2,"hidden":true},
+    {"args":[4],"expected":3,"hidden":true},
+    {"args":[5],"expected":4,"hidden":true},
+    {"args":[7],"expected":4,"hidden":true},
+    {"args":[8],"expected":4,"hidden":true},
+    {"args":[9],"expected":3,"hidden":true},
+    {"args":[11],"expected":5,"hidden":true},
+    {"args":[16],"expected":5,"hidden":true},
+    {"args":[27],"expected":4,"hidden":true},
+    {"args":[28],"expected":5,"hidden":true},
+    {"args":[56],"expected":6,"hidden":true},
+    {"args":[84],"expected":6,"hidden":true},
+    {"args":[100],"expected":8,"hidden":true},
+    {"args":[137],"expected":9,"hidden":true},
+    {"args":[1000],"expected":10,"hidden":true},
+    {"args":[4097],"expected":14,"hidden":true},
+    {"args":[99999],"expected":19,"hidden":true},
+    {"args":[1234567],"expected":22,"hidden":true},
+    {"args":[100000007],"expected":31,"hidden":true},
+    {"args":[1073741824],"expected":31,"hidden":true},
+    {"args":[1162261467],"expected":20,"hidden":true},
+    {"args":[1999999999],"expected":32,"hidden":true},
+    {"args":[2000000000],"expected":32,"hidden":true}
+  ]
+}

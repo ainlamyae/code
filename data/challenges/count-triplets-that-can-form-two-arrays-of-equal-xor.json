@@ -1,0 +1,87 @@
+{
+  "id": 1442,
+  "title": "Count Triplets That Can Form Two Arrays of Equal XOR",
+  "difficulty": "Medium",
+  "description": [
+    "You are given a list `arr` of positive integers. For three indices with `0 <= i < j <= k < arr.length`, define two neighbouring blocks and their XOR values:",
+    "- `a = arr[i] XOR arr[i + 1] XOR ... XOR arr[j - 1]`\n- `b = arr[j] XOR arr[j + 1] XOR ... XOR arr[k]`",
+    "Return the number of index triplets `(i, j, k)` for which `a == b`. Note that `j` may be equal to `k`; the second block then has a single element."
+  ],
+  "examples": [
+    {
+      "input": "arr = [5,1,4,4]",
+      "output": "3",
+      "explanation": "`(0,1,2)` compares `5` with `1 XOR 4`, `(0,2,2)` compares `5 XOR 1` with `4`, and `(2,3,3)` compares `4` with `4`."
+    },
+    {
+      "input": "arr = [1,2]",
+      "output": "0",
+      "explanation": "The only triplet is `(0,1,1)`, and `1` differs from `2`."
+    }
+  ],
+  "constraints": [
+    "`1 <= arr.length <= 300`",
+    "`1 <= arr[i] <= 10^8`"
+  ],
+  "function": "countTriplets",
+  "params": [
+    "arr"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def countTriplets(self, arr: List[int]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "If `a == b`, what is the XOR of the whole block from `i` to `k`?",
+    "Once a block from `i` to `k` has XOR `0`, which values of `j` work?",
+    "Every such block adds `k - i` triplets. Prefix XOR values tell you which blocks have XOR `0`: those between two equal prefixes."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^4)",
+      "space": "O(1) extra space",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def countTriplets(self, arr: List[int]) -> int:\n        N = len(arr)\n        res = 0\n\n        for i in range(N - 1):\n            for j in range(i + 1, N):\n                for k in range(j, N):\n                    a = b = 0\n                    for idx in range(i, j):\n                        a ^= arr[idx]\n                    for idx in range(j, k + 1):\n                        b ^= arr[idx]\n                    if a == b:\n                        res += 1\n\n        return res\n"
+    },
+    {
+      "name": "Brute Force (Optimized)",
+      "time": "O(n^3)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def countTriplets(self, arr: List[int]) -> int:\n        N = len(arr)\n        res = 0\n\n        for i in range(N - 1):\n            a = 0\n            for j in range(i + 1, N):\n                a ^= arr[j - 1]\n                b = 0\n                for k in range(j, N):\n                    b ^= arr[k]\n                    if a == b:\n                        res += 1\n\n        return res\n"
+    },
+    {
+      "name": "Math + Bitwise XOR",
+      "time": "O(n^2)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def countTriplets(self, arr: List[int]) -> int:\n        N = len(arr)\n        res = 0\n\n        for i in range(N - 1):\n            cur_xor = arr[i]\n            for k in range(i + 1, N):\n                cur_xor ^= arr[k]\n                if cur_xor == 0:\n                    res += k - i\n\n        return res\n"
+    },
+    {
+      "name": "Math + Bitwise XOR (Optimal)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def countTriplets(self, arr: List[int]) -> int:\n        N = len(arr)\n        res = prefix = 0\n        count = defaultdict(int)  # number of prefixes\n        index_sum = defaultdict(int)  # sum of indices with that prefix\n        count[0] = 1\n\n        for i in range(N):\n            prefix ^= arr[i]\n            if prefix in count:\n                res += i * count[prefix] - index_sum[prefix]\n            count[prefix] += 1\n            index_sum[prefix] += i + 1\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[5,1,4,4]],"expected":3,"hidden":false},
+    {"args":[[1,2]],"expected":0,"hidden":false},
+    {"args":[[1]],"expected":0,"hidden":true},
+    {"args":[[7,7]],"expected":1,"hidden":true},
+    {"args":[[1,2,3]],"expected":2,"hidden":true},
+    {"args":[[1,1,1]],"expected":2,"hidden":true},
+    {"args":[[1,1,1,1,1]],"expected":10,"hidden":true},
+    {"args":[[100000000,100000000]],"expected":1,"hidden":true},
+    {"args":[[2,3,1,6,7]],"expected":4,"hidden":true},
+    {"args":[[1,2,4,8,16,32]],"expected":0,"hidden":true},
+    {"args":[[1,3,5,7,9]],"expected":3,"hidden":true},
+    {"args":[[6,6,2,2,6,6]],"expected":17,"hidden":true},
+    {"args":[[1,3,1,2,1]],"expected":6,"hidden":true},
+    {"args":[[4,4,4,4,2,1,4]],"expected":6,"hidden":true},
+    {"args":[[1,7,4,4,5,7,7,1,6,4]],"expected":17,"hidden":true},
+    {"args":[[2,3,1,3,1,2,1,1,1,3,3,1,2,3,1]],"expected":170,"hidden":true},
+    {"args":[[7,1,9,4,8,8,9,4,6,4,4,8,5,1,7,9,2,3,5,2]],"expected":126,"hidden":true},
+    {"args":[[12,6,15,12,12,9,15,7,9,14,15,11,4,5,5,10,15,8,14,9,7,10,14,1,8,4,12,13,7,7,11,3,6,9,15,12,13,11,12,6]],"expected":418,"hidden":true},
+    {"args":[[11605484,58916433,89088065,68239849,14486289,21971214,69919171,52781806,49730711,65725552,98350163,3969485,62991084,5836766,41410119,94406346,82518498,79615773,77601457,52828056,86859831,22863883,22628344,67409319,30459015,1651091,26778634,72426228,73596744,31162153,54285014,68957266,46147530,77550307,47415656,61623618,36142080,88478315,73550820,81731191,97898436,766267,51497951,99388686,68786577]],"expected":0,"hidden":true},
+    {"args":[[7,2,5,7,5,2,4,1,4,7,3,5,5,2,5,4,4,7,3,4,3,1,5,5,5,7,5,3,4,5,1,7,2,6,2,5,5,2,7,1,7,5,7,7,7,3,1,7,6,1,1,7,1,4,1,7,7,3,2,3,1,7,5,2,3,3,1,2,2,3,5,2,6,3,6,6,3,4,6,3,4,4,1,1,3,4,3,4,7,2,3,1,3,6,5,2,5,4,7,1,2,1,4,2,1,6,2,4,6,5,6,4,5,7,2,6,7,6,5,4,2,5,6,1,4,6,5,7,3,6,6,4,1,6,3,2,2,1,3,1,7,1,3,3,6,2,4,5,3,2,1,5,7,1,5,7,2,5,4,2,7,7,7,7,6,5,5,1,4,2,3,1,2,5,6,4,5,2,4,1,6,4,3,5,4,1,3,5,7,4,3,1,2,2,7,3,7,5,7,2,3,4,2,3,6,1,7,4,5,3,7,6,5,4,7,5,2,1,6,1,1,2,2,2,5,2,3,7,3,5,5,7,3,3,3,3,1,3,2,7,5,7,6,4,2,5,5,7,1,3,1,4,1,4,7,7,2,7,2,3,1,5,5,7,4,1,5,5,2,5,1,3,3,3,5,5,1,4,3,1,7,1,7,3,1,5,6,1,1,4,1,7,7,1,2,2,7,5,4,2]],"expected":579525,"hidden":true},
+    {"args":[[9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9,9]],"expected":666700,"hidden":true}
+  ]
+}

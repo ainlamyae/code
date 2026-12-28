@@ -1,0 +1,100 @@
+{
+  "id": 1335,
+  "title": "Minimum Difficulty of a Job Schedule",
+  "difficulty": "Hard",
+  "description": [
+    "A list of jobs has to be done within exactly `d` days, in the given order: job `i` can only be started after all jobs before it are finished. `jobDifficulty[i]` is the difficulty of job `i`. At least one job must be done on every day, and each job is done within a single day.",
+    "The difficulty of a day is the greatest difficulty among its jobs. The difficulty of the whole schedule is the sum over all `d` days.",
+    "Return the smallest possible difficulty of a schedule, or `-1` if there are too few jobs for `d` days."
+  ],
+  "examples": [
+    {
+      "input": "jobDifficulty = [5,1,4,2], d = 2",
+      "output": "7",
+      "explanation": "Do the first three jobs on day one and the last on day two: `5 + 2`."
+    },
+    {
+      "input": "jobDifficulty = [8,8], d = 3",
+      "output": "-1",
+      "explanation": "Two jobs cannot fill three days."
+    },
+    {
+      "input": "jobDifficulty = [1,6,3], d = 3",
+      "output": "10",
+      "explanation": "Each day has exactly one job, so all difficulties are added."
+    }
+  ],
+  "constraints": [
+    "`1 <= jobDifficulty.length <= 300`",
+    "`0 <= jobDifficulty[i] <= 1000`",
+    "`1 <= d <= 10`"
+  ],
+  "function": "minDifficulty",
+  "params": [
+    "jobDifficulty",
+    "d"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def minDifficulty(self, jobDifficulty: List[int], d: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "You have to cut the list into `d` non-empty contiguous blocks.",
+    "Choose where the first day ends. The rest is the same problem with fewer jobs and one day less.",
+    "For each start index and number of days left, try every end of the current day while updating the day's maximum, and leave enough jobs for the remaining days."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n * d * m)",
+      "space": "O(n * d * m)",
+      "code": "class Solution:\n    def minDifficulty(self, jobDifficulty: List[int], d: int) -> int:\n        if len(jobDifficulty) < d:\n            return -1\n\n        n = len(jobDifficulty)\n        dp = {}\n\n        def dfs(i, d, cur_max):\n            if i == n:\n                return 0 if d == 0 else float(\"inf\")\n            if d == 0:\n                return float(\"inf\")\n            if (i, d, cur_max) in dp:\n                return dp[(i, d, cur_max)]\n\n            cur_max = max(cur_max, jobDifficulty[i])\n            res = min(\n                dfs(i + 1, d, cur_max),\n                cur_max + dfs(i + 1, d - 1, -1)\n            )\n            dp[(i, d, cur_max)] = res\n            return res\n\n        return dfs(0, d, -1)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down Optimized)",
+      "time": "O(n^2 * d)",
+      "space": "O(n * d)",
+      "code": "class Solution:\n    def minDifficulty(self, jobDifficulty: List[int], d: int) -> int:\n        if len(jobDifficulty) < d:\n            return -1\n\n        n = len(jobDifficulty)\n        dp = {}\n\n        def dfs(i, d):\n            if (i, d) in dp:\n                return dp[(i, d)]\n\n            maxi = jobDifficulty[i]\n            if d == 1:\n                idx = i\n                while i < n:\n                    maxi = max(maxi, jobDifficulty[i])\n                    i += 1\n                dp[(idx, d)] = maxi\n                return maxi\n\n            res = float(\"inf\")\n            for j in range(i + 1, n):\n                res = min(res, maxi + dfs(j, d - 1))\n                maxi = max(maxi, jobDifficulty[j])\n            dp[(i, d)] = res\n            return res\n\n        return dfs(0, d)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n^2 * d)",
+      "space": "O(n * d)",
+      "code": "class Solution:\n    def minDifficulty(self, jobDifficulty: List[int], d: int) -> int:\n        if len(jobDifficulty) < d:\n            return -1\n\n        n = len(jobDifficulty)\n        dp = [[float(\"inf\")] * (d + 1) for _ in range(n + 1)]\n        dp[n][0] = 0\n\n        for day in range(1, d + 1):\n            for i in range(n - 1, -1, -1):\n                maxi = 0\n                for j in range(i, n - day + 1):\n                    maxi = max(maxi, jobDifficulty[j])\n                    dp[i][day] = min(dp[i][day], maxi + dp[j + 1][day - 1])\n\n        return dp[0][d]\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized)",
+      "time": "O(n^2 * d)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def minDifficulty(self, jobDifficulty: List[int], d: int) -> int:\n        if len(jobDifficulty) < d:\n            return -1\n\n        n = len(jobDifficulty)\n        dp = [float(\"inf\")] * (n + 1)\n        dp[n] = 0\n\n        for day in range(1, d + 1):\n            for i in range(n - day + 1):\n                maxi = 0\n                dp[i] = float(\"inf\")\n                for j in range(i, n - day + 1):\n                    maxi = max(maxi, jobDifficulty[j])\n                    dp[i] = min(dp[i], maxi + dp[j + 1])\n\n        return dp[0]\n"
+    },
+    {
+      "name": "Monotonic Decreasing Stack",
+      "time": "O(n * d)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def minDifficulty(self, jobDifficulty: List[int], d: int) -> int:\n        n = len(jobDifficulty)\n        if n < d:\n            return -1\n\n        dp = [float(\"inf\")] * n\n        for day in range(1, d + 1):\n            next_dp = [float(\"inf\")] * n\n            stack = []\n            for i in range(day - 1, n):\n                next_dp[i] = dp[i - 1] + jobDifficulty[i] if i > 0 else jobDifficulty[i]\n                while stack and jobDifficulty[stack[-1]] <= jobDifficulty[i]:\n                    j = stack.pop()\n                    next_dp[i] = min(next_dp[i], next_dp[j] - jobDifficulty[j] + jobDifficulty[i])\n                if stack:\n                    next_dp[i] = min(next_dp[i], next_dp[stack[-1]])\n                stack.append(i)\n            dp = next_dp\n\n        return dp[-1]\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[5,1,4,2],2],"expected":7,"hidden":false},
+    {"args":[[8,8],3],"expected":-1,"hidden":false},
+    {"args":[[1,6,3],3],"expected":10,"hidden":false},
+    {"args":[[0],1],"expected":0,"hidden":true},
+    {"args":[[7],1],"expected":7,"hidden":true},
+    {"args":[[7],2],"expected":-1,"hidden":true},
+    {"args":[[6,5,4,3,2,1],2],"expected":7,"hidden":true},
+    {"args":[[9,9,9],4],"expected":-1,"hidden":true},
+    {"args":[[1,1,1],3],"expected":3,"hidden":true},
+    {"args":[[7,1,7,1,7,1],3],"expected":15,"hidden":true},
+    {"args":[[11,111,22,222,33,333,44,444],6],"expected":843,"hidden":true},
+    {"args":[[0,0,0,0],2],"expected":0,"hidden":true},
+    {"args":[[1,2,3,4,5],2],"expected":6,"hidden":true},
+    {"args":[[5,4,3,2,1],5],"expected":15,"hidden":true},
+    {"args":[[3,9,1,1,9,3],1],"expected":9,"hidden":true},
+    {"args":[[1000,1000,1000,1000,1000,1000,1000,1000,1000,1000],10],"expected":10000,"hidden":true},
+    {"args":[[4,18,2,8,3,15,14,15],3],"expected":35,"hidden":true},
+    {"args":[[20,12,6,3,15,0,12,13,19,0,14,8,7,18,3],4],"expected":41,"hidden":true},
+    {"args":[[923,325,31,22,26,665,554,9,961,902,390,702,221,992,432,743,29,540,227,782,448,961,507,566,238,353,236,693,224,779],7],"expected":2668,"hidden":true},
+    {"args":[[470,975,296,948,22,426,857,938,569,944,657,102,190,644,741,880,303,123,760,340,917,738,996,728,512,958,990,432,519,849,932,686,194,310,290,601,996,903,511,866,963,517,402,603,873,35,491,248,761,816,413,424,680,177,375,561,903,719,794,690,755,383,88,449,679,520,110,797,167,533,860,402,379,501,750,30,480,44,315,720,868,629,607,592,403,662,174,172,514,232,12,789,204,552,942,880,561,237,414,526],10],"expected":4219,"hidden":true},
+    {"args":[[352,975,867,591,361,470,931,275,675,561,623,980,746,5,392,802,877,840,977,907,960,758,524,828,132,531,796,574,210,436,972,57,492,890,373,583,567,204,963,516,423,496,832,365,424,354,1,551,553,638,805,627,339,469,614,28,823,235,650,181,563,598,185,881,93,817,564,816,871,836,953,261,33,861,966,689,72,85,888,17,463,14,772,773,287,255,275,112,816,639,189,352,297,71,171,163,261,540,974,172,672,279,663,728,301,465,719,329,508,485,116,24,319,395,351,431,815,192,264,111,259,921,747,522,1000,214,988,620,442,836,998,21,230,18,406,149,36,736,982,164,456,721,518,694,436,557,852,225,1000,999,645,816,711,528,461,228,536,664,31,404,691,589,822,328,675,646,436,60,755,305,128,991,217,896,48,313,72,879,78,317,939,961,305,761,162,426,578,258,133,8,574,899,870,38,604,839,222,985,922,583],5],"expected":2269,"hidden":true},
+    {"args":[[471,175,847,888,890,997,798,720,637,521,38,387,205,355,101,210,587,690,918,443,605,198,504,106,960,681,399,303,516,511,17,333,626,892,411,921,288,18,160,205,878,335,830,576,801,138,347,439,218,272,690,98,857,388,954,560,352,936,903,857,703,547,496,786,545,240,66,742,41,86,136,173,170,932,551,218,274,777,340,614,518,861,261,376,346,348,116,298,240,888,966,618,798,977,732,908,500,138,593,564,788,106,328,40,416,74,389,886,807,150,848,128,349,117,629,601,800,948,387,78,584,563,229,579,83,975,273,373,912,302,577,547,947,117,468,918,283,110,805,46,847,302,12,628,686,14,93,423,117,845,906,808,40,192,245,804,600,431,165,118,461,171,697,247,162,761,865,105,445,932,987,387,825,993,555,931,837,301,563,259,728,488,322,102,212,667,325,40,27,10,805,947,302,743,610,327,460,400,320,408,64,65,935,324,993,615,993,466,114,256,220,803,632,796,912,555,888,704,480,677,364,265,187,554,212,314,203,252,369,83,839,287,91,771,458,92,667,588,658,347,963,232,399,989,314,42,335,191,324,811,867,592,914,943,310,251,342,103,557,626,592,826,610,94,250,225,20,827,249,411,74,274,564,888,72,746,76,22,650,10,297,768,811,367,505,480,883,879,157,103,513,796,814,335,78,521,972,681,177,183],10],"expected":3398,"hidden":true}
+  ]
+}

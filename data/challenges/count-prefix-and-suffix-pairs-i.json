@@ -1,0 +1,85 @@
+{
+  "id": 3042,
+  "title": "Count Prefix and Suffix Pairs I",
+  "difficulty": "Easy",
+  "description": [
+    "For two strings `p` and `w`, call `p` a **border** of `w` if `w` both begins and ends with `p`. The two occurrences may overlap or be the same one: `aba` is a border of `ababa`, and every string is a border of itself.",
+    "Given a list `words`, return the number of index pairs `(i, j)` with `i < j` such that `words[i]` is a border of `words[j]`. The shorter string must come first in the list; a pair in the wrong order does not count."
+  ],
+  "examples": [
+    {
+      "input": "words = [\"x\",\"xyx\",\"xy\",\"xyxyx\"]",
+      "output": "3",
+      "explanation": "`x` is a border of `xyx` and of `xyxyx`, and `xyx` is a border of `xyxyx`. `xy` does not end with `x`."
+    },
+    {
+      "input": "words = [\"no\",\"no\",\"no\"]",
+      "output": "3",
+      "explanation": "All three pairs of equal strings count."
+    },
+    {
+      "input": "words = [\"abab\",\"ab\"]",
+      "output": "0",
+      "explanation": "`ab` is a border of `abab`, but it comes later in the list."
+    }
+  ],
+  "constraints": [
+    "`1 <= words.length <= 50`",
+    "`1 <= words[i].length <= 10`",
+    "`words[i]` consists of lowercase English letters."
+  ],
+  "function": "countPrefixSuffixPairs",
+  "params": [
+    "words"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def countPrefixSuffixPairs(self, words: List[str]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "With at most 50 words you can look at every pair.",
+    "For one pair, compare the shorter word with the beginning of the longer one and then with its end.",
+    "Watch out for a first word that is longer than the second one: it can never fit."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2 * m)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def countPrefixSuffixPairs(self, words: List[str]) -> int:\n        def isPrefixAndSuffix(s1, s2):\n            if len(s1) > len(s2):\n                return False\n\n            for i in range(len(s1)):\n                if s1[i] != s2[i]:\n                    return False\n\n            j = 0\n            for i in range(len(s2) - len(s1), len(s2)):\n                if s1[j] != s2[i]:\n                    return False\n                j += 1\n\n            return True\n\n        res = 0\n        for i in range(len(words)):\n            for j in range(i + 1, len(words)):\n                res += isPrefixAndSuffix(words[i], words[j])\n        return res\n"
+    },
+    {
+      "name": "Brute Force (Using Built-In Function)",
+      "time": "O(n^2 * m)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def countPrefixSuffixPairs(self, words: List[str]) -> int:\n        res = 0\n\n        for i in range(len(words)):\n            for j in range(i + 1, len(words)):\n                w1, w2 = words[i], words[j]\n                if w2.startswith(w1) and w2.endswith(w1):\n                    res += 1\n\n        return res\n"
+    },
+    {
+      "name": "Trie",
+      "time": "O(n * m)",
+      "space": "O(n * m)",
+      "code": "class TrieNode:\n    def __init__(self):\n        self.children = {}\n        self.count = 0\n\nclass Trie:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def add(self, w: str) -> None:\n        cur = self.root\n        for c1, c2 in zip(w, reversed(w)):\n            if (c1, c2) not in cur.children:\n                cur.children[(c1, c2)] = TrieNode()\n            cur = cur.children[(c1, c2)]\n            cur.count += 1\n\n    def count(self, w: str) -> int:\n        cur = self.root\n        for c1, c2 in zip(w, reversed(w)):\n            if (c1, c2) not in cur.children:\n                return 0\n            cur = cur.children[(c1, c2)]\n        return cur.count\n\nclass Solution:\n    def countPrefixSuffixPairs(self, words: List[str]) -> int:\n        res = 0\n        root = Trie()\n\n        for w in reversed(words):\n            res += root.count(w)\n            root.add(w)\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["x","xyx","xy","xyxyx"]],"expected":3,"hidden":false},
+    {"args":[["no","no","no"]],"expected":3,"hidden":false},
+    {"args":[["abab","ab"]],"expected":0,"hidden":false},
+    {"args":[["a"]],"expected":0,"hidden":true},
+    {"args":[["a","b"]],"expected":0,"hidden":true},
+    {"args":[["a","aa"]],"expected":1,"hidden":true},
+    {"args":[["aa","a"]],"expected":0,"hidden":true},
+    {"args":[["a","aba","ababa","aa"]],"expected":4,"hidden":true},
+    {"args":[["pa","papa","ma","mama"]],"expected":2,"hidden":true},
+    {"args":[["ab","aba"]],"expected":0,"hidden":true},
+    {"args":[["ba","aba"]],"expected":0,"hidden":true},
+    {"args":[["aba","abaaba","abacaba","ababa"]],"expected":3,"hidden":true},
+    {"args":[["a","aa","aaa","aaaa","aaaaa","aaaaaa","aaaaaaa","aaaaaaaa","aaaaaaaaa","aaaaaaaaaa"]],"expected":45,"hidden":true},
+    {"args":[["aaaaaaaaaa","aaaaaaaaa","aaaaaaaa","aaaaaaa","aaaaaa","aaaaa","aaaa","aaa","aa","a"]],"expected":0,"hidden":true},
+    {"args":[["zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz","zzzzzzzzzz"]],"expected":1225,"hidden":true},
+    {"args":[["aaa","a","aaa","a","aaa","aaaaa","aaaa","a"]],"expected":19,"hidden":true},
+    {"args":[["bbb","b","a","bbb","b","aba","a","bbab","baba","aabb","aaa","aba"]],"expected":12,"hidden":true},
+    {"args":[["b","bbbab","aab","a","b","aaaa","a","abaabb","bbbbaa","b","babbb","ababa","baaaaa","a","bbbbb","abbba","abaa","baa","baab","aab","aaaaa","bb","abbbba","a","a"]],"expected":43,"hidden":true},
+    {"args":[["aba","bbb","bb","ab","ab","baa","b","baa","bba","bab","b","aba","ab","aba","a","bbb","b","b","baa","bab","ab","bba","a","b","bb","a","ba","bbb","bab","b","b","b","aa","a","baa","a","ab","bab","ba","ab","ba","abb","ba","ba","aa","aaa","bb","bba","a","bb"]],"expected":160,"hidden":true},
+    {"args":[["aabca","bcaacbbcbb","b","aacbcabac","cbaaba","bacbccaacc","cab","abc","bbbbccbb","bbab","ccbcababc","ccbbcacbb","acabab","ca","abccbbcbab","ccbbaaccb","abbb","c","abbaaccbb","bc","caacbcaaaa","bacabcc","cc","ccc","aacbbcb","bcabacbc","a","ccabcccca","ccbacbaac","abbcaaba","bcbccb","baacbacaba","cacacbccaa","aacbbccaa","cbbc","ac","bcacabaca","cabc","bbcabcbca","bbbcaccb","bccb","aacba","abcacaac","aaab","caccaaabb","a","baaac","bacaabbc","cabcaa","aaabb"]],"expected":16,"hidden":true},
+    {"args":[["ba","a","baabbbba","aaabaab","abaabbaaaa","baaaa","aba","aaaa","bbab","ba","aabbb","aabbaaabb","ababa","aaababb","abbbaabaa","aaba","baabbaa","ab","aaababbb","aaa","abaaabb","ab","babb","abbbababb","abbaabaaaa","ababa","aa","abbabaab","baabbbb","b","bbba","aa","baa","bab","ab","ba","aba","bbbbabbb","b","baa","b","abaaaaaab","ba","aaaabbbbaa","bbaaaaaa","aa","abaabaab","aababbabb","baabaabaab","bbbbabbab"]],"expected":53,"hidden":true}
+  ]
+}

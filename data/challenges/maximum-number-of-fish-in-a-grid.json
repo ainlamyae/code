@@ -1,0 +1,87 @@
+{
+  "id": 2658,
+  "title": "Maximum Number of Fish in a Grid",
+  "difficulty": "Medium",
+  "description": [
+    "The grid `grid` of size `m x n` shows land and water. A cell with `0` is land. A cell with a positive number is water, and the number tells how many fish are in it.",
+    "A fisher chooses one water cell to start in. From there they may catch all the fish in the current cell and move to a neighbouring water cell above, below, left or right, as often as they like. Land cannot be crossed.",
+    "Return the largest number of fish that can be caught with the best starting cell, or `0` if there is no water."
+  ],
+  "examples": [
+    {
+      "input": "grid = [[3,0,1],[2,0,8],[0,4,0]]",
+      "output": "9",
+      "explanation": "The right side holds `1 + 8`, the left side `3 + 2`, and the `4` is cut off from both, because diagonal moves are not possible."
+    },
+    {
+      "input": "grid = [[0,0],[0,0]]",
+      "output": "0",
+      "explanation": "There is only land."
+    },
+    {
+      "input": "grid = [[1,1,1],[1,0,1],[1,1,1]]",
+      "output": "8",
+      "explanation": "All water cells form a ring that can be fished completely."
+    }
+  ],
+  "constraints": [
+    "`m == grid.length`",
+    "`n == grid[i].length`",
+    "`1 <= m, n <= 10`",
+    "`0 <= grid[i][j] <= 10`"
+  ],
+  "function": "findMaxFish",
+  "params": [
+    "grid"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def findMaxFish(self, grid: List[List[int]]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Does it matter in which cell of a connected body of water the fisher starts?",
+    "The answer is the largest sum over all connected groups of water cells.",
+    "Search from every water cell not visited yet, by depth or breadth first, mark what you reach and add up the fish."
+  ],
+  "solutions": [
+    {
+      "name": "Depth First Search",
+      "time": "O(m * n)",
+      "space": "O(m * n)",
+      "code": "class Solution:\n    def findMaxFish(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        visited = [[False] * cols for _ in range(rows)]\n\n        def dfs(r, c):\n            if (\n                r < 0\n                or r == rows\n                or c < 0\n                or c == cols\n                or grid[r][c] == 0\n                or visited[r][c]\n            ):\n                return 0\n            visited[r][c] = True\n            return (\n                grid[r][c]\n                + dfs(r + 1, c)\n                + dfs(r - 1, c)\n                + dfs(r, c + 1)\n                + dfs(r, c - 1)\n            )\n\n        maxFish = 0\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] > 0 and not visited[r][c]:\n                    maxFish = max(maxFish, dfs(r, c))\n\n        return maxFish\n"
+    },
+    {
+      "name": "Breadth First Search",
+      "time": "O(m * n)",
+      "space": "O(m * n)",
+      "code": "from collections import deque\n\nclass Solution:\n    def findMaxFish(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        visited = [[False] * cols for _ in range(rows)]\n        directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]\n        maxFish = 0\n\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == 0 or visited[r][c]:\n                    continue\n                visited[r][c] = True\n                queue = deque([(r, c)])\n                fish = 0\n                while queue:\n                    cr, cc = queue.popleft()\n                    fish += grid[cr][cc]\n                    for dr, dc in directions:\n                        nr, nc = cr + dr, cc + dc\n                        if (\n                            0 <= nr < rows\n                            and 0 <= nc < cols\n                            and grid[nr][nc] > 0\n                            and not visited[nr][nc]\n                        ):\n                            visited[nr][nc] = True\n                            queue.append((nr, nc))\n                maxFish = max(maxFish, fish)\n\n        return maxFish\n"
+    },
+    {
+      "name": "Disjoint Set Union (Union-Find)",
+      "time": "O(m * n * alpha(m * n))",
+      "space": "O(m * n)",
+      "code": "class Solution:\n    def findMaxFish(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        total = rows * cols\n        parent = list(range(total))\n        size = [1] * total\n        fish = [0] * total\n\n        for r in range(rows):\n            for c in range(cols):\n                fish[r * cols + c] = grid[r][c]\n\n        def find(x):\n            while parent[x] != x:\n                parent[x] = parent[parent[x]]\n                x = parent[x]\n            return x\n\n        def union(x, y):\n            px, py = find(x), find(y)\n            if px == py:\n                return\n            if size[px] < size[py]:\n                px, py = py, px\n            parent[py] = px\n            size[px] += size[py]\n            fish[px] += fish[py]\n\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == 0:\n                    continue\n                idx = r * cols + c\n                if r + 1 < rows and grid[r + 1][c] > 0:\n                    union(idx, (r + 1) * cols + c)\n                if c + 1 < cols and grid[r][c + 1] > 0:\n                    union(idx, r * cols + (c + 1))\n\n        maxFish = 0\n        for i in range(total):\n            if parent[i] == i:\n                maxFish = max(maxFish, fish[i])\n        return maxFish\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[[3,0,1],[2,0,8],[0,4,0]]],"expected":9,"hidden":false},
+    {"args":[[[0,0],[0,0]]],"expected":0,"hidden":false},
+    {"args":[[[1,1,1],[1,0,1],[1,1,1]]],"expected":8,"hidden":false},
+    {"args":[[[0]]],"expected":0,"hidden":true},
+    {"args":[[[7]]],"expected":7,"hidden":true},
+    {"args":[[[1,0,2,3]]],"expected":5,"hidden":true},
+    {"args":[[[4],[0],[5],[6]]],"expected":11,"hidden":true},
+    {"args":[[[1,0],[0,1]]],"expected":1,"hidden":true},
+    {"args":[[[0,2,1,0],[4,0,0,3],[1,0,0,4],[0,3,2,0]]],"expected":7,"hidden":true},
+    {"args":[[[10,10,10,10,10,10,10,10,10,10],[10,10,10,10,10,10,10,10,10,10],[10,10,10,10,10,10,10,10,10,10],[10,10,10,10,10,10,10,10,10,10],[10,10,10,10,10,10,10,10,10,10],[10,10,10,10,10,10,10,10,10,10],[10,10,10,10,10,10,10,10,10,10],[10,10,10,10,10,10,10,10,10,10],[10,10,10,10,10,10,10,10,10,10],[10,10,10,10,10,10,10,10,10,10]]],"expected":1000,"hidden":true},
+    {"args":[[[0,5,0,5,0,5],[5,0,5,0,5,0],[0,5,0,5,0,5],[5,0,5,0,5,0],[0,5,0,5,0,5],[5,0,5,0,5,0]]],"expected":5,"hidden":true},
+    {"args":[[[1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,0,0],[1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,0,0],[1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,1]]],"expected":55,"hidden":true},
+    {"args":[[[10,0,1,1],[0,0,1,1],[1,1,1,1]]],"expected":10,"hidden":true},
+    {"args":[[[0,9,6,3,7],[0,0,1,7,4],[3,5,8,1,0],[0,0,0,0,0]]],"expected":54,"hidden":true},
+    {"args":[[[3,9,0,6,7,0],[0,1,4,0,8,2],[0,10,4,7,3,0],[0,4,0,3,0,7],[4,3,10,0,2,3],[3,10,1,8,0,3]]],"expected":110,"hidden":true},
+    {"args":[[[0,4,4,4,0,5,2,0],[0,9,6,0,3,0,8,1],[3,0,6,0,0,0,0,0],[0,0,2,0,0,8,2,0],[10,0,5,0,1,4,6,4],[0,0,9,9,0,9,0,5],[0,0,0,1,10,6,4,2],[0,3,7,2,0,0,8,0]]],"expected":140,"hidden":true},
+    {"args":[[[8,0,0,0,0,4,0,2,5,0],[0,9,7,0,0,9,0,0,1,0],[8,0,4,8,0,2,6,0,4,3],[0,3,0,7,2,5,9,4,0,0],[0,0,0,0,10,0,7,0,3,0],[0,9,6,0,0,7,0,0,0,9],[0,0,0,10,9,9,7,7,0,2],[6,0,0,9,0,1,7,0,0,3],[7,0,10,0,0,6,0,0,7,0],[0,1,0,0,1,2,7,0,4,4]]],"expected":93,"hidden":true},
+    {"args":[[[0,9,0,9,0,0,10,5,2,0],[0,0,10,10,0,4,5,0,7,9],[6,0,0,4,8,9,0,0,0,0],[0,0,0,5,8,8,0,0,5,0],[0,9,4,4,0,7,0,0,5,1],[3,9,0,1,7,3,6,1,0,0],[4,8,3,0,5,0,6,2,0,5],[5,8,0,10,0,5,4,0,6,3],[0,0,4,0,10,0,0,0,0,8],[7,9,0,0,1,0,1,1,0,3]]],"expected":217,"hidden":true},
+    {"args":[[[0,2,2,7,1,0,9,9,2,0],[6,0,0,0,9,1,2,10,5,6],[2,9,6,0,1,0,0,0,0,3],[0,7,0,4,0,0,9,0,5,4],[6,8,0,5,1,10,0,0,6,0],[4,4,0,10,1,5,5,5,0,2],[1,7,7,10,9,3,1,10,6,5],[2,2,5,4,7,9,0,9,8,0],[0,7,7,0,5,0,0,0,0,7],[10,0,7,2,7,10,0,10,2,5]]],"expected":250,"hidden":true},
+    {"args":[[[10,10,0,8,3,3,2,10,8,0]]],"expected":34,"hidden":true},
+    {"args":[[[4,0,0],[0,3,0],[0,1,8],[7,9,0],[10,8,7],[10,10,0],[9,0,10],[0,0,0],[0,0,0],[7,0,0]]],"expected":82,"hidden":true}
+  ]
+}

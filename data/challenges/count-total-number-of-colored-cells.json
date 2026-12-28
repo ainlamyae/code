@@ -1,0 +1,69 @@
+{
+  "id": 2579,
+  "title": "Count Total Number of Colored Cells",
+  "difficulty": "Medium",
+  "description": [
+    "An endless grid of unit cells is blank at first. In minute 1 you colour one cell of your choice. In every following minute you colour all blank cells that share a **side** with a coloured one.",
+    "Given `n`, return how many cells are coloured after `n` minutes."
+  ],
+  "examples": [
+    {
+      "input": "n = 1",
+      "output": "1",
+      "explanation": "Only the first cell is coloured."
+    },
+    {
+      "input": "n = 3",
+      "output": "13",
+      "explanation": "Minute 2 adds the 4 neighbours of the first cell, and minute 3 adds 8 cells around that cross: `1 + 4 + 8 = 13`."
+    }
+  ],
+  "constraints": [
+    "`1 <= n <= 10^5`"
+  ],
+  "function": "coloredCells",
+  "params": [
+    "n"
+  ],
+  "starterCode": "class Solution:\n    def coloredCells(self, n: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Sketch the first few minutes. How many new cells does each minute bring?",
+    "From the second minute on, minute `i` adds `4 * (i - 1)` cells.",
+    "The sum `1 + 2 + ... + (n - 1)` has a closed formula, which removes the loop."
+  ],
+  "solutions": [
+    {
+      "name": "Iterative Addition",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def coloredCells(self, n: int) -> int:\n        res = 1\n        for i in range(1, n):\n            res += 4 * i\n        return res\n"
+    },
+    {
+      "name": "Math Formula",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def coloredCells(self, n: int) -> int:\n        return 1 + 2 * n * (n - 1)\n"
+    }
+  ],
+  "testcases": [
+    {"args":[1],"expected":1,"hidden":false},
+    {"args":[3],"expected":13,"hidden":false},
+    {"args":[2],"expected":5,"hidden":true},
+    {"args":[4],"expected":25,"hidden":true},
+    {"args":[5],"expected":41,"hidden":true},
+    {"args":[6],"expected":61,"hidden":true},
+    {"args":[7],"expected":85,"hidden":true},
+    {"args":[10],"expected":181,"hidden":true},
+    {"args":[15],"expected":421,"hidden":true},
+    {"args":[50],"expected":4901,"hidden":true},
+    {"args":[99],"expected":19405,"hidden":true},
+    {"args":[100],"expected":19801,"hidden":true},
+    {"args":[1234],"expected":3043045,"hidden":true},
+    {"args":[9999],"expected":199940005,"hidden":true},
+    {"args":[46341],"expected":4294883881,"hidden":true},
+    {"args":[65536],"expected":8589803521,"hidden":true},
+    {"args":[99999],"expected":19999400005,"hidden":true},
+    {"args":[100000],"expected":19999800001,"hidden":true}
+  ]
+}

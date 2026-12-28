@@ -1,0 +1,94 @@
+{
+  "id": 1799,
+  "title": "Maximize Score after N Operations",
+  "difficulty": "Hard",
+  "description": [
+    "You are given an array `nums` with `2 * n` positive integers. You perform exactly `n` operations, numbered `1` to `n`.",
+    "In operation number `i` you choose two of the remaining elements `x` and `y`, earn `i * gcd(x, y)` points, and remove both elements. Here `gcd(x, y)` is the greatest common divisor of the two numbers.",
+    "After `n` operations the array is empty. Return the greatest total number of points you can earn."
+  ],
+  "examples": [
+    {
+      "input": "nums = [4,9]",
+      "output": "1",
+      "explanation": "There is only one operation, and `4` and `9` have no common divisor above `1`."
+    },
+    {
+      "input": "nums = [5,6,10,12]",
+      "output": "17",
+      "explanation": "First pair `5` and `10` for `1 * 5`, then `6` and `12` for `2 * 6`."
+    },
+    {
+      "input": "nums = [2,3,4,9]",
+      "output": "8",
+      "explanation": "Pair `2` with `4` for `1 * 2`, then `3` with `9` for `2 * 3`."
+    }
+  ],
+  "constraints": [
+    "`1 <= n <= 7`",
+    "`nums.length == 2 * n`",
+    "`1 <= nums[i] <= 10^6`"
+  ],
+  "function": "maxScore",
+  "params": [
+    "nums"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def maxScore(self, nums: List[int]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "There are at most 14 numbers, so it is possible to consider every set of remaining elements.",
+    "If you know which elements are gone, you also know the number of the current operation.",
+    "Describe the used elements by a bit mask, try every free pair next, and store the best result for each mask. Computing all pairwise gcd values beforehand saves time."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force (Backtracking)",
+      "time": "O(n^n * log m)",
+      "space": "O(n)",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def maxScore(self, nums: List[int]) -> int:\n        N = len(nums)\n        visit = [False] * N\n\n        def dfs(n):\n            if n > (N // 2):\n                return 0\n\n            res = 0\n            for i in range(N):\n                if visit[i]:\n                    continue\n                visit[i] = True\n                for j in range(i + 1, N):\n                    if visit[j]:\n                        continue\n                    visit[j] = True\n                    g = math.gcd(nums[i], nums[j])\n                    res = max(res, n * g + dfs(n + 1))\n                    visit[j] = False\n                visit[i] = False\n\n            return res\n\n        return dfs(1)\n"
+    },
+    {
+      "name": "Bitmask DP (Top-Down) - I",
+      "time": "O(n^2 * 2^n * log m)",
+      "space": "O(2^n)",
+      "code": "class Solution:\n    def maxScore(self, nums: List[int]) -> int:\n        cache = collections.defaultdict(int)\n\n        def dfs(mask, op):\n            if mask in cache:\n                return cache[mask]\n\n            for i in range(len(nums)):\n                for j in range(i + 1, len(nums)):\n                    if (1 << i) & mask or (1 << j) & mask:\n                        continue\n\n                    newMask = mask | (1 << i) | (1 << j)\n                    score = op * math.gcd(nums[i], nums[j])\n                    cache[mask] = max(\n                        cache[mask],\n                        score + dfs(newMask, op + 1)\n                    )\n\n            return cache[mask]\n\n        return dfs(0, 1)\n"
+    },
+    {
+      "name": "Bitmask DP (Top-Down) - II",
+      "time": "O(n^2 * (2^n + log m))",
+      "space": "O(n^2 + 2^n)",
+      "code": "class Solution:\n    def maxScore(self, nums: List[int]) -> int:\n        n = len(nums)\n        GCD = [[0] * n for _ in range(n)]\n        for i in range(n):\n            for j in range(i + 1, n):\n                GCD[i][j] = math.gcd(nums[i], nums[j])\n\n        dp = [-1] * (1 << n)\n        def dfs(mask, op):\n            if dp[mask] != -1:\n                return dp[mask]\n\n            max_score = 0\n            for i in range(n):\n                if mask & (1 << i):\n                    continue\n                for j in range(i + 1, n):\n                    if mask & (1 << j):\n                        continue\n                    new_mask = mask | (1 << i) | (1 << j)\n                    max_score = max(\n                        max_score,\n                        op * GCD[i][j] + dfs(new_mask, op + 1)\n                    )\n\n            dp[mask] = max_score\n            return max_score\n\n        return dfs(0, 1)\n"
+    },
+    {
+      "name": "Bitmask DP (Bottom-Up)",
+      "time": "O(n^2 * (2^n + log m))",
+      "space": "O(n^2 + 2^n)",
+      "code": "class Solution:\n    def maxScore(self, nums: List[int]) -> int:\n        n = len(nums)\n        N = 1 << n\n        GCD = [[0] * n for _ in range(n)]\n        for i in range(n):\n            for j in range(i + 1, n):\n                GCD[i][j] = math.gcd(nums[i], nums[j])\n\n        dp = [0] * N\n        for mask in range(N - 1, -1, -1):\n            bits = bin(mask).count('1')\n            if bits % 2 == 1:\n                continue\n            op = bits // 2 + 1\n\n            for i in range(n):\n                if mask & (1 << i):\n                    continue\n                for j in range(i + 1, n):\n                    if mask & (1 << j):\n                        continue\n                    new_mask = mask | (1 << i) | (1 << j)\n                    dp[mask] = max(dp[mask], op * GCD[i][j] + dp[new_mask])\n\n        return dp[0]\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[4,9]],"expected":1,"hidden":false},
+    {"args":[[5,6,10,12]],"expected":17,"hidden":false},
+    {"args":[[2,3,4,9]],"expected":8,"hidden":false},
+    {"args":[[1,1]],"expected":1,"hidden":true},
+    {"args":[[1,2]],"expected":1,"hidden":true},
+    {"args":[[1000000,1000000]],"expected":1000000,"hidden":true},
+    {"args":[[3,4,6,8]],"expected":11,"hidden":true},
+    {"args":[[1,2,3,4]],"expected":5,"hidden":true},
+    {"args":[[7,7,7,7]],"expected":21,"hidden":true},
+    {"args":[[1,2,3,4,5,6]],"expected":14,"hidden":true},
+    {"args":[[2,3,5,7,11,13]],"expected":6,"hidden":true},
+    {"args":[[6,10,15,30]],"expected":32,"hidden":true},
+    {"args":[[12,18,24,36,48,60]],"expected":120,"hidden":true},
+    {"args":[[8,8,9,9,1,1]],"expected":44,"hidden":true},
+    {"args":[[9,37,55,52,49,5]],"expected":18,"hidden":true},
+    {"args":[[17,8,32,49,29,31]],"expected":27,"hidden":true},
+    {"args":[[42,25,51,14,7,32,2,58]],"expected":65,"hidden":true},
+    {"args":[[54,25,28,39,49,50,1,45]],"expected":142,"hidden":true},
+    {"args":[[29,18,47,52,15,38,7,58]],"expected":130,"hidden":true},
+    {"args":[[720720,360360,5040,2520,999999,333333,500000,1000000]],"expected":3750266,"hidden":true},
+    {"args":[[66,6,315,10,132,210,15,80,240,80]],"expected":1075,"hidden":true},
+    {"args":[[242082,709728,229409,797912,481930,998501,303859,971513,22534,436397,878265,960779]],"expected":108,"hidden":true}
+  ]
+}

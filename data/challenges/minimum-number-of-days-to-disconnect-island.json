@@ -1,0 +1,84 @@
+{
+  "id": 1568,
+  "title": "Minimum Number of Days to Disconnect Island",
+  "difficulty": "Hard",
+  "description": [
+    "You are given an `m x n` grid of `1`s (land) and `0`s (water). An island is a group of land cells joined through their sides (up, down, left, right) that cannot be extended.",
+    "The grid counts as **connected** if it contains exactly one island. In every other case, with no island at all or with two or more, it is **disconnected**.",
+    "On each day you can turn one land cell into water. Return the smallest number of days after which the grid is disconnected. The answer is `0` if it is disconnected from the start."
+  ],
+  "examples": [
+    {
+      "input": "grid = [[1,1],[1,1]]",
+      "output": "2",
+      "explanation": "After removing one cell, the other three still hang together. Removing two opposite corners leaves two single cells."
+    },
+    {
+      "input": "grid = [[1,1,1]]",
+      "output": "1",
+      "explanation": "Removing the middle cell leaves two islands."
+    },
+    {
+      "input": "grid = [[1,0,1]]",
+      "output": "0",
+      "explanation": "There are two islands already."
+    }
+  ],
+  "constraints": [
+    "`m == grid.length` and `n == grid[i].length`",
+    "`1 <= m, n <= 30`",
+    "`grid[i][j]` is `0` or `1`."
+  ],
+  "function": "minDays",
+  "params": [
+    "grid"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def minDays(self, grid: List[List[int]]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Think of a corner cell of an island. With how many removals can it always be cut off from the rest?",
+    "The answer is never greater than `2`. So it is enough to find out whether `0` or `1` days are sufficient.",
+    "For one day, remove each land cell on trial and count the islands again. It can be done faster by looking for an articulation point, a cell whose removal splits the island. Mind an island of a single cell."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force (Remove One Cell at a Time)",
+      "time": "O((m * n)^2)",
+      "space": "O(m * n)",
+      "code": "class Solution:\n    def minDays(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]\n\n        def countIslands() -> int:\n            visited = [[False] * cols for _ in range(rows)]\n            islands = 0\n            for r in range(rows):\n                for c in range(cols):\n                    if grid[r][c] == 1 and not visited[r][c]:\n                        islands += 1\n                        queue = [(r, c)]\n                        visited[r][c] = True\n                        for cr, cc in queue:\n                            for dr, dc in directions:\n                                nr, nc = cr + dr, cc + dc\n                                if (\n                                    0 <= nr < rows\n                                    and 0 <= nc < cols\n                                    and grid[nr][nc] == 1\n                                    and not visited[nr][nc]\n                                ):\n                                    visited[nr][nc] = True\n                                    queue.append((nr, nc))\n            return islands\n\n        if countIslands() != 1:\n            return 0\n\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == 1:\n                    grid[r][c] = 0\n                    disconnected = countIslands() != 1\n                    grid[r][c] = 1\n                    if disconnected:\n                        return 1\n\n        return 2\n"
+    },
+    {
+      "name": "Tarjan's Algorithm (Articulation Points)",
+      "time": "O(m * n)",
+      "space": "O(m * n)",
+      "code": "import sys\n\n\nclass Solution:\n    def minDays(self, grid: List[List[int]]) -> int:\n        rows, cols = len(grid), len(grid[0])\n        sys.setrecursionlimit(max(2000, rows * cols + 100))\n\n        disc = [[-1] * cols for _ in range(rows)]\n        low = [[-1] * cols for _ in range(rows)]\n        directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]\n\n        timer = 0\n        islands = 0\n        totalLand = 0\n        hasArticulationPoint = False\n\n        def dfs(r: int, c: int, pr: int, pc: int) -> None:\n            nonlocal timer, totalLand, hasArticulationPoint\n            disc[r][c] = low[r][c] = timer\n            timer += 1\n            totalLand += 1\n            children = 0\n\n            for dr, dc in directions:\n                nr, nc = r + dr, c + dc\n                if not (0 <= nr < rows and 0 <= nc < cols) or grid[nr][nc] == 0:\n                    continue\n                if nr == pr and nc == pc:\n                    continue\n                if disc[nr][nc] == -1:\n                    children += 1\n                    dfs(nr, nc, r, c)\n                    low[r][c] = min(low[r][c], low[nr][nc])\n                    if pr != -1 and low[nr][nc] >= disc[r][c]:\n                        hasArticulationPoint = True\n                else:\n                    low[r][c] = min(low[r][c], disc[nr][nc])\n\n            if pr == -1 and children > 1:\n                hasArticulationPoint = True\n\n        for r in range(rows):\n            for c in range(cols):\n                if grid[r][c] == 1 and disc[r][c] == -1:\n                    islands += 1\n                    dfs(r, c, -1, -1)\n\n        if islands != 1:\n            return 0\n        if totalLand == 1 or hasArticulationPoint:\n            return 1\n        return 2\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[[1,1],[1,1]]],"expected":2,"hidden":false},
+    {"args":[[[1,1,1]]],"expected":1,"hidden":false},
+    {"args":[[[1,0,1]]],"expected":0,"hidden":false},
+    {"args":[[[0]]],"expected":0,"hidden":true},
+    {"args":[[[1]]],"expected":1,"hidden":true},
+    {"args":[[[1,1]]],"expected":2,"hidden":true},
+    {"args":[[[1],[1]]],"expected":2,"hidden":true},
+    {"args":[[[0,0],[0,0]]],"expected":0,"hidden":true},
+    {"args":[[[0,1,1,0],[0,1,1,0],[0,0,0,0]]],"expected":2,"hidden":true},
+    {"args":[[[1,0],[0,1]]],"expected":0,"hidden":true},
+    {"args":[[[1,1,1],[1,0,1],[1,1,1]]],"expected":2,"hidden":true},
+    {"args":[[[1,1,0],[1,1,1],[0,1,1]]],"expected":1,"hidden":true},
+    {"args":[[[1,1,0,1,1],[1,1,1,1,1],[1,1,0,1,1]]],"expected":1,"hidden":true},
+    {"args":[[[1,1,0,1,1],[1,1,1,1,1],[1,1,0,1,1],[1,1,1,1,1]]],"expected":2,"hidden":true},
+    {"args":[[[0,1,0],[1,1,1],[0,1,0]]],"expected":1,"hidden":true},
+    {"args":[[[1,1,1,1],[1,0,0,1],[1,0,0,1],[1,1,1,1],[0,0,0,1]]],"expected":1,"hidden":true},
+    {"args":[[[0,0,0],[0,1,0],[0,0,0]]],"expected":1,"hidden":true},
+    {"args":[[[1,1,1,1,1,1,1],[1,0,1,0,1,0,1],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,0,1,0,1,0,1],[1,1,1,1,1,1,1]]],"expected":2,"hidden":true},
+    {"args":[[[1,1,1,1,1,1,1],[0,0,0,1,0,0,0],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,0,1,0,1,0,1],[1,1,1,1,1,1,1]]],"expected":1,"hidden":true},
+    {"args":[[[1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1]]],"expected":2,"hidden":true},
+    {"args":[[[1,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,1,0,0,0,0,0],[1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1]]],"expected":1,"hidden":true},
+    {"args":[[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]]],"expected":2,"hidden":true},
+    {"args":[[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]]],"expected":1,"hidden":true},
+    {"args":[[[1,0,0,1,1,1,0,0,1,1,0,1],[0,1,1,0,1,0,0,1,1,1,0,1],[1,1,1,1,1,1,1,1,1,1,1,1],[0,1,0,1,0,0,1,1,0,0,0,1],[0,0,1,1,0,0,1,1,1,1,0,1],[1,1,0,0,1,1,1,0,1,1,1,1],[1,0,0,1,1,1,1,0,0,1,0,1],[1,0,1,1,1,1,0,1,0,0,0,0],[0,1,1,1,1,0,1,1,1,1,1,1],[1,0,0,1,1,1,1,1,0,0,0,0],[1,0,0,1,1,1,0,1,1,0,1,1],[1,1,1,1,0,1,1,1,1,1,1,1]]],"expected":0,"hidden":true},
+    {"args":[[[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1]]],"expected":2,"hidden":true}
+  ]
+}

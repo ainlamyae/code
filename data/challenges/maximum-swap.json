@@ -1,0 +1,88 @@
+{
+  "id": 670,
+  "title": "Maximum Swap",
+  "difficulty": "Medium",
+  "description": [
+    "You are given a non-negative integer `num`. You may exchange two digits of its decimal notation **at most once**.",
+    "Return the largest number you can get. If no exchange makes the number larger, return `num` itself."
+  ],
+  "examples": [
+    {
+      "input": "num = 1953",
+      "output": "9153",
+      "explanation": "Bringing the `9` to the front helps the most."
+    },
+    {
+      "input": "num = 1993",
+      "output": "9913",
+      "explanation": "Exchange the `1` with the second `9`. Using the first `9` would give only `9193`."
+    },
+    {
+      "input": "num = 9920",
+      "output": "9920",
+      "explanation": "The digits never rise from left to right, so any exchange of different digits makes the number smaller."
+    }
+  ],
+  "constraints": [
+    "`0 <= num <= 10^8`"
+  ],
+  "function": "maximumSwap",
+  "params": [
+    "num"
+  ],
+  "starterCode": "class Solution:\n    def maximumSwap(self, num: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "A larger digit far to the left is worth more than anything done further right.",
+    "Find the leftmost digit that has a larger digit somewhere after it.",
+    "Exchange it with the largest digit after it. If that digit occurs several times, which copy should you take?"
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(d^3)",
+      "space": "O(d)",
+      "code": "class Solution:\n    def maximumSwap(self, num: int) -> int:\n        digits = list(str(num))\n        n = len(digits)\n        res = num\n\n        for i in range(n):\n            for j in range(i + 1, n):\n                digits[i], digits[j] = digits[j], digits[i]\n                res = max(res, int(\"\".join(digits)))\n                digits[i], digits[j] = digits[j], digits[i]\n        return res\n"
+    },
+    {
+      "name": "Greedy (Last Occurrence Array)",
+      "time": "O(d)",
+      "space": "O(d)",
+      "code": "class Solution:\n    def maximumSwap(self, num: int) -> int:\n        digits = list(str(num))\n        last = [-1] * 10\n        for i, ch in enumerate(digits):\n            last[int(ch)] = i\n\n        for i, ch in enumerate(digits):\n            cur = int(ch)\n            for d in range(9, cur, -1):\n                if last[d] > i:\n                    digits[i], digits[last[d]] = digits[last[d]], digits[i]\n                    return int(\"\".join(digits))\n        return num\n"
+    },
+    {
+      "name": "Greedy (Single Right-to-Left Pass)",
+      "time": "O(d)",
+      "space": "O(d)",
+      "code": "class Solution:\n    def maximumSwap(self, num: int) -> int:\n        digits = list(str(num))\n        n = len(digits)\n        max_idx = n - 1\n        swap_left = -1\n        swap_right = -1\n\n        for i in range(n - 2, -1, -1):\n            if digits[i] > digits[max_idx]:\n                max_idx = i\n            elif digits[i] < digits[max_idx]:\n                swap_left = i\n                swap_right = max_idx\n\n        if swap_left != -1:\n            digits[swap_left], digits[swap_right] = digits[swap_right], digits[swap_left]\n            return int(\"\".join(digits))\n        return num\n"
+    }
+  ],
+  "testcases": [
+    {"args":[1953],"expected":9153,"hidden":false},
+    {"args":[1993],"expected":9913,"hidden":false},
+    {"args":[9920],"expected":9920,"hidden":false},
+    {"args":[0],"expected":0,"hidden":true},
+    {"args":[7],"expected":7,"hidden":true},
+    {"args":[10],"expected":10,"hidden":true},
+    {"args":[11],"expected":11,"hidden":true},
+    {"args":[12],"expected":21,"hidden":true},
+    {"args":[21],"expected":21,"hidden":true},
+    {"args":[100],"expected":100,"hidden":true},
+    {"args":[109],"expected":901,"hidden":true},
+    {"args":[120],"expected":210,"hidden":true},
+    {"args":[2736],"expected":7236,"hidden":true},
+    {"args":[9973],"expected":9973,"hidden":true},
+    {"args":[98368],"expected":98863,"hidden":true},
+    {"args":[115],"expected":511,"hidden":true},
+    {"args":[1111],"expected":1111,"hidden":true},
+    {"args":[10909091],"expected":90909011,"hidden":true},
+    {"args":[99999999],"expected":99999999,"hidden":true},
+    {"args":[100000000],"expected":100000000,"hidden":true},
+    {"args":[12345678],"expected":82345671,"hidden":true},
+    {"args":[87654321],"expected":87654321,"hidden":true},
+    {"args":[99901],"expected":99910,"hidden":true},
+    {"args":[98789],"expected":99788,"hidden":true},
+    {"args":[240891],"expected":940821,"hidden":true},
+    {"args":[86397250],"expected":96387250,"hidden":true}
+  ]
+}

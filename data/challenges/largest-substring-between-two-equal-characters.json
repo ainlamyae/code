@@ -1,0 +1,84 @@
+{
+  "id": 1624,
+  "title": "Largest Substring Between Two Equal Characters",
+  "difficulty": "Easy",
+  "description": [
+    "Given a string `s`, choose two equal characters at different positions so that as many characters as possible lie between them. Return the number of characters strictly between the two; the chosen characters are not counted.",
+    "If no character occurs twice in `s`, return `-1`. Two equal neighbours have `0` characters between them."
+  ],
+  "examples": [
+    {
+      "input": "s = \"melodrama\"",
+      "output": "6",
+      "explanation": "The two `m`s stand at positions `0` and `7`, with the `6` characters `elodra` between them. The two `a`s have only one character between them."
+    },
+    {
+      "input": "s = \"xy\"",
+      "output": "-1",
+      "explanation": "No character is repeated."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 300`",
+    "`s` contains only lowercase English letters."
+  ],
+  "function": "maxLengthBetweenEqualCharacters",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def maxLengthBetweenEqualCharacters(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "For one particular letter, which two of its positions give the longest stretch?",
+    "It is enough to know where each letter occurs for the first time.",
+    "At each later occurrence, compute the gap to the first one and keep the maximum. Start with `-1`."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def maxLengthBetweenEqualCharacters(self, s: str) -> int:\n        n = len(s)\n        res = -1\n\n        for i in range(n):\n            for j in range(i + 1, n):\n                if s[i] == s[j]:\n                    res = max(res, j - i - 1)\n        return res\n"
+    },
+    {
+      "name": "First And Last Index",
+      "time": "O(n)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def maxLengthBetweenEqualCharacters(self, s: str) -> int:\n        res = -1\n        firstIdx = {}\n        lastIdx = {}\n\n        for i, c in enumerate(s):\n            if c not in firstIdx:\n                firstIdx[c] = i\n            else:\n                lastIdx[c] = i\n\n        for c in lastIdx:\n            res = max(res, lastIdx[c] - firstIdx[c] - 1)\n\n        return res\n"
+    },
+    {
+      "name": "First Index (Hash Map)",
+      "time": "O(n)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def maxLengthBetweenEqualCharacters(self, s: str) -> int:\n        char_index = {}  # char -> first index\n        res = -1\n\n        for i, c in enumerate(s):\n            if c in char_index:\n                res = max(res, i - char_index[c] - 1)\n            else:\n                char_index[c] = i\n\n        return res\n"
+    },
+    {
+      "name": "First Index (Array)",
+      "time": "O(n)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def maxLengthBetweenEqualCharacters(self, s: str) -> int:\n        firstIdx = [-1] * 26\n        res = -1\n\n        for i, c in enumerate(s):\n            j = ord(c) - ord('a')\n            if firstIdx[j] != -1:\n                res = max(res, i - firstIdx[j] - 1)\n            else:\n                firstIdx[j] = i\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["melodrama"],"expected":6,"hidden":false},
+    {"args":["xy"],"expected":-1,"hidden":false},
+    {"args":["a"],"expected":-1,"hidden":true},
+    {"args":["aa"],"expected":0,"hidden":true},
+    {"args":["abca"],"expected":2,"hidden":true},
+    {"args":["cbzxy"],"expected":-1,"hidden":true},
+    {"args":["cabbac"],"expected":4,"hidden":true},
+    {"args":["abb"],"expected":0,"hidden":true},
+    {"args":["aabcd"],"expected":0,"hidden":true},
+    {"args":["abcdefga"],"expected":6,"hidden":true},
+    {"args":["mgntdygtxrvxjnwksqhxuxtrv"],"expected":18,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyz"],"expected":-1,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyza"],"expected":25,"hidden":true},
+    {"args":["zabcdefghijklmnopqrstuvwxyz"],"expected":25,"hidden":true},
+    {"args":["bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"expected":298,"hidden":true},
+    {"args":["scayofdzca"],"expected":6,"hidden":true},
+    {"args":["cbebhh"],"expected":1,"hidden":true},
+    {"args":["hkgdbhaggjal"],"expected":5,"hidden":true},
+    {"args":["oixzhsdkaaauramvgnxaqhyoprhlhvhyojanrudf"],"expected":31,"hidden":true},
+    {"args":["uxjdxkxwqnqvgjjspqmsbphxzmnvflrwyvxlcovqdyfqmlpxapbjwtssmuffqhaygrrhmqlsloivrtxamzxqzeqyrgnbplsrgqnplnlarrtztkotazhufrsfczrzibvccaoayyihidztfljcffiqfviuwjowkppdajmknzgidixqgtnahamebxfowqvnrhuzwqohquamvszkvunbxjegbjccjjxfnsiearbsgsofywtqbmgldgsvnsgpdvmjqpaktmjafgkzszekngivdmrlvrpyrhcxbceffrgiyktqilkk"],"expected":293,"hidden":true}
+  ]
+}

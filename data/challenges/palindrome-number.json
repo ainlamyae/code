@@ -1,0 +1,101 @@
+{
+  "id": 9,
+  "title": "Palindrome Number",
+  "difficulty": "Easy",
+  "description": [
+    "Return `true` if the integer `x` reads the same from left to right and from right to left in decimal notation, and `false` otherwise.",
+    "The minus sign counts as part of the notation, so a negative number is never a palindrome. Leading zeros are not written, so `10` read backwards is `01`, which differs from `10`."
+  ],
+  "examples": [
+    {
+      "input": "x = 7337",
+      "output": "true",
+      "explanation": "Both directions give `7337`."
+    },
+    {
+      "input": "x = -55",
+      "output": "false",
+      "explanation": "Backwards it would read `55-`."
+    },
+    {
+      "input": "x = 120",
+      "output": "false",
+      "explanation": "Backwards it reads `021`."
+    }
+  ],
+  "constraints": [
+    "`-2^31 <= x <= 2^31 - 1`"
+  ],
+  "followUp": "Can you solve it without turning the number into a string?",
+  "function": "isPalindrome",
+  "params": [
+    "x"
+  ],
+  "starterCode": "class Solution:\n    def isPalindrome(self, x: int) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "As text, compare the characters from both ends towards the middle.",
+    "Without text, `x % 10` gives the last digit and `x // 10` removes it. Use this to build the reversed number.",
+    "Reversing only the last half of the digits is enough. You are at the middle when the reversed part is no longer smaller than what remains."
+  ],
+  "solutions": [
+    {
+      "name": "Convert to String",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def isPalindrome(self, x: int) -> bool:\n        s = str(x)\n        return s == s[::-1]\n"
+    },
+    {
+      "name": "Convert to String (Optimal)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def isPalindrome(self, x: int) -> bool:\n        s = str(x)\n        n = len(s)\n        for i in range(n // 2):\n            if s[i] != s[n - i - 1]:\n                return False\n        return True\n"
+    },
+    {
+      "name": "Reverse the Integer",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPalindrome(self, x: int) -> bool:\n        if x < 0:\n            return False\n\n        rev = 0\n        num = x\n        while num:\n            rev = (rev * 10) + (num % 10)\n            num //= 10\n\n        return rev == x\n"
+    },
+    {
+      "name": "Two Pointers",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPalindrome(self, x: int) -> bool:\n        if x < 0:\n            return False\n\n        div = 1\n        while x >= 10 * div:\n            div *= 10\n\n        while x:\n            if x // div != x % 10:\n                return False\n            x = (x % div) // 10\n            div //= 100\n\n        return True\n"
+    },
+    {
+      "name": "Reverse Half of the Number",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPalindrome(self, x: int) -> bool:\n        if x < 0 or (x != 0 and x % 10 == 0):\n            return False\n\n        rev = 0\n        while x > rev:\n            rev = (rev * 10) + (x % 10)\n            x //= 10\n\n        return x == rev or x == rev // 10\n"
+    }
+  ],
+  "testcases": [
+    {"args":[7337],"expected":true,"hidden":false},
+    {"args":[-55],"expected":false,"hidden":false},
+    {"args":[120],"expected":false,"hidden":false},
+    {"args":[0],"expected":true,"hidden":true},
+    {"args":[5],"expected":true,"hidden":true},
+    {"args":[-1],"expected":false,"hidden":true},
+    {"args":[10],"expected":false,"hidden":true},
+    {"args":[11],"expected":true,"hidden":true},
+    {"args":[12],"expected":false,"hidden":true},
+    {"args":[100],"expected":false,"hidden":true},
+    {"args":[101],"expected":true,"hidden":true},
+    {"args":[110],"expected":false,"hidden":true},
+    {"args":[1001],"expected":true,"hidden":true},
+    {"args":[1000021],"expected":false,"hidden":true},
+    {"args":[12321],"expected":true,"hidden":true},
+    {"args":[123321],"expected":true,"hidden":true},
+    {"args":[123421],"expected":false,"hidden":true},
+    {"args":[1221],"expected":true,"hidden":true},
+    {"args":[2147447412],"expected":true,"hidden":true},
+    {"args":[2147483647],"expected":false,"hidden":true},
+    {"args":[-2147483648],"expected":false,"hidden":true},
+    {"args":[1000000001],"expected":true,"hidden":true},
+    {"args":[1234567899],"expected":false,"hidden":true},
+    {"args":[99999],"expected":true,"hidden":true},
+    {"args":[-121],"expected":false,"hidden":true},
+    {"args":[1410110141],"expected":true,"hidden":true}
+  ]
+}

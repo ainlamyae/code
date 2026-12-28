@@ -1,0 +1,71 @@
+{
+  "id": 2108,
+  "title": "Find First Palindromic String in the Array",
+  "difficulty": "Easy",
+  "description": [
+    "A string is a palindrome if it is the same when read backwards. Return the first string in the array `words` that is a palindrome.",
+    "If the array contains no palindrome, return the empty string `\"\"`."
+  ],
+  "examples": [
+    {
+      "input": "words = [\"stone\",\"level\",\"noon\"]",
+      "output": "\"level\"",
+      "explanation": "`noon` is a palindrome too, but `level` comes earlier."
+    },
+    {
+      "input": "words = [\"sun\",\"moon\"]",
+      "output": "\"\"",
+      "explanation": "Read backwards the words are `nus` and `noom`, so neither is a palindrome."
+    }
+  ],
+  "constraints": [
+    "`1 <= words.length <= 100`",
+    "`1 <= words[i].length <= 100`",
+    "`words[i]` consists of lowercase English letters."
+  ],
+  "function": "firstPalindrome",
+  "params": [
+    "words"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def firstPalindrome(self, words: List[str]) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Solve the smaller question first: is one given word a palindrome?",
+    "Compare its first and last letter, then move inwards from both sides. Return as soon as a word passes."
+  ],
+  "solutions": [
+    {
+      "name": "Reverse String",
+      "time": "O(n * m)",
+      "space": "O(m)",
+      "code": "class Solution:\n    def firstPalindrome(self, words: List[str]) -> str:\n        for w in words:\n            if w == w[::-1]:\n                return w\n        return \"\"\n"
+    },
+    {
+      "name": "Two Pointers",
+      "time": "O(n * m)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def firstPalindrome(self, words: List[str]) -> str:\n        for w in words:\n            l, r = 0, len(w) - 1\n            while w[l] == w[r]:\n                if l >= r:\n                    return w\n                l, r = l + 1, r - 1\n        return \"\"\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["stone","level","noon"]],"expected":"level","hidden":false},
+    {"args":[["sun","moon"]],"expected":"","hidden":false},
+    {"args":[["a"]],"expected":"a","hidden":true},
+    {"args":[["ab"]],"expected":"","hidden":true},
+    {"args":[["ab","a"]],"expected":"a","hidden":true},
+    {"args":[["abc","car","ada","racecar","cool"]],"expected":"ada","hidden":true},
+    {"args":[["notapalindrome","racecar"]],"expected":"racecar","hidden":true},
+    {"args":[["def","ghi"]],"expected":"","hidden":true},
+    {"args":[["aa","b"]],"expected":"aa","hidden":true},
+    {"args":[["abca","abcba"]],"expected":"abcba","hidden":true},
+    {"args":[["abab","baab"]],"expected":"baab","hidden":true},
+    {"args":[["ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","ab","zz"]],"expected":"zz","hidden":true},
+    {"args":[["aababbbbaababbabbaabaaaababaabbabaabbabaababbabbbbbbbbbabbabaababbaababbaababaaaabaabbabbabaabbbbabab","aababbbbaababbabbaabaaaababaabbabaabbabaababbabbbbbbbbabbabaababbaababbaababaaaabaabbabbabaabbbbabaa"]],"expected":"aababbbbaababbabbaabaaaababaabbabaabbabaababbabbbbbbbbabbabaababbaababbaababaaaabaabbabbabaabbbbabaa","hidden":true},
+    {"args":[["gadbfgdd","bcefgffca","feagbeg","cdfadac","geeedfbbe","agbeg","bdecgecd","feefad","egbegebda","gceebed","gcdcaee","gecdeagb","beebgageg","agfaag","dagg","bcageb","cabbce","fcffc","fcddaac","cdgbcac","ebedgabad","afbdf","fdegbfgf","dbefadfe","ffdafc","bacag","ccfb","ecbaega","gbedbggg","eeadbcabe","debdafdce","acegdca","bgcge","cdbcf","gdec","edgebafaa","bbebc","eegccc","acbgeg","dbeegacad","dggb","caeeg","aeebeac","ceeadc","gagc","efaa","aggabbg","dbadbfbb","gaddgegce","fdcabf","aaagcf","cddcdaac","dacbgege","dfccbebcb","cagca","afefcbd","acbcgg","cbcaeeeg","abbagbda","egafaa","acggcddgg","aeggc","efbb","bggcc","fege","bbbefa","gegfeg","fbbcdebaf","bcgafdgde","edgeda","gcbcdag","deaafcebe","bcgcd","dbeabdab","cefdfffb","cdfdb","dceeffcfb","agef","beggbc","fcgecb","ffdeagaee","dbbcdbef","dfdf","cdegbefae","gcfa","fabgeg","ffadgbgdg","dbcdbed","adeed","fccb","feabede","afeb","bbcbeb","cegcgf","ggggbec","dgagbed","cgaga","efae","fgffba","cegcdefc"]],"expected":"","hidden":true},
+    {"args":[["abaabbbbbbbabbaababbbabababbbbababababbaaabbbbabbbabababababab","aaaabbbaaabbaabbaabbbabbabbbabaabbbabaaababbaaabbbbaaabaaabbbb","aaaaaaaabbbbaaaababbbaaabbbabbbbaaaaaabbbbabaaaabaabbaabbaaaab","aababaaabababbbbbaaaabbabbabababaaaaabaaabbabaaababbababbababb","aabbabbababaabbbbaababaabbbabbaaabbbbbbbbaaabbbabbbbbbaaaabbab","abbbbbbbaaabaaaabaabaabaaaaababbbaababbbababbaabbabbabbaabaabb","abbbbbbbabaabababbbbaaaabbbbbbbbbabbabaaabbabbbbbbbbbabbbaaaab","aaaaabababaaabaabbaababbabaaababbbbabaabaabbbbabbaabbabbaabbab","abaababaabbbbbbbabbbabaabaabaabbbbaaabaaaaaaabbbaabaaabbbbaabb","abaabaabaaabbababaaabbaabbabababbabbbbabaaaaaabbabbbbababababb","abaaaaabbbbaabbbaabbaaabababbbbbbbaabaaaaabbbbaaabaaabbbbabbbb","abbbbaaabaabbaabababaaabbabbbbabbbabbaaabbaaaabbbaaababbabaabb","aaabaaaabaabaaaaabbaabaabaaaabbbbaabbbabbabbbabbaabbabbbbbbbab","aaabaaaabaabbaaaaaabbbaaaabababbaababbbababababbbaabaaaabaabab","aababaaabbabaaabbbbbbaaaabababbaaaabbaaabbaabababaaabbaababbbb","abbbababbbababbbaaaaabbbabababbaabbaaaabbbbbbbaaabbbaaabbaabbb","aaaabbabaabbbaabbaabbaabaaaaaabbaabbbbaaabaabaaaaaaaabbabbbbab","aaaabbbbabaabbbababbbbabbbbbbaabbbababbabbaabababbabbbaaabaaab","abbbaaabbbbbbaabaaaaabbaabbabbbaaabbbbbabbbababaabbbaaaaabaaab","aaabaaaaabbaaababbbaaabaababbbaaaaaaaabaabaabaaabbaabaaaaaaaab","aaabbbaababbbbbbababbaaaabbbbbbbbbbbbabababaaabaaaababbabbbabb","aabbaabaabaaabbbbbaababaaabbbabaabaaaaabbaaaabbbbabababaaaaaab","aabbaabaaaababaaabbaabbbababbbabbbababaababbbbbbababaabbabbbbb","ababababbabbabaaaaaabbbabbabbababbbababbaaababbabbaaabaabbabbb","aaabaababbbbababaababbabbbbaaaaababbabbaabbbbbabaaaaabbbbababb","abbbbaabbbababaaaabaaabababbbbabbbbbbbbaabababaabbbbbbbbbaaaab","aaababbabbbbababbbaabbaaabbababababaaababbbbaaaaaaabababbaabab","aaabbaaabaababbabbabaaaababaaaabbabbbabbbbbbbaaaaaaaabbbaaaaab","abbbaabbbabababaaabaabaabababababaabbabbbbaaabaabaaaaabaabbabb","abbaabbbabbbbababbbabbbbbabaaababbbbaaababbbbaaababbababaabbab","abbaaaaaaabaaaaaabbbabaabaabbbbbaaaabbbbaaaaababbaababababbbbb","aaababbaaababbabaaabaabbbbbababaabbbaabbbbababaabbbabaabbababb","abaababaaabababaaaabbbabbbababaaabbbbabbaaaaabbaaaabbaaabababb","aabbbaaaaabbaabbaaaababbbbbbaaabaaabbbaaaaaaaabaabaaaaaaababab","ababbbbbbbaabbaaaabaabbabbaaabbbaaabbbabaaaaabaabbaaaabbaababb","aaaabbbbbabbbbbabaabaabbabaabbababbaabbbabbababbaabaabaabbbbbb","aabaaaababbabbabbaabaababaaaabaababaababbaabbbbbbbaabbabaabbbb","abbbbbbababaabbabbbaabaaaabaaaabbaabababbabbbbbaabbbbbbaaabbbb","aabaaaababaabaabbbbaaabaaabbbbbbbaaabaaaaaababbbbbabbaabaababb","ababbabbababbaaabbabaabbabbbabbababbaabbbbababbbabaaababaaaaab","aaaaaabbabaabaababbabaaababaaabbbbbaabaabbabababbabaaaabbabbbb","abababbaaaabbbababbabaaabbaabaaabbbbbaaabbabaaabaabbbaaabbbbbb","abbbbababbbaaaaabbbbaabaabbbababababbabbbabbbababbbbbabbbabbbb","ababaaababababaababbaaababaababbaaabbabbbaabbbaabbaababbababab","abaabbbbabababaaabababbabaaaabaabaabaabbaaaabbbabbabbabbbaaaab","aababaaaabbbabbaaabbbbbbabbbbababaabababbabbabbbbbbabbbaaabbbb","abababaaabbaaaabbbabbaaaaaabaabbaabaaaabbaaaababbaabaaaaaaabab","ababbabbaaabbbabbbaaabbabbbababbaaabaaababbabaabbababbbaaaabab","aabbbbabbaaaabaababaabbaaabbbaababaaaabbbaabaaabaababaaabbbabb","ababbababbaabbbababbaaaaabbabbaaaabbbbababbaabbaaababaaaababab","aaaaaabbbaaaabbbbabbbbbbbababaabaaabaaabbabaaaabbaaaabbabbaaab","abababbaaabbbbbbaabbbbabbaabbaabaabaabaababbaabbbbabaabbabaaab","aaabaabbaaaaaaaaababbaabbbaababbbbbbbbaaabaaaaabaababbbbabbaab","aabbabbabbbaababbbbbaaabbabaabbbaaaaabbbbaabbbbbababbbbbbbaabb","abbabaaabababbaaaaabbabbbabaabbbbaaaabbaabbbabbabbabbabbaaaabb","abbbababaabbabaaababababbbaaabbbbabbbaababaabbabaabaabaababbbb","abbbaaaabaaaaabaabbbbbbbbaabababaabbabaabbbaabaaaaaaabaabbbbab","aabababbbaaaabaaaababbbabaabaabaabaabbbaaabaaaaabaaababaababbb","aabababaabbaabbabbbbaabaaababbaaaabaaabbbbbbbbaabaababaaaababb","abbaaabbaaababbbaabaaaaababbbaabbbbbbaabbbabbabbbbaaabbabaaabb"]],"expected":"","hidden":true},
+    {"args":[["abaababab","abaabaabab","abababbbab","abababbbb","aab","aab","aaabbaab","aabbabbbbb","aaaaaabbab","aabab","abbb","abbbbbb","abbbbaabbb","abbabbb","abababab","ababab","abbbaabbb","abbb","ababbbabb","aabab","abab","ababaaabbb","abbabab","aabbbb","abbbbb","abababab","abab","ababbbb","ababaab","abbabaabb","aabab","abaaabb","abbbbbb","aaabababb","abaaabbbbb","ababbaab","aaababaab","aab","aabb","abbb","bab","aba"]],"expected":"bab","hidden":true},
+    {"args":[["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab","baaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]],"expected":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","hidden":true},
+    {"args":[["babbb","bbbab","bbabb"]],"expected":"bbabb","hidden":true},
+    {"args":[["abaaa","aabba","abbab","babaa","aabbb","abaaa"]],"expected":"","hidden":true}
+  ]
+}

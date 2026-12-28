@@ -1,0 +1,78 @@
+{
+  "id": 2486,
+  "title": "Append Characters to String to Make Subsequence",
+  "difficulty": "Medium",
+  "description": [
+    "You have two strings `s` and `t` of lowercase English letters. You may extend `s` by adding characters, but only at its end.",
+    "Return the smallest number of characters you must add so that `t` becomes a **subsequence** of the extended `s`. A subsequence is what remains of a string after deleting any number of characters (possibly none) while the others keep their order. If `t` is already a subsequence of `s`, the answer is `0`."
+  ],
+  "examples": [
+    {
+      "input": "s = \"garden\", t = \"dent\"",
+      "output": "1",
+      "explanation": "`garden` already contains `d`, `e`, `n` in order, so only the final `t` has to be added."
+    },
+    {
+      "input": "s = \"planet\", t = \"lane\"",
+      "output": "0",
+      "explanation": "`l`, `a`, `n`, `e` already appear in order."
+    },
+    {
+      "input": "s = \"cab\", t = \"abc\"",
+      "output": "1",
+      "explanation": "`a` and `b` can be matched, and the `c` stands before them, so a new `c` is needed at the end."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length, t.length <= 10^5`",
+    "`s` and `t` contain only lowercase English letters."
+  ],
+  "function": "appendCharacters",
+  "params": [
+    "s",
+    "t"
+  ],
+  "starterCode": "class Solution:\n    def appendCharacters(self, s: str, t: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Added characters all come after `s`, so they can only supply the last part of `t`.",
+    "The question becomes: how long a prefix of `t` can be found inside `s` as a subsequence?",
+    "Match that prefix greedily with two pointers, always taking the first fitting character of `s`; what is left of `t` must be added."
+  ],
+  "solutions": [
+    {
+      "name": "Two Pointers",
+      "time": "O(n + m)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def appendCharacters(self, s: str, t: str) -> int:\n        i, j = 0, 0\n\n        while i < len(s) and j < len(t):\n            if s[i] == t[j]:\n                i += 1\n                j += 1\n            else:\n                i += 1\n        return len(t) - j\n"
+    },
+    {
+      "name": "Index Jumping",
+      "time": "O(n + m)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def appendCharacters(self, s: str, t: str) -> int:\n        n, m = len(s), len(t)\n        store = [[n + 1] * 26 for _ in range(n)]\n        store[n - 1][ord(s[n - 1]) - ord('a')] = n - 1\n\n        for i in range(n - 2, -1, -1):\n            store[i] = store[i + 1][:]\n            store[i][ord(s[i]) - ord('a')] = i\n\n        i, j = 0, 0\n        while i < n and j < m:\n            if store[i][ord(t[j]) - ord('a')] == n + 1:\n                break\n\n            i = store[i][ord(t[j]) - ord('a')] + 1\n            j += 1\n\n        return m - j\n"
+    }
+  ],
+  "testcases": [
+    {"args":["garden","dent"],"expected":1,"hidden":false},
+    {"args":["planet","lane"],"expected":0,"hidden":false},
+    {"args":["cab","abc"],"expected":1,"hidden":false},
+    {"args":["a","a"],"expected":0,"hidden":true},
+    {"args":["a","b"],"expected":1,"hidden":true},
+    {"args":["z","abcde"],"expected":5,"hidden":true},
+    {"args":["coaching","coding"],"expected":4,"hidden":true},
+    {"args":["abcde","a"],"expected":0,"hidden":true},
+    {"args":["abcde","e"],"expected":0,"hidden":true},
+    {"args":["aaa","aaaaa"],"expected":2,"hidden":true},
+    {"args":["ba","ab"],"expected":1,"hidden":true},
+    {"args":["xyz","xaybzc"],"expected":5,"hidden":true},
+    {"args":["abc","abc"],"expected":0,"hidden":true},
+    {"args":["bbbba","ab"],"expected":1,"hidden":true},
+    {"args":["abab","bbaa"],"expected":2,"hidden":true},
+    {"args":["acababbbcb","aababb"],"expected":0,"hidden":true},
+    {"args":["cacbbcacabaaaccabcab","cacabbcabacabba"],"expected":6,"hidden":true},
+    {"args":["bccaaccbacbcccbccabbcbcbcabacbbcabccccbabccaacbbbc","ababccccbcaacaaaccab"],"expected":2,"hidden":true},
+    {"args":["ffheagcdgahfdghfgfafhadccbeabbahaedebcfebcceceehfhhbaegfgdebedgadagcachgdhdagfgaecdaebbeecgecaadhcagdfbdgdhbgehafgeacdfcfgdebgfhdbabcccdefefffbedhcbfagbgccfbgbdbefebhebaeaabgbaddgcbhcdcbggeehfbdfaaaefhgfgbbfhbedhfecdeddfbebhbfdgeafcfedfbbddadgbebbaaefhhcbfbccccfebecdcafdcegcadebhgehhagfcehagaafccceeggcbdhacfhddfhhdgfedabfcdeeefchbbgccegdahgfgcabebebcbhdgggcfhchdbggbeedgadhaadedcecdeeehcfhgbdgdebabaecbfegffabhhfegfhbggdaedhgechdfagggfbhdeagcgecbafegechehchaebgbfbhaccbgeedddfebbfhaceefdggchefdedagfgdedbchcehccchfegdbdebbdgfhbcaaadahhfebcbdgdhhgcddehgdhefhbdbaaahfgedgccaagcagecbheaaacaebgbdahcedhgfeeddacfgafgdgbebecbcadgaabhfbfacahcghaebefbeagaefcegbebgddffghbchaecdfgfbgfcbaefgeffefabcfffbhehhfgbacahedfffgehfcacedcbcgabebdebbbdcgafheddhdghfdhbegdaghbggafhadeabefeggehechcceagafggeabbagehefhfghbhfcgcacefcegeegegfhdhggbbcdcdabechbgcabgadgfabgbeechadbgbhehgbhbcgdcegehdfhbafeahebdeedgccedgacgeeheehdhfhdfcchcafcdfhhfbccedbacbddegfaaedbdefegabffcbecafbbbefdeafabcgfdbfeafbfcegbhggedecabcddgeaeeehcgbfbfaehccbcdhffeccghgbceeaacgbhaggefgghabhaaabcfefhddbfcbafgfeagggfefhdcafbchfbahdgcgdbdffdhhfhdghgbheccaggbabchgeccbeahgdgadgccfdbccgadgdadbdghbagbbhadaaehegccfhgcggdhefceecbffceeefgehacceddbdgdchgdbbcaagggccbdgcedgfcdecfhebedhaebfheaafccbbgddgbdgceabdghdeacdgeggehbccahahdgfdbbaghdcdgfddfbfahaccehabgbgegefhahagefcebfggabaabfffafbhbhfacffdccbgfgffefabdegebbcegbceeddbehaedbffecahfaafgcagcddbcbehdafhffdaahaceaadbcaddhedhffgbdcdeghfahabgffbgdhhhhceegeeeaahhfdhdhfcggabfaeaegaffeadbfbbcegfdacfeegghbdgdadddggdcefaehhccafgfhfbeegaebhbdegfdabcceabdaagabaaaffaadhdeeedcdgadhaffgbacbcddcebafcbhcdaefabhddcbadabbdeegdaedfffhggbgdhfcbdbgeeffghfffghafcececcchcccbedffcehebgcfhbcfbchaadfffffbcgaedadefgdfadeadbcdfeccdbeghhcfdgbeddccdachfcafbddbhdfcadfhaafhfchbfefbhfgbebfacfdfeeehgaeceabggdefheecfcfbgfdghchdadbbahhfchgaghcfaffhdebhfdcchaffchhadahcdghbfeccfccedghhecedecafbggchhhfdabbbgchgchhadhhgefcecaabdhfhfbgaheghfbcgghcfcfcdddhcbbgahcffegaghheegfecbhchchbbffhffhfhgdcdddafafgafffgdedfggcagfddbfgdebgafbgcbcfcggfeddccccbhcgcffcafcddhhabchcdfcefbghahdddaeaedbbbgfbhhecgffgggfddbcddadghhbacaagegcdfgfahcfafbdbgcafcceahahbgbhbcggdghfhbbdfbbfbdbbagdbehagegaaehhdefhhaechhecfggghdeabchbfeeecbchahhffcadebheaeagbbfhbhfadcababedccddbfgecedbeaagehggbcdaggffccddafbhfddecgbhaheeedcgaghacdhbegdfbddhbchfgggagcgcaeggbdehgebfceabfhebecbggahcghdagagbdahbeafabbaefebhffcfdfdddeefeahedcdcbegdccbfgdcahdgbedehfbbbdbhhachgbdadedeeefeeaaahadbfhebdbdadcahadhcadcbacfbedgaefegghebchgcdaafcdfgaghbacggeaddegeaedcdbdhcageacbaghcdhbgdbcfhhfgdhegfgdgbcfbaghahbdhfbfaefccgehdhgaebeeabfcdebchfghhbhbaaaeaeechfahfddfaahdgccdbgacfahcagdehdaggggehfabhgcgcceghefhggedfdeabegceehachbdcbgacbbhhaaeahdfhbffggebdhfgggeccaffgbfccbdhdfcdeccgghfabafdcdghegfhfbachcbabacedhgeegbghdbfcagaefahfafgahbggbaagfcgacegcheeaggcfchgcbgeghaecegebeabbhchddadbbbabaegcfbagdchcfgcfbaaebhbaaeeehgbdecafhbgcebfedfcdadhfcgfghbeaefddddgfeahcghbebdbggcbhdcdefffecadehafacdedbgffdbagffgfegefbgdhfeabacdheggabgcdhghbgchdeaeeceehcgffdeaeeheeceefceghhcgabdfaeagbfcafdfgdbafahacedgecaahgbgegadfghdbfgcdhbggdeaeaebcehgebeahcedcagaeagfbecdbcgadgaagcaggdcdbhfedegdeecefeddabdecfdcadgeedegaachgefgfdeeehcfcgabebhdheaefahgggfhdggebbcffggbgagdbdhgccdbffhcghcaddcbeaafedaeccbcgecbdcgdghcbhddbcddcebfbfechgdcbggfdhgfcaafhchffchdhedcdebbdgdehagdaeedgahfgdbcagcahhfgaggdaadfachchccegbbbghfdagdhdcddfehddebaafbchbgcacffhdghbgfaedffabhgecedffdaaachfaeebdacgfehagbegddgeaachcfbdccgcfdccbcaeefacabhggecggfhfehceaedahaabhadcggdecdcbffbbddfhbgfccbfchbhgdbbefgffgbdgfhfbhfadegcdeaceabebchdhgachfegbgcdghbfcaddafddggcdadacbacedffcbegfaahafeegeghebabgbdbadhbdfdeehhdhgbabehdegcgghddhaeehhfbbdhgdgacggfcbcadheehcahgfgfdedhhegeehbbfhedfdccedgaggdcbbchgdegeaecbgeegacbchgbaffeaehafedeecefbaccgffhceaeaaghagbbagbhdfaghfdachhegbghebagcfdbhfbfbdfccfbdebhhhgfhccaceccdcdhcbhgggghehcdgaechdcghafdcehfcbgbbaabbceadgfefdcgbfbghfbaacgddbchafeechaaecafacebdehhdbceadccdhbadfcebbedgececebebdhgbaghaehhfcdhddcgdfhdadbfbadgfghhhhfadecbgdfbaddgdeefdadeecbafcghhbdfabdcdgcggfbahfefffabgeeaheahfghdca","gedfdbcggecbedechgaceccgahhagbeghbggaeaeefacadfbcegcbhbgfchgfehbcabdfhcccgabfeeffegghhffgccheeghaehfhchchcdfbfcggeedahfbehghagehcfcdgbbfchhchcadgfeheagbdafgedegfhfebfaedbeaefbgheefchabghfahdcfcdhcefddahehhhfggbdfafbghfcdbehhhfhbhebcgbcgbgdcabbbfbfggbgheghgchhgbfeceabcaaffacghaggbgaacdhgfceccccddadhhfhgagdgeafbdgechfebbfghfghhgaahfdbafbchbdchbcehfcdaehhedaehcddcebecgechgbffdachcegcffeacdedaaahedbbcdcagcchfahfecadbhhdfbecegebaafcafcaaaedaehhfbdcfbfcfdhghfbddbdbefbbfdeebcgdhcdbgbgcdeehgbbfhhgdfcefdagefbcdfhfaahchhdeecebfdffdbgdgcbgagcgfgcbddhhgfeaeaggccebgbhgahbbdfgffedgcdgaddcfcbdgafffgdfgbdhcffbhggebhhceafgdfhfhacdbdefdchffacgffgeehbabeedgddebggeehbgddhbfbabfdhbdahcbhbachchgheaebbfadcagacfgbhefdghbgeabedgagbbdbgheachhfcbdeahhccfghehfgbadddfgbbadfddcbcaeeffgfdahccgacaefdgddgdggacadbaecgfcccchbhceefhdaddedgedfhgdhfaddcgbbggghbdagddghfbgeffcgddbdbegdheagfghgdaedccfehgeffedhgfadbcdfchgeagfcfb"],"expected":394,"hidden":true},
+    {"args":["abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab","babababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababa"],"expected":201,"hidden":true}
+  ]
+}

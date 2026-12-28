@@ -1,0 +1,77 @@
+{
+  "id": 101,
+  "title": "Symmetric Tree",
+  "difficulty": "Easy",
+  "description": [
+    "You are given the `root` of a binary tree. Return `true` if the tree is a mirror image of itself around its centre, that is, if its left half reflected gives its right half, and `false` otherwise."
+  ],
+  "examples": [
+    {
+      "input": "root = [1,2,2,3,4,4,3]",
+      "output": "true",
+      "explanation": "Both halves mirror each other."
+    },
+    {
+      "input": "root = [1,2,2,null,3,null,3]",
+      "output": "false",
+      "explanation": "Both `3`s are right children, so they are not mirrored."
+    }
+  ],
+  "constraints": [
+    "The tree has between `1` and `1000` nodes.",
+    "`-100 <= Node.val <= 100`"
+  ],
+  "function": "isSymmetric",
+  "params": [
+    "root"
+  ],
+  "types": {
+    "args": [
+      "TreeNode"
+    ]
+  },
+  "starterCode": "from typing import Optional\n\n\n# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isSymmetric(self, root: Optional[TreeNode]) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Two subtrees mirror each other when their roots are equal and the outer and inner children mirror each other.",
+    "Compare pairs of nodes, by recursion or with a queue."
+  ],
+  "solutions": [
+    {
+      "name": "Depth First Search",
+      "time": "O(n)",
+      "space": "O(n) for recursion stack",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isSymmetric(self, root: Optional[TreeNode]) -> bool:\n        def dfs(left, right):\n            if not left and not right:\n                return True\n            if not left or not right:\n                return False\n            return (\n                left.val == right.val and\n                dfs(left.left, right.right) and\n                dfs(left.right, right.left)\n            )\n        return dfs(root.left, root.right)\n"
+    },
+    {
+      "name": "Iterative DFS",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isSymmetric(self, root: Optional[TreeNode]) -> bool:\n        if not root:\n            return True\n\n        stack = [(root.left, root.right)]\n        while stack:\n            left, right = stack.pop()\n            if not left and not right:\n                continue\n            if not left or not right or left.val != right.val:\n                return False\n            stack.append((left.left, right.right))\n            stack.append((left.right, right.left))\n        return True\n"
+    },
+    {
+      "name": "Breadth First Search",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def isSymmetric(self, root: Optional[TreeNode]) -> bool:\n        if not root:\n            return True\n\n        queue = deque([(root.left, root.right)])\n        while queue:\n            for _ in range(len(queue)):\n                left, right = queue.popleft()\n                if not left and not right:\n                    continue\n                if not left or not right or left.val != right.val:\n                    return False\n                queue.append((left.left, right.right))\n                queue.append((left.right, right.left))\n\n        return True\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[1,2,2,3,4,4,3]],"expected":true,"hidden":false},
+    {"args":[[1,2,2,null,3,null,3]],"expected":false,"hidden":false},
+    {"args":[[1]],"expected":true,"hidden":true},
+    {"args":[[1,2]],"expected":false,"hidden":true},
+    {"args":[[1,2,2]],"expected":true,"hidden":true},
+    {"args":[[1,2,3]],"expected":false,"hidden":true},
+    {"args":[[1,null,2]],"expected":false,"hidden":true},
+    {"args":[[5,4,4,null,3,3]],"expected":true,"hidden":true},
+    {"args":[[5,4,4,3,null,null,3]],"expected":true,"hidden":true},
+    {"args":[[5,4,4,3,null,3]],"expected":false,"hidden":true},
+    {"args":[[0,0,0,0,0,0,0]],"expected":true,"hidden":true},
+    {"args":[[0,0,0,0,0,0,1]],"expected":false,"hidden":true},
+    {"args":[[2,-3,-3,1,5,5,1,null,7,null,null,null,null,7]],"expected":true,"hidden":true},
+    {"args":[[2,-3,-3,1,5,5,1,7,null,null,null,null,null,7]],"expected":false,"hidden":true},
+    {"args":[[1,2,2,3,3,3,3,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6]],"expected":true,"hidden":true},
+    {"args":[[1,2,2,3,3,3,3,4,4,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,7]],"expected":false,"hidden":true}
+  ]
+}

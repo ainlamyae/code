@@ -1,0 +1,78 @@
+{
+  "id": 3016,
+  "title": "Minimum Number of Pushes to Type Word II",
+  "difficulty": "Medium",
+  "description": [
+    "An old telephone has the keys `2` to `9`, eight keys that carry letters. You decide which letters go on which key and in which order. Each letter is placed on exactly one key, and a key can hold any number of letters.",
+    "The first letter of a key is typed with one push, the second with two pushes, the third with three, and so on.",
+    "Given a string `word`, choose the arrangement that suits it best and return the smallest number of pushes needed to type the whole word."
+  ],
+  "examples": [
+    {
+      "input": "word = \"hello\"",
+      "output": "5",
+      "explanation": "The four different letters fit on four different keys, so each of the five characters takes one push."
+    },
+    {
+      "input": "word = \"abcdefghij\"",
+      "output": "12",
+      "explanation": "Eight letters can be first on a key. The other two are second and take two pushes each: `8 + 4`."
+    },
+    {
+      "input": "word = \"zzzabcdefgh\"",
+      "output": "12",
+      "explanation": "`z` and seven other letters get first places, which costs `3 + 7`. The last letter costs `2`."
+    }
+  ],
+  "constraints": [
+    "`1 <= word.length <= 10^5`",
+    "`word` contains only lowercase English letters"
+  ],
+  "function": "minimumPushes",
+  "params": [
+    "word"
+  ],
+  "starterCode": "class Solution:\n    def minimumPushes(self, word: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "There are eight places with cost 1, eight with cost 2, and so on. Which letters deserve the cheap ones?",
+    "The order of the letters within the word is irrelevant. Only their frequencies count.",
+    "Sort the frequencies from high to low and raise the cost after every group of eight."
+  ],
+  "solutions": [
+    {
+      "name": "Hash Map + Sorting",
+      "time": "O(n + k log k), which simplifies to O(n) since k <= 26",
+      "space": "O(k), which simplifies to O(1) since k <= 26",
+      "code": "class Solution:\n    def minimumPushes(self, word: str) -> int:\n        counts = Counter(word)\n        freqs = sorted(counts.values(), reverse=True)\n\n        res = 0\n        for i, freq in enumerate(freqs):\n            res += freq * (i // 8 + 1)\n        return res\n"
+    },
+    {
+      "name": "Frequency Array + Sorting (Optimal)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minimumPushes(self, word: str) -> int:\n        counts = [0] * 26\n        for c in word:\n            counts[ord(c) - ord('a')] += 1\n\n        counts.sort(reverse=True)\n        res = 0\n        for i, freq in enumerate(counts):\n            if freq == 0:\n                break\n            res += freq * (i // 8 + 1)\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["hello"],"expected":5,"hidden":false},
+    {"args":["abcdefghij"],"expected":12,"hidden":false},
+    {"args":["zzzabcdefgh"],"expected":12,"hidden":false},
+    {"args":["a"],"expected":1,"hidden":true},
+    {"args":["aaaaa"],"expected":5,"hidden":true},
+    {"args":["abcdefgh"],"expected":8,"hidden":true},
+    {"args":["abcdefghi"],"expected":10,"hidden":true},
+    {"args":["iiiabcdefgh"],"expected":12,"hidden":true},
+    {"args":["xyzxyzxyzxyz"],"expected":12,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyz"],"expected":56,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz"],"expected":112,"hidden":true},
+    {"args":["abcdefghijklmnop"],"expected":24,"hidden":true},
+    {"args":["abcdefghijklmnopq"],"expected":27,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwx"],"expected":48,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxy"],"expected":52,"hidden":true},
+    {"args":["abbcccddddeeeeeffffffggggggghhhhhhhhiiiiiiiiijjjjjjjjjjkkkkkkkkkkkllllllllllllmmmmmmmmmmmmmnnnnnnnnnnnnnnoooooooooooooooppppppppppppppppqqqqqqqqqqqqqqqqqrrrrrrrrrrrrrrrrrrsssssssssssssssssssttttttttttttttttttttuuuuuuuuuuuuuuuuuuuuuvvvvvvvvvvvvvvvvvvvvvvwwwwwwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxxxxxxxxxxxxxyyyyyyyyyyyyyyyyyyyyyyyyyzzzzzzzzzzzzzzzzzzzzzzzzzz"],"expected":580,"hidden":true},
+    {"args":["aabbccddeeffgghhiiiiii"],"expected":24,"hidden":true},
+    {"args":["cjbebhhhkgdbhaggjalheldjbfaaak"],"expected":34,"hidden":true},
+    {"args":["ramgnaqhoprhlhhojanrdfjdkqnqgjjspqmsbphmnflrlcoqdfqmlpapbjtssmffqhagrrhmqlsloirtamqeqrgnbplsrgqnplnlarrttkotahfrsfcribccaoaihidtfljcffiqfijokppdajmkngidiqgtnahamebfoqnrhqohqamsknbjegbjccjjfnsiearbsgsoftqbmgldgsnsgpdmjqpaktmjafgksekngidmrlrprhcbceffrgiktqilkkdjhtpesrdkbncmeekdtsmcsrhsciljsrdoidbjatac"],"expected":501,"hidden":true},
+    {"args":["ndzbghzsnfdofvhfxdnmzrjriwpkdgukbaazjxtkomkmccktodigztyrwpvlifrgjghlcicyocusukhmjbkfkzsjhkdrtsztchhazhmcircxcauajyzlppedqyzkcqvffyeekjdwqtjegerxbyktzvrxwgfjnrfbwvhiycvoznriroroamkfipazunsabwlseseeiimsmftchpafqkquovuxhhkpvphwnkrtxuiuhbcyqulfqyzgjjwjrlfwwxotcdtqsmfeingsxyzbpvmwulmqfrxbqcziudixceytvvwcohmznmfkoetpgdntrndvjihmxragqosaauthigfjergijsyivozzfrlpndygsmgjzdzadsxarjvyxuecqlszjnqvlyqkadowoljrmkzxvspdummgraiutxxxqgotqnxwjwfotvqglqavmsnmktsxwxcpxhuujuanxueuymzifycytalizwnvrjeoipfoqbiqdxsnclcvoafqwfwcmuwitjgqghkiccwqvloqrxbfjuxwriltxhmrmfpzitkwhitwhvatmknyhzigcuxfsosxetioqfeyewoljymhdwgwvjcdhmkpdfbbztaygvbpwqxtokvidtwfdhmhpomyfhhjorsmgowikpsdgcbazapkmsjgmfyuezaamevrbsmiecoujabrbqebiydncgapuexivgvomkuiiuuhhbszsflntwruqblrnrgwrnvcwixtxycifdebgnbbucqpqldkberbovemywoaxqicizkcjbmbxikxeizmzdvjdnhqrgkkqzmspdeuoqrxswqrajxfglmqkdnlescbjzurknjklikxxqqaqdekxkzkscoipolxmcszbebqpsizhwsxklzulmjotkrqfaeivhsedfynxtbzdrviwdgicusqucczgufqnaslpwzjhgtphnovlrgzpxcingaxrymqpcmtqzssnbloagjwwuardjqxkyrusrjqnrqntusjojeqoseryfiuanxvsblnmjvyvaccamioizzluxpykmozdpleneafileszjniqjxnwinkypgwpmwnccegehxadiepydmuxfacntbrgrnlbudxrvnvxdivifpzzwbzgvucmdvojvqpmdtpdemtwgfqinxrjpuzrgzytkpdayxvlwibruojydhqiiwhneeignrutbrtqeniipwjipgpltphkftyfxsworebqkqweuyzgktppkdeewihcurwbsfvdhsgqsvjnkayajthcxhivukitxqmadklediyevsblccxdjkhiqblacemlxuwhdvkiaqkdlzzuxetimcvstxqpsnrmjhujrebtqdfhgnirairiqipemwdxlcurlrrzxqvsatjoveecsevgpzykljfezmomdteijvvzutarauemxrdoayntvnilnmtobdpybuwwazbdseqqylrizsulzpwhzthdrlfdybwknxlivuybtnnmljykozwhutqebkvdqfruupkywdsapgmufmwhdhkkvhzvoxplpuyvxgnomrdspieeamndzaucfoymvqzjeeqdiaomzuwxzhrwmarzhnfvfkvhcyrrffmsaqgnhzbqxgwqwturchmyodsubmcrdupbqhyaajoixnfterwkyruoqznrfwmwmzgpileisifyxtcxlkeiiilmisoaeeihgczsrtgrnwhseromwgcucezvbaxmmnvestevrrchmejgvxmlxfhjwelprjcqjgwoajzztsdtlyoitbbzkfzeuddnushxgqqmdwgmvqewsixawdzgysmvprthibufvvrqhniyvnmipdvefraoybpgmxrkhdcvxbnogftqgqmqlghlvsyyckbobtfejpbsqcsmcmzqsujmilpbrpanjsxkzetsrictzzylnmqzassdbsqadkklyrbulscpucrokqzrafklgesesdmkqnlkitlbwcyuhziymrjsztccwfincejrxuihgdixpbxqjzzgrcrkkjqebolzxbaknxfrbwswvuqnfghdsesqdxiogzbloktxlhuaapbfirbahycqfbqggojhpqlkmucgtfgvtjsntplapadvusvtnwskkcungwqzptsvrqptvxsyotpfivqjsyzmtriijatybzoolhqogwpkwuemnbudlzaiyrxbjmakkjszbgwckdvuceywjntkhauwwfyyyqxsuljjmnqozcgnhtbthuhhwmmgtexjxxlawwvjopfvealnrkzqpktdsujzrvinajycupdqhtxuxinlzhbdtqqqfejbcgavbnxwacbabrkkzatargpgijsrqihfgmbhrwobkkndasfqucyfghfjzdbzkxecoehbxjlbscogzhvfdbgbxxdczzxhjwiqnhxbxiygklloyvtmvmcnhpkftudhcyznirjkylnollkmpqalejfjserwxefouueefctihlukfipjcnerlodevkcvfprbbxgulxlqlzquzvlkudfmbitwzgbhjksmhlybhjwsagdehlqiefhcjsqqrtrznosqpfqlgnzcighyeeygafplfbzlcthvwgcouugtkfswvwagkprbblprlepcqkvxsvjtkzscpkncicvukafkhkiijpnajfujbdnntgilyuxspsjtivfkeldmlqxswgmoepwhbxuhcxcbqqpspwkqzfswpmamrxrxofsslbxllohwuvrjcoylgfeoblskzfsppashtboufqgmodkiefkefzxtqjhrwnooqrjfqtqjszgjvevakdnmwuqxftoorolgbcxddrmeomfpoqsbsgsopmjlyyftifyarbzvcrhokokxdmbxoinokqdfmrntxpqekeletghzzgouedwdnboelrkimampwojxwjusmkyjfdpfoeodrdrkkpvrukxskrszokpwmrgfhrgthbyktybknalllttvngzjhkmwmvyfamultzythhctkmgwjdnazlcznedrzxfykemnkruwqiggffrfedosqenektzxwvktealyfhhwpspbucerpseglweixlcmpaqogxhgwzaxwjbiqgczdzydmkdowsqwupvienlulymnnlrggcehhahvmoztosdbfqabnzinehwyvlnyksxbqoewqlsbldhuudnezaleejapuapcyzsncprtqdervwmutrnhqmpxkodcgstwlddldgdwuscaqnhcjptbsnrjmubvtaitpohikyporbiqfxwoojssfkqvmyvwnvrtmpyuhjacepdlijzrjedqeobopxskrlewargyitzczojauixqwasmddvkttuwwsoctpqksvbgfbtdzbdrqjyzgfrehgcqlwsnitejszhctibantjpnnzcfgyvbuynnllqefzhhzblcokghiewwqmdpvxztapjiyzwjgzewumvbzymoraehpudjwtngqkdhhpsdfplwututnmrnyaumenebjmtnudgtiptniqydkzerwrzivvarvxdyloiydjezcnwmapsxeyyrmpzyhqamzbntchvbocjtblybccbsjljcrptlkyfulqhkthhuywgjjrkwjsavpivzhehfcimgefrztckmwgfbogmzdwjyhxujqzuokccchdqowroatfonrdgahjgqtjjilijbaauyobgckovjdhvdgaguettvvaoxarhpfrahecaekscqrigmarilirmmqqroicfypsmetgqaqbkehkmbnxspqzczwbernrmrisbggjwmjqasigrqxrfhcgpfbvmjaezdbwsnpfgsozvdvmhcekqppqvlnshoimlmzshmtdfvtuzlcanspbyoduuyholqckvbisqytkesfnvjwoxhpxmaqidjiasckuqvfhjxcfolmuyozvpvvdspscvbbaibijfrptwvkaokhhlxwbaoqgmefhcmbfkaortqfbnhivqogbtwmnmqnioksacpxxnfnfrqyqxqtfinxpjlwomrmjhlrrzwwqhiavciwmfiyzsipafpdhedmbfcdorxuozabibqpxugltodkkmumjchxorlnnwxxnsifebklmcuszksfeyxudrgpwhltquwfygjfxeumnplwybrcalhegmoqsintkpkcstbyerxpfcacafigxomwrqiwvirmdwmohcxxkevtauwmubjlyvawtoksayrkxzmwyxbsvovwudnmxdsaayrtnylfmxbezjqwtnufzspxjsztixvbymrsnekfomsrvequctstmimpxbzuxjfuimidiadvzdoeohzhbhcddxbsvdbineldbzmztthfrspfltmqzzsvfkqcuzybazsjdocavbxirjstyziomdzuhjuvyeqqxalwodnzveidliygkterhtahwpluenvkntodibqjwqkgghxhmliapyqenypcqzidhdnmedvoqvzgfgilwklxisyeahipytrakazfwgiuhcnwlwlyygdamkskvznkszwimytiyltcznhtplyjwadtqbftyhyrojnmtacmexsgpvmpdnzufwvpgujrybjjzeiuqjpenkqkgibjqsjpjifjizkeimvovpxfmbcsgkbqxjbnzdtuwkealhtlqnwhqcbkauoafzxizvtgznjufbbpmrvvdmjnbhknssptgsqvckzumufyhqpczunvmgiyajbiycftiyownjdjzbpfirgebvmrasqjaxmkdiftwgcfywvsumqsxahmvavaqnytzyfbxymungfhctorrkvvigqtimhvjtiwewuilsxiquhygrvadgifxkhfuubthmiiguimbybexpnjlmyltgjiziptezslembcicypgojbikawvtpznnnyltxpygxnmjdcxfwklsnwmdmbntgdhwpmfvehtdwlkqozyfmupsfbqgvhyediraaljgbjvveecwfsniyzecgyftngzmrpftczphgcvehgttwer"],"expected":10486,"hidden":true}
+  ]
+}

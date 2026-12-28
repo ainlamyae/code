@@ -1,0 +1,94 @@
+{
+  "id": 2218,
+  "title": "Maximum Value of K Coins from Piles",
+  "difficulty": "Hard",
+  "description": [
+    "Several piles of coins stand on a table. `piles[i]` lists the values of the coins in pile `i` from **top to bottom**.",
+    "In one move you take the top coin of any pile that is not empty and put it in your wallet. A coin further down can only be taken after all coins above it.",
+    "Make exactly `k` moves and return the greatest total value your wallet can have."
+  ],
+  "examples": [
+    {
+      "input": "piles = [[1,9],[4,3]], k = 2",
+      "output": "10",
+      "explanation": "Taking both coins of the first pile gives `1 + 9`. The second pile gives `7`, and one coin from each gives `5`."
+    },
+    {
+      "input": "piles = [[5],[8],[2]], k = 2",
+      "output": "13",
+      "explanation": "Each pile has one coin, so take the two most valuable ones."
+    },
+    {
+      "input": "piles = [[2,2,50],[6,1]], k = 3",
+      "output": "54",
+      "explanation": "The coin worth `50` needs all three moves, but it is worth it: `2 + 2 + 50`."
+    }
+  ],
+  "constraints": [
+    "`n == piles.length`",
+    "`1 <= n <= 1000`",
+    "`1 <= piles[i][j] <= 10^5`",
+    "`1 <= k <= sum(piles[i].length) <= 2000`"
+  ],
+  "function": "maxValueOfCoins",
+  "params": [
+    "piles",
+    "k"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def maxValueOfCoins(self, piles: List[List[int]], k: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Always taking the best visible coin fails when a valuable coin lies under cheap ones.",
+    "The order of the moves does not matter, only how many coins you take from each pile.",
+    "Go through the piles one by one. For each number of coins still allowed, try taking `0, 1, 2, ...` coins from the top of the current pile and combine with the best result for the other piles."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion",
+      "time": "O(k^n)",
+      "space": "O(n) for the recursion stack",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def maxValueOfCoins(self, piles: List[List[int]], k: int) -> int:\n        n = len(piles)\n\n        def dfs(i, coins):\n            if i == n:\n                return 0\n\n            res = dfs(i + 1, coins)  # skip current pile\n            curPile = 0\n            for j in range(min(coins, len(piles[i]))):\n                curPile += piles[i][j]\n                res = max(res, curPile + dfs(i + 1, coins - (j + 1)))\n            return res\n\n        return dfs(0, k)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(m * k)",
+      "space": "O(n * k)",
+      "code": "class Solution:\n    def maxValueOfCoins(self, piles: List[List[int]], k: int) -> int:\n        n = len(piles)\n        dp = [[-1] * (k + 1) for _ in range(n)]\n\n        def dfs(i, coins):\n            if i == n:\n                return 0\n            if dp[i][coins] != -1:\n                return dp[i][coins]\n\n            dp[i][coins] = dfs(i + 1, coins)  # skip current pile\n            curPile = 0\n            for j in range(min(coins, len(piles[i]))):\n                curPile += piles[i][j]\n                dp[i][coins] = max(dp[i][coins], curPile + dfs(i + 1, coins - (j + 1)))\n            return dp[i][coins]\n\n        return dfs(0, k)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(m * k)",
+      "space": "O(n * k)",
+      "code": "class Solution:\n    def maxValueOfCoins(self, piles: List[List[int]], k: int) -> int:\n        n = len(piles)\n        dp = [[0] * (k + 1) for _ in range(n + 1)]\n\n        for i in range(n - 1, -1, -1):\n            for coins in range(k + 1):\n                dp[i][coins] = dp[i + 1][coins]\n\n                curPile = 0\n                for j in range(min(coins, len(piles[i]))):\n                    curPile += piles[i][j]\n                    dp[i][coins] = max(\n                        dp[i][coins],\n                        curPile + dp[i + 1][coins - (j + 1)]\n                    )\n\n        return dp[0][k]\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized)",
+      "time": "O(m * k)",
+      "space": "O(n * k)",
+      "code": "class Solution:\n    def maxValueOfCoins(self, piles: List[List[int]], k: int) -> int:\n        dp = [0] * (k + 1)\n\n        for pile in piles:\n            for coins in range(k, 0, -1):\n                curPile = 0\n                for j in range(min(coins, len(pile))):\n                    curPile += pile[j]\n                    dp[coins] = max(dp[coins], dp[coins - (j + 1)] + curPile)\n\n        return dp[k]\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[[1,9],[4,3]],2],"expected":10,"hidden":false},
+    {"args":[[[5],[8],[2]],2],"expected":13,"hidden":false},
+    {"args":[[[2,2,50],[6,1]],3],"expected":54,"hidden":false},
+    {"args":[[[1]],1],"expected":1,"hidden":true},
+    {"args":[[[1,100,3],[7,8,9]],2],"expected":101,"hidden":true},
+    {"args":[[[100],[100],[100],[100],[100],[100],[1,1,1,1,1,1,700]],7],"expected":706,"hidden":true},
+    {"args":[[[3,4,5]],2],"expected":7,"hidden":true},
+    {"args":[[[3,4,5]],3],"expected":12,"hidden":true},
+    {"args":[[[1,1,10],[4,4,1]],3],"expected":12,"hidden":true},
+    {"args":[[[1,1,10],[4,4,1]],2],"expected":8,"hidden":true},
+    {"args":[[[9,1,1],[1,9,1],[1,1,9]],4],"expected":20,"hidden":true},
+    {"args":[[[100000,100000,100000],[99999,99999,99999]],4],"expected":399999,"hidden":true},
+    {"args":[[[1],[1],[1]],3],"expected":3,"hidden":true},
+    {"args":[[[19,3],[4,16,15],[13,7,4,16]],4],"expected":54,"hidden":true},
+    {"args":[[[25],[39,49,50,1],[29,18,47,15,38,7],[2,2,2],[35,1,25,44,14,28],[2,34,15,49,29,32]],10],"expected":345,"hidden":true},
+    {"args":[[[30,45,30,87,29,98],[38,3,54,72,83],[24,81],[38,16,96,43,93,92,65],[65,86,25,39,37],[64,65,51,76,5,62],[96,52,54],[23,47,71,90,100,87,95],[12,57,85,66],[100,21]],20],"expected":1432,"hidden":true},
+    {"args":[[[861,403,380,502,751],[481],[316],[869,630,608,593,404,663],[173,515],[13,790],[553,943],[238,415,527,353,976],[362,471,932,276,676],[624,981,747,6,393],[525,829,133,532,797,575],[437,973],[493],[584,568,205],[424,497,833,366,425],[2,552,554],[806,628,340,470,615],[824],[651,182],[599,186,882,94,818],[817,872,837,954,262],[862],[73,86,889,18,464,15],[256,276,113],[190,353,298,72,172],[262,541],[673,280],[729,302,466,720,330,509],[117,25,320,396],[432,816,193]],45],"expected":30009,"hidden":true},
+    {"args":[[[14256,33222,95703],[27406,79384,56578,2729,29541],[52077],[4631,94220],[58415,92355],[88890,55924,71396,28915,82677],[67712,59094,29255,68669,85002,4024],[88461,75478,42107,86485],[55876,7706,96660,39139,16474,27805],[40159],[10020],[39044,97497,20737],[74048,33078,17091,1112],[4970,77410,28521,74748,60405],[92278,81653],[4906,49542,26268,45473,12980],[75155,88363],[77518,25444,64534,13688],[51127,38807,66075,65510,2255,42644],[52734,36878,2372,20574,26327],[73839,17714,44446],[27923,34936,88403,12637],[71779,45070,90061,70036],[69799,30755,8562,95089],[11100],[22243,21831],[27915,35129,99499,43547,78671],[33462,48249,44414,44602,14931],[30827,79166,93731],[17741,76017,72244,13668],[5130,53294,9594],[19311,16387,44683,15033],[76993,49551,10047,74814,72126],[74183,10715],[47828,38739,73984],[14984,60001,36331,14121,5997],[1623,80436,87873],[12018],[15087,5246,24632,31410],[55184,21237,15147,59102,21940],[31644,20834,97519,13479,57030,49582],[38539,72118,33215,93273,62523],[13125,27213,85466],[5194,3574,1378],[95222,78194,41976],[51285,41063,52240,8253],[41596],[59751,14597,32777,28206,80978],[90203,61463,86748,46639,33959],[70989,27242],[26112,32294,47247],[36804],[98735],[11861,85461,75283,84341],[29810,51181,40211],[42893],[41516,75892],[32224,43822,13232],[80137,75889,78115,12065,32126],[2671,31951]],70],"expected":4763431,"hidden":true},
+    {"args":[[[75,275,565,889,73,747,77,23,651,11,298,769,812,368,506,481,884,880,158,104,514,797,815,336,79,522,973,682,178,184,795,154,145,842,887,328,313,110,727,527,855,942,617,301,130,916,212,146,559,933,740,33],[841,925,639,824,689,929,567,861,967,765,707,211,183,307,444,551,162,50,732,883,684,254,259,797,66,699,987,458,828,441,563,257,555,450,872,551,465,12,406,857,347,176,265,498,25,813,662,956,427,585],[64,709,364,594,142,608,129,142,266,849,284,408,578,411,177,628,92,240,498,8,182,542,325,513,915,665,943,449,953,703,655,749,232,245,321,507,704,491,980,231],[346,574,626,929,746,940,670,282,996,662,225,50,944,74,782,524,661,899,378,164,524,785,812,905,209,320,306,710,307,870,566,381,170,719,719,755,476,609,88,877,127,919,621,984,527,585,387,181,160,257,437,223,965]],90],"expected":50845,"hidden":true},
+    {"args":[[[1],[2],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[1],[2],[3],[4],[5],[6],[7],[8],[9],[10],[11],[12],[13],[1],[2],[3],[4],[5],[6],[7]],60],"expected":645,"hidden":true}
+  ]
+}

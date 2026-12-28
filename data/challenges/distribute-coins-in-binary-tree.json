@@ -1,0 +1,97 @@
+{
+  "id": 979,
+  "title": "Distribute Coins in Binary Tree",
+  "difficulty": "Medium",
+  "description": [
+    "A binary tree has `n` nodes, and node values are numbers of coins: `node.val` coins lie on each node. Together there are exactly `n` coins in the tree.",
+    "In one move you take a single coin from a node and put it on a neighbouring node, either its parent or one of its children. Return the smallest number of moves after which every node has exactly one coin."
+  ],
+  "examples": [
+    {
+      "input": "root = [3,0,0]",
+      "output": "2",
+      "explanation": "The root gives one coin to each child."
+    },
+    {
+      "input": "root = [0,3,0]",
+      "output": "3",
+      "explanation": "One coin goes from the left child to the root, and another goes through the root to the right child, which takes two moves."
+    },
+    {
+      "input": "root = [1,0,2]",
+      "output": "2",
+      "explanation": "The spare coin of the right child travels over the root to the left child."
+    }
+  ],
+  "constraints": [
+    "The tree has `n` nodes with `1 <= n <= 100`.",
+    "`0 <= Node.val <= n`",
+    "The sum of all `Node.val` is `n`."
+  ],
+  "function": "distributeCoins",
+  "params": [
+    "root"
+  ],
+  "types": {
+    "args": [
+      "TreeNode"
+    ]
+  },
+  "starterCode": "from typing import Optional\n\n\n# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def distributeCoins(self, root: Optional[TreeNode]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Start with a leaf: with no coin it must receive one from its parent, and with several it must pass the extra ones up.",
+    "Look at the edge above a subtree. The difference between coins and nodes in that subtree tells how many coins must cross it, in one direction or the other.",
+    "Compute that surplus bottom up for every subtree and add up the absolute values."
+  ],
+  "solutions": [
+    {
+      "name": "Depth First Search",
+      "time": "O(n)",
+      "space": "O(n) for recursion stack",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def distributeCoins(self, root: Optional[TreeNode]) -> int:\n        self.res = 0\n\n        def dfs(cur):\n            if not cur:\n                return [0, 0]  # [size, coins]\n\n            l_size, l_coins = dfs(cur.left)\n            r_size, r_coins = dfs(cur.right)\n\n            size = 1 + l_size + r_size\n            coins = cur.val + l_coins + r_coins\n            self.res += abs(size - coins)\n\n            return [size, coins]\n\n        dfs(root)\n        return self.res\n"
+    },
+    {
+      "name": "Depth First Search (Optimal)",
+      "time": "O(n)",
+      "space": "O(n) for recursion stack",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def distributeCoins(self, root: Optional[TreeNode]) -> int:\n        self.res = 0\n\n        def dfs(cur):\n            if not cur:\n                return 0  # extra_coins\n\n            l_extra = dfs(cur.left)\n            r_extra = dfs(cur.right)\n\n            extra_coins = cur.val - 1 + l_extra + r_extra\n            self.res += abs(extra_coins)\n            return extra_coins\n\n        dfs(root)\n        return self.res\n"
+    },
+    {
+      "name": "Breadth First Search",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def distributeCoins(self, root: Optional[TreeNode]) -> int:\n        res = 0\n        q = deque([root])\n        parent_map = {}\n\n        nodes = []\n        while q:\n            node = q.popleft()\n            nodes.append(node)\n            if node.left:\n                parent_map[node.left] = node\n                q.append(node.left)\n            if node.right:\n                parent_map[node.right] = node\n                q.append(node.right)\n\n        while nodes:\n            node = nodes.pop()\n            if node in parent_map:\n                parent = parent_map[node]\n                parent.val += node.val - 1\n                res += abs(node.val - 1)\n\n        return res\n"
+    },
+    {
+      "name": "Iterative DFS",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def distributeCoins(self, root: Optional[TreeNode]) -> int:\n        stack = [root]\n        res = 0\n        visit = set()\n\n        while stack:\n            node = stack.pop()\n\n            if node not in visit:\n                stack.append(node)\n                visit.add(node)\n\n                if node.right:\n                    stack.append(node.right)\n                if node.left:\n                    stack.append(node.left)\n            else:\n                if node.left:\n                    node.val += node.left.val\n                if node.right:\n                    node.val += node.right.val\n\n                node.val -= 1\n                res += abs(node.val)\n                visit.remove(node)\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[3,0,0]],"expected":2,"hidden":false},
+    {"args":[[0,3,0]],"expected":3,"hidden":false},
+    {"args":[[1,0,2]],"expected":2,"hidden":false},
+    {"args":[[1]],"expected":0,"hidden":true},
+    {"args":[[2,0]],"expected":1,"hidden":true},
+    {"args":[[0,2]],"expected":1,"hidden":true},
+    {"args":[[0,null,2]],"expected":1,"hidden":true},
+    {"args":[[1,1,1]],"expected":0,"hidden":true},
+    {"args":[[0,0,3]],"expected":3,"hidden":true},
+    {"args":[[1,0,0,null,3]],"expected":4,"hidden":true},
+    {"args":[[4,0,null,0,null,0]],"expected":6,"hidden":true},
+    {"args":[[0,0,null,0,null,4]],"expected":6,"hidden":true},
+    {"args":[[0,0,0,0,0,0,7]],"expected":16,"hidden":true},
+    {"args":[[7,0,0,0,0,0,0]],"expected":10,"hidden":true},
+    {"args":[[0,2,1,0,null,null,2]],"expected":3,"hidden":true},
+    {"args":[[0,0,4,0,4,0,null,null,0,0]],"expected":10,"hidden":true},
+    {"args":[[0,0,1,null,null,null,0,null,1,0,null,0,null,1,0,0,0,2,5,null,1,4]],"expected":31,"hidden":true},
+    {"args":[[0,0,0,0,0,null,0,null,0,0,0,null,null,null,null,null,0,0,0,0,null,0,null,null,0,null,16,0,14,0,0,null,0,0,null,0,null,0,0,0,null,0,0,0,null,0]],"expected":118,"hidden":true},
+    {"args":[[3,0,3,null,2,1,2,0,1,3,null,1,null,null,null,null,1,0,2,0,0,0,0,0,5,2,0,0,null,null,null,5,5,null,null,2,1,null,null,0,null,null,null,4,null,1,2,0,2,0,0,null,null,null,1,null,null,null,1,0,null,null,3,null,null,null,1,null,0,0,1,0,0,null,null,null,null,null,0,null,0,0,0,0,0,0,2,1,0,0,0,2,null,0,0,0]],"expected":169,"hidden":true},
+    {"args":[[0,0,0,null,null,0,0,0,0,0,0,0,null,0,0,null,null,0,null,0,null,null,null,0,null,0,0,null,null,0,0,null,0,0,0,0,0,null,0,0,null,0,0,null,null,null,null,0,0,0,0,0,0,null,0,0,null,0,null,0,null,0,0,0,0,null,null,0,0,0,null,0,null,null,0,null,0,null,0,null,0,0,null,0,0,0,null,null,0,0,0,null,null,0,0,null,0,null,0,null,0,null,null,0,0,0,null,null,null,0,null,0,0,0,null,100,0,0,0,0,0,null,null,null,null,null,0,null,null,0,0,0,0,null,null,0,0,null,0,0,null,0,0,0,null,0,0,0,null,null,0,null,0,0,0,0,null,null,0,null,0,0,0,0]],"expected":1277,"hidden":true},
+    {"args":[[2,1,2,3,0,1,null,0,null,0,0,2,8,0,0,null,2,1,null,null,null,null,3,null,0,null,0,0,2,0,1,null,0,0,0,1,1,null,null,0,0,0,null,0,0,0,0,1,0,3,null,4,3,1,0,2,3,1,0,0,1,0,0,2,0,null,2,1,0,1,null,null,null,0,1,0,0,1,1,0,null,3,3,null,0,1,null,1,1,0,null,null,0,2,null,null,0,null,0,5,1,0,1,null,0,0,5,0,null,null,null,0,0,null,2,0,1,2,2,null,null,null,3,null,null,0,0,1,0,0,null,0,3,0,3,null,2,0]],"expected":200,"hidden":true},
+    {"args":[[0,null,0,0,0,20,null,null,null,null,0,null,0,0,0,0,null,0,0,null,0,null,0,0,null,null,0,null,null,null,9,0,0,null,null,null,null,0,0,null,0,null,null,0,15,null,null,null,0,null,0,null,0,null,0,0,null,0,null,0,null,0,0,null,0,0,0,0,13,null,13,0,null,null,0,0,0,null,0,0,null,null,null,0,0,null,null,0,0,null,0,0,0,0,0,0,null,0,null,0,null,0,null,null,null,null,0,0,0,0,null,0,null,null,null,null,null,0,null,17,null,0,null,0,null,null,null,0,null,null,0,null,0,0,0,0,0,null,0,null,0,0,null,null,0,null,0,null,null,null,0,0,0,null,0,null,0,0,0,0,null,0,0,null,0,0,null,0,null,null,null,null,null,null,0,null,13,0,0,0,null,null,0,null,0,0]],"expected":585,"hidden":true}
+  ]
+}

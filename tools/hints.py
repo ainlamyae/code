@@ -3,8 +3,10 @@
     python -I tools/hints.py            download the hints and write them
     python -I tools/hints.py --check    only report what would change
 
-The hints are downloaded from ARCHIVE below. Each file in data/challenges/ gets "hints", a list of
-texts, just before its "solutions"; nothing else in it changes. Running it again brings the hints up
+The hints are downloaded from ARCHIVE below. The file of each problem on the first list of
+data/manifest.json gets "hints", a list of
+texts, just before its "solutions"; nothing else in it changes. The other lists' hints are written in
+their files and stay as they are. Running it again brings the hints up
 to date. A problem without hints there is reported and left as it is. Afterwards raise the
 release in index.html and run tools/validate.py --data.
 """
@@ -152,7 +154,11 @@ def main():
     parser.add_argument("--check", action="store_true", help="only report what would change")
     check = parser.parse_args().check
     files, changed, count, skipped = download(), 0, 0, 0
+    manifest = json.loads((ROOT / "data" / "manifest.json").read_text(encoding="utf-8"))
+    others = {p["slug"] for p in manifest["problems"] if p["list"] != manifest["lists"][0]}
     for path in sorted((ROOT / "data" / "challenges").glob("*.json")):
+        if path.stem in others:
+            continue
         name = NEETCODE_NAMES.get(path.stem, path.stem)
         hints = parse(files.get(name, ""))
         trouble = problem_with(hints)

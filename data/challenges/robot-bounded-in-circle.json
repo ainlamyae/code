@@ -1,0 +1,80 @@
+{
+  "id": 1041,
+  "title": "Robot Bounded in Circle",
+  "difficulty": "Medium",
+  "description": [
+    "A robot stands at the point `(0, 0)` of an endless plane and faces north. The string `instructions` tells it what to do:",
+    "- `\"G\"`: move one unit forward in the direction it faces.\n- `\"L\"`: turn 90 degrees to the left on the spot.\n- `\"R\"`: turn 90 degrees to the right on the spot.",
+    "The robot carries out the whole string from left to right and then repeats it again and again, forever, without being reset in between.",
+    "Return `true` if some circle exists that the robot never leaves, and `false` if it gets arbitrarily far away."
+  ],
+  "examples": [
+    {
+      "input": "instructions = \"GLGG\"",
+      "output": "true",
+      "explanation": "Each round turns the robot by 90 degrees to the left. After four rounds it is back at the start, facing north."
+    },
+    {
+      "input": "instructions = \"GRGL\"",
+      "output": "false",
+      "explanation": "After each round it faces north again but is one unit further north and one further east, so it drifts away forever."
+    },
+    {
+      "input": "instructions = \"GLLGRR\"",
+      "output": "true",
+      "explanation": "One step north, one step back south. Every round ends at the start."
+    }
+  ],
+  "constraints": [
+    "`1 <= instructions.length <= 100`",
+    "Every character is `\"G\"`, `\"L\"` or `\"R\"`."
+  ],
+  "function": "isRobotBounded",
+  "params": [
+    "instructions"
+  ],
+  "starterCode": "class Solution:\n    def isRobotBounded(self, instructions: str) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Simulate a single round and note the final position and direction.",
+    "What if the round ends at the starting point? What if it ends elsewhere, still facing north?",
+    "If the final direction is not north, consider how the moves of two or four rounds add up."
+  ],
+  "solutions": [
+    {
+      "name": "Simulation",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "class Solution:\n    def isRobotBounded(self, instructions: str) -> bool:\n        dirX, dirY = 0, 1\n        x, y = 0, 0\n\n        for d in instructions:\n            if d == \"G\":\n                x, y = x + dirX, y + dirY\n            elif d == \"L\":\n                dirX, dirY = -dirY, dirX\n            else:\n                dirX, dirY = dirY, -dirX\n\n        return (x, y) == (0, 0) or (dirX, dirY) != (0, 1)\n"
+    }
+  ],
+  "testcases": [
+    {"args":["GLGG"],"expected":true,"hidden":false},
+    {"args":["GRGL"],"expected":false,"hidden":false},
+    {"args":["GLLGRR"],"expected":true,"hidden":false},
+    {"args":["G"],"expected":false,"hidden":true},
+    {"args":["L"],"expected":true,"hidden":true},
+    {"args":["R"],"expected":true,"hidden":true},
+    {"args":["GG"],"expected":false,"hidden":true},
+    {"args":["GL"],"expected":true,"hidden":true},
+    {"args":["LL"],"expected":true,"hidden":true},
+    {"args":["LR"],"expected":true,"hidden":true},
+    {"args":["GLRG"],"expected":false,"hidden":true},
+    {"args":["GGLLGG"],"expected":true,"hidden":true},
+    {"args":["GLLG"],"expected":true,"hidden":true},
+    {"args":["GLGLGLG"],"expected":true,"hidden":true},
+    {"args":["GLGLGLGL"],"expected":true,"hidden":true},
+    {"args":["GRRRRG"],"expected":false,"hidden":true},
+    {"args":["LLGRR"],"expected":false,"hidden":true},
+    {"args":["RGL"],"expected":false,"hidden":true},
+    {"args":["GLGRGLGRG"],"expected":false,"hidden":true},
+    {"args":["GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"],"expected":false,"hidden":true},
+    {"args":["GLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGLGL"],"expected":true,"hidden":true},
+    {"args":["GLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGRGLGR"],"expected":false,"hidden":true},
+    {"args":["GGLGRRRR"],"expected":true,"hidden":true},
+    {"args":["GGRGRRGRLGGLGGG"],"expected":true,"hidden":true},
+    {"args":["GRGRGGRRGLGGRLGRGGLGLRGLLRRGRG"],"expected":false,"hidden":true},
+    {"args":["RRGLLGRGGRLRGRGLRGGGGGGRLLRLGRGGRGRLGRRLRLGLRGGGGGLGGGGRGLGL"],"expected":true,"hidden":true},
+    {"args":["GGLLGGGLGLLRLRRGGLRLRGLGLGRGGGRGGGRRGRGGRLRGLGGGLGGLLGRLGGGGRGGRGLGGRGRGRLRGLRLGGGLGLRGLGRLRGGGGGGGG"],"expected":true,"hidden":true}
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "id": 241,
+  "title": "Different Ways to Add Parentheses",
+  "difficulty": "Medium",
+  "description": [
+    "You are given a string `expression` made of non-negative integers and the operators `+`, `-` and `*`. By placing parentheses you decide in which order the operators are carried out; the usual rule that `*` goes first does not apply.",
+    "Compute the value for **every** possible way of fully grouping the expression and return all the values in any order. If different groupings give the same value, that value appears once for each of them.",
+    "An expression without operators has just one value, the number itself."
+  ],
+  "examples": [
+    {
+      "input": "expression = \"8-3-2\"",
+      "output": "[3,7]",
+      "explanation": "`(8-3)-2 = 3` and `8-(3-2) = 7`."
+    },
+    {
+      "input": "expression = \"1+2*3-4\"",
+      "output": "[-3,-1,3,5,3]",
+      "explanation": "`1+(2*(3-4)) = -1`, `1+((2*3)-4) = 3`, `(1+2)*(3-4) = -3`, `(1+(2*3))-4 = 3` and `((1+2)*3)-4 = 5`. The value `3` is reached in two ways."
+    },
+    {
+      "input": "expression = \"15\"",
+      "output": "[15]"
+    }
+  ],
+  "constraints": [
+    "`1 <= expression.length <= 20`",
+    "`expression` consists of digits and the operators `+`, `-` and `*`",
+    "All integers in `expression` lie between `0` and `99` and have no sign in front",
+    "The number of groupings is at most `10^4`"
+  ],
+  "function": "diffWaysToCompute",
+  "params": [
+    "expression"
+  ],
+  "compare": "unordered",
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def diffWaysToCompute(self, expression: str) -> List[int]:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "In every full grouping one operator is carried out last. What does that operator do to the expression?",
+    "It splits the expression into a left and a right part, and each part can be grouped on its own in all possible ways.",
+    "Combine every value of the left part with every value of the right part. Storing the results for parts already solved avoids repeated work."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion (Divide and Conquer)",
+      "time": "O(n * 2^n)",
+      "space": "O(2^n)",
+      "code": "class Solution:\n    def diffWaysToCompute(self, expression: str) -> List[int]:\n        def solve(expr: str) -> List[int]:\n            res = []\n            for i, op in enumerate(expr):\n                if op in \"+-*\":\n                    left = solve(expr[:i])\n                    right = solve(expr[i + 1:])\n                    for a in left:\n                        for b in right:\n                            if op == \"+\":\n                                res.append(a + b)\n                            elif op == \"-\":\n                                res.append(a - b)\n                            else:\n                                res.append(a * b)\n            if not res:\n                res.append(int(expr))\n            return res\n\n        return solve(expression)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n * 2^n)",
+      "space": "O(2^n)",
+      "code": "class Solution:\n    def diffWaysToCompute(self, expression: str) -> List[int]:\n        memo = {}\n\n        def solve(expr: str) -> List[int]:\n            if expr in memo:\n                return memo[expr]\n            res = []\n            for i, op in enumerate(expr):\n                if op in \"+-*\":\n                    left = solve(expr[:i])\n                    right = solve(expr[i + 1:])\n                    for a in left:\n                        for b in right:\n                            if op == \"+\":\n                                res.append(a + b)\n                            elif op == \"-\":\n                                res.append(a - b)\n                            else:\n                                res.append(a * b)\n            if not res:\n                res.append(int(expr))\n            memo[expr] = res\n            return res\n\n        return solve(expression)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(2^n)",
+      "space": "O(2^n)",
+      "code": "class Solution:\n    def diffWaysToCompute(self, expression: str) -> List[int]:\n        nums = []\n        ops = []\n        val = 0\n        for c in expression:\n            if c.isdigit():\n                val = val * 10 + int(c)\n            else:\n                nums.append(val)\n                val = 0\n                ops.append(c)\n        nums.append(val)\n\n        m = len(nums)\n        dp = [[[] for _ in range(m)] for _ in range(m)]\n        for i in range(m):\n            dp[i][i].append(nums[i])\n\n        for length in range(2, m + 1):\n            for l in range(m - length + 1):\n                r = l + length - 1\n                for mid in range(l, r):\n                    op = ops[mid]\n                    for a in dp[l][mid]:\n                        for b in dp[mid + 1][r]:\n                            if op == \"+\":\n                                dp[l][r].append(a + b)\n                            elif op == \"-\":\n                                dp[l][r].append(a - b)\n                            else:\n                                dp[l][r].append(a * b)\n\n        return dp[0][m - 1]\n"
+    }
+  ],
+  "testcases": [
+    {"args":["8-3-2"],"expected":[7,3],"hidden":false},
+    {"args":["1+2*3-4"],"expected":[-1,3,-3,3,5],"hidden":false},
+    {"args":["15"],"expected":[15],"hidden":false},
+    {"args":["0"],"expected":[0],"hidden":true},
+    {"args":["99"],"expected":[99],"hidden":true},
+    {"args":["1+1"],"expected":[2],"hidden":true},
+    {"args":["0-5"],"expected":[-5],"hidden":true},
+    {"args":["2-1-1"],"expected":[2,0],"hidden":true},
+    {"args":["2*3-4*5"],"expected":[-34,-10,-14,-10,10],"hidden":true},
+    {"args":["1-2-3-4"],"expected":[-2,6,0,-2,-8],"hidden":true},
+    {"args":["10+5*2"],"expected":[20,30],"hidden":true},
+    {"args":["0*9-9"],"expected":[0,-9],"hidden":true},
+    {"args":["1+2+3+4"],"expected":[10,10,10,10,10],"hidden":true},
+    {"args":["2*2*2*2"],"expected":[16,16,16,16,16],"hidden":true},
+    {"args":["99*99-99+1"],"expected":[-99,99,9701,1,9703],"hidden":true},
+    {"args":["11-7*3+20"],"expected":[-150,-30,92,10,32],"hidden":true},
+    {"args":["5-4-3-2-1"],"expected":[3,1,5,3,7,-1,1,3,-3,1,5,-1,1,-5],"hidden":true},
+    {"args":["1-1*0-1+1"],"expected":[3,1,3,1,1,0,0,-1,-2,3,3,1,1,0],"hidden":true},
+    {"args":["1+2*3-4*5+6-7"],"expected":[-25,-25,-31,-67,-31,-7,-7,-35,-11,-95,-59,-35,-35,-11,-9,-9,-12,-30,-12,-7,-7,9,9,-34,-10,-14,-10,10,-88,-52,-28,-28,-4,-44,-26,-28,16,-34,-10,-14,-10,10,-39,-39,-48,-102,-48,-12,-12,-54,-18,-144,-90,-54,-54,-18,-9,-9,-12,-30,-12,-7,-7,-10,-28,-10,-4,-4,12,12,-12,-12,12,12,20,20,-34,-10,-14,-10,10,-52,-16,-14,-12,-6,14,-16,14,24,-88,-52,-28,-28,-4,-44,-26,-28,16,-34,-10,-14,-10,10,-130,-76,-40,-40,-4,-44,-26,-42,-24,-18,26,-40,26,48,-34,-10,-14,-10,10,-52,-16,-14,-12,-6,14,-16,14,24],"hidden":true},
+    {"args":["3-2*4-1+6*2-5"],"expected":[-39,11,-47,11,13,33,-17,-15,57,31,33,-17,25,-23,-22,3,-26,3,4,15,-10,14,-11,-15,57,6,39,42,26,28,-22,20,-28,13,14,-10,-11,20,-28,6,-16,-18,21,-4,25,-4,-5,-15,10,9,-27,-14,-15,10,-11,13,12,-13,16,-13,-14,21,-4,25,-4,-5,-21,4,-22,3,-15,10,-24,1,-15,10,-27,45,-6,27,30,9,-27,36,9,-9,-6,-27,0,-27,16,18,-32,10,-38,3,4,-20,-21,10,-38,-4,-26,-28,-14,-15,10,-11,13,-23,-24,-14,-15,4,3,10,1,10,13,-35,-1,-23,-25,-11,13,-29,-11,1,-1,13,-5,13],"hidden":true},
+    {"args":["12*3-45+6*7"],"expected":[-1008,-4248,0,-4032,-3024,-51,-321,-462,33,-4032,-3024,-105,-3486,-21],"hidden":true},
+    {"args":["0-0-0-0"],"expected":[0,0,0,0,0],"hidden":true}
+  ]
+}

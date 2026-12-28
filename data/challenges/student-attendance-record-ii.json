@@ -1,0 +1,101 @@
+{
+  "id": 552,
+  "title": "Student Attendance Record II",
+  "difficulty": "Hard",
+  "description": [
+    "An attendance record is a string with one letter per day: `'A'` for absent, `'L'` for late and `'P'` for present.",
+    "A student earns an award if the record satisfies both conditions:",
+    "- `'A'` occurs at most once in the whole record.\n- There are never three or more `'L'` on consecutive days.",
+    "Given `n`, return how many records of exactly `n` days earn the award, modulo `10^9 + 7`."
+  ],
+  "examples": [
+    {
+      "input": "n = 1",
+      "output": "3",
+      "explanation": "`A`, `L` and `P` all satisfy both conditions."
+    },
+    {
+      "input": "n = 2",
+      "output": "8",
+      "explanation": "Of the 9 records with two days, only `AA` fails."
+    },
+    {
+      "input": "n = 3",
+      "output": "19",
+      "explanation": "Of the 27 records, `LLL` fails, and so do the 7 records with two or three `A`s."
+    }
+  ],
+  "constraints": [
+    "`1 <= n <= 10^5`"
+  ],
+  "function": "checkRecord",
+  "params": [
+    "n"
+  ],
+  "starterCode": "class Solution:\n    def checkRecord(self, n: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "While writing a record day by day, what do you need to remember about the past to know which letters are allowed next?",
+    "Two facts are enough: how many absences there are so far (0 or 1) and how many late days stand at the end (0, 1 or 2).",
+    "That makes six states. Keep a counter for each and work out all of them for the next day from the current ones."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top-Down) - I",
+      "time": "O(n)",
+      "space": "O(n)",
+      "note": "may exceed the recursion limit",
+      "code": "class Solution:\n    def checkRecord(self, n: int) -> int:\n        MOD = 1000000007\n        cache = [[[-1 for _ in range(3)] for _ in range(2)] for _ in range(n + 1)]\n\n        def dfs(i, cntA, cntL):\n            if i == 0:\n                return 1\n            if cache[i][cntA][cntL] != -1:\n                return cache[i][cntA][cntL]\n\n            res = dfs(i - 1, cntA, 0) % MOD\n\n            if cntA == 0:\n                res = (res + dfs(i - 1, 1, 0)) % MOD\n\n            if cntL < 2:\n                res = (res + dfs(i - 1, cntA, cntL + 1)) % MOD\n\n            cache[i][cntA][cntL] = res\n            return res\n\n        return dfs(n, 0, 0)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down) - II",
+      "time": "O(n)",
+      "space": "O(n)",
+      "note": "may exceed the recursion limit",
+      "code": "class Solution:\n    def checkRecord(self, n: int) -> int:\n        MOD = 10**9 + 7\n        cache = {}\n\n        def count(n):\n            if n == 1:\n                # (A, L)\n                return {\n                    (0, 0): 1, (0, 1): 1, (0, 2): 0,\n                    (1, 0): 1, (1, 1): 0, (1, 2): 0\n                }\n\n            if n in cache:\n                return cache[n]\n\n            tmp = count(n - 1)\n            res = defaultdict(int)\n\n            # Choose P\n            res[(0, 0)] = ((tmp[(0, 0)] + tmp[(0, 1)]) % MOD + tmp[(0, 2)]) % MOD\n            res[(1, 0)] = ((tmp[(1, 0)] + tmp[(1, 1)]) % MOD + tmp[(1, 2)]) % MOD\n\n            # Choose L\n            res[(0, 1)] = tmp[(0, 0)]\n            res[(0, 2)] = tmp[(0, 1)]\n            res[(1, 1)] = tmp[(1, 0)]\n            res[(1, 2)] = tmp[(1, 1)]\n\n            # Choose A\n            res[(1, 0)] += ((tmp[(0, 0)] + tmp[(0, 1)]) % MOD + tmp[(0, 2)]) % MOD\n\n            cache[n] = res\n            return res\n\n        return sum(count(n).values()) % MOD\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def checkRecord(self, n: int) -> int:\n        MOD = 1000000007\n        dp = [[[0 for _ in range(3)] for _ in range(2)] for _ in range(n + 1)]\n\n        dp[0][0][0] = 1  # Base case\n\n        for i in range(1, n + 1):\n            for cntA in range(2):\n                for cntL in range(3):\n                    # Choose P\n                    dp[i][cntA][0] = (dp[i][cntA][0] + dp[i - 1][cntA][cntL]) % MOD\n\n                    # Choose A\n                    if cntA > 0:\n                        dp[i][cntA][0] = (dp[i][cntA][0] + dp[i - 1][cntA - 1][cntL]) % MOD\n\n                    # Choose L\n                    if cntL > 0:\n                        dp[i][cntA][cntL] = (dp[i][cntA][cntL] + dp[i - 1][cntA][cntL - 1]) % MOD\n\n        return sum(dp[n][cntA][cntL] for cntA in range(2) for cntL in range(3)) % MOD\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized) - I",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def checkRecord(self, n: int) -> int:\n        if n == 1:\n            return 3\n\n        MOD = 10**9 + 7\n        dp = {\n            (0, 0): 1, (0, 1): 1, (0, 2): 0,\n            (1, 0): 1, (1, 1): 0, (1, 2): 0\n        }\n\n        for i in range(n - 1):\n            ndp = defaultdict(int)\n\n            # Choose P\n            ndp[(0, 0)] = ((dp[(0, 0)] + dp[(0, 1)]) % MOD + dp[(0, 2)]) % MOD\n            ndp[(1, 0)] = ((dp[(1, 0)] + dp[(1, 1)]) % MOD + dp[(1, 2)]) % MOD\n\n            # Choose L\n            ndp[(0, 1)] = dp[(0, 0)]\n            ndp[(1, 1)] = dp[(1, 0)]\n            ndp[(0, 2)] = dp[(0, 1)]\n            ndp[(1, 2)] = dp[(1, 1)]\n\n            # Choose A\n            ndp[(1, 0)] = (ndp[(1, 0)] + (((dp[(0, 0)] + dp[(0, 1)]) % MOD + dp[(0, 2)]) % MOD)) % MOD\n\n            dp = ndp\n\n        return sum(dp.values()) % MOD\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized) - II",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def checkRecord(self, n: int) -> int:\n        MOD = 1000000007\n        dp = [[0] * 3 for _ in range(2)]\n\n        dp[0][0] = 1  # Base case\n\n        for i in range(1, n + 1):\n            next_dp = [[0] * 3 for _ in range(2)]\n\n            for cntA in range(2):\n                for cntL in range(3):\n                    # Choose P\n                    next_dp[cntA][0] = (next_dp[cntA][0] + dp[cntA][cntL]) % MOD\n\n                    # Choose A\n                    if cntA > 0:\n                        next_dp[cntA][0] = (next_dp[cntA][0] + dp[cntA - 1][cntL]) % MOD\n\n                    # Choose L\n                    if cntL > 0:\n                        next_dp[cntA][cntL] = (next_dp[cntA][cntL] + dp[cntA][cntL - 1]) % MOD\n\n            dp = next_dp\n\n        return sum(dp[cntA][cntL] for cntA in range(2) for cntL in range(3)) % MOD\n"
+    }
+  ],
+  "testcases": [
+    {"args":[1],"expected":3,"hidden":false},
+    {"args":[2],"expected":8,"hidden":false},
+    {"args":[3],"expected":19,"hidden":false},
+    {"args":[4],"expected":43,"hidden":true},
+    {"args":[5],"expected":94,"hidden":true},
+    {"args":[6],"expected":200,"hidden":true},
+    {"args":[7],"expected":418,"hidden":true},
+    {"args":[8],"expected":861,"hidden":true},
+    {"args":[10],"expected":3536,"hidden":true},
+    {"args":[13],"expected":27820,"hidden":true},
+    {"args":[20],"expected":2947811,"hidden":true},
+    {"args":[28],"expected":530803311,"hidden":true},
+    {"args":[50],"expected":100469819,"hidden":true},
+    {"args":[77],"expected":220798368,"hidden":true},
+    {"args":[100],"expected":985598218,"hidden":true},
+    {"args":[200],"expected":110821862,"hidden":true},
+    {"args":[365],"expected":383887193,"hidden":true},
+    {"args":[500],"expected":757982199,"hidden":true},
+    {"args":[901],"expected":368161395,"hidden":true},
+    {"args":[3000],"expected":530496593,"hidden":true},
+    {"args":[10101],"expected":183236316,"hidden":true},
+    {"args":[40000],"expected":761976773,"hidden":true},
+    {"args":[100000],"expected":749184020,"hidden":true}
+  ]
+}

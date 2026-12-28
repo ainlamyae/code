@@ -1,0 +1,97 @@
+{
+  "id": 290,
+  "title": "Word Pattern",
+  "difficulty": "Easy",
+  "description": [
+    "You are given a string `pattern` of letters and a string `s` of words separated by single spaces. Decide whether the words follow the pattern.",
+    "They do if there are exactly as many words as letters, and letters and words correspond one-to-one: positions with the same letter hold the same word, and positions with different letters hold different words.",
+    "Return `true` if `s` follows `pattern`, and `false` otherwise."
+  ],
+  "examples": [
+    {
+      "input": "pattern = \"xyyx\", s = \"tea milk milk tea\"",
+      "output": "true",
+      "explanation": "`x` stands for `tea` and `y` for `milk`."
+    },
+    {
+      "input": "pattern = \"xyyx\", s = \"tea milk milk juice\"",
+      "output": "false",
+      "explanation": "`x` would have to stand for both `tea` and `juice`."
+    },
+    {
+      "input": "pattern = \"xy\", s = \"tea tea\"",
+      "output": "false",
+      "explanation": "Two different letters may not stand for the same word."
+    }
+  ],
+  "constraints": [
+    "`1 <= pattern.length <= 300`",
+    "`pattern` contains only lowercase English letters.",
+    "`1 <= s.length <= 3000`",
+    "`s` contains only lowercase English letters and spaces.",
+    "`s` has no leading or trailing spaces, and neighbouring words are separated by a single space."
+  ],
+  "function": "wordPattern",
+  "params": [
+    "pattern",
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def wordPattern(self, pattern: str, s: str) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Split `s` into words first. Is there a case you can reject at once?",
+    "Pair each letter with the word at the same position and remember the pair.",
+    "One dictionary from letters to words does not notice two letters sharing a word. Check the opposite direction too."
+  ],
+  "solutions": [
+    {
+      "name": "Two Hash Maps",
+      "time": "O(n + m)",
+      "space": "O(m)",
+      "code": "class Solution:\n    def wordPattern(self, pattern: str, s: str) -> bool:\n        words = s.split(\" \")\n        if len(pattern) != len(words):\n            return False\n\n        charToWord = {}\n        wordToChar = {}\n\n        for c, w in zip(pattern, words):\n            if c in charToWord and charToWord[c] != w:\n                return False\n            if w in wordToChar and wordToChar[w] != c:\n                return False\n            charToWord[c] = w\n            wordToChar[w] = c\n        return True\n"
+    },
+    {
+      "name": "Two Hash Maps (Optimal)",
+      "time": "O(n + m)",
+      "space": "O(m)",
+      "code": "class Solution:\n    def wordPattern(self, pattern: str, s: str) -> bool:\n        charToWord = {}\n        wordToChar = {}\n        words = s.split()\n\n        if len(pattern) != len(words):\n            return False\n\n        for i, (c, word) in enumerate(zip(pattern, words)):\n            if charToWord.get(c, 0) != wordToChar.get(word, 0):\n                return False\n            charToWord[c] = i + 1\n            wordToChar[word] = i + 1\n\n        return True\n"
+    },
+    {
+      "name": "Hash Set",
+      "time": "O(n + m)",
+      "space": "O(m)",
+      "code": "class Solution:\n    def wordPattern(self, pattern: str, s: str) -> bool:\n        words = s.split()\n        if len(pattern) != len(words):\n            return False\n\n        charToWord = {}\n        store = set()\n\n        for i, (c, w) in enumerate(zip(pattern, words)):\n            if c in charToWord:\n                if words[charToWord[c]] != w:\n                    return False\n            else:\n                if w in store:\n                    return False\n                charToWord[c] = i\n                store.add(w)\n\n        return True\n"
+    },
+    {
+      "name": "Single Hash Map",
+      "time": "O(n + m)",
+      "space": "O(m)",
+      "code": "class Solution:\n    def wordPattern(self, pattern: str, s: str) -> bool:\n        words = s.split()\n        if len(pattern) != len(words):\n            return False\n\n        charToWord = {}\n\n        for i, (c, w) in enumerate(zip(pattern, words)):\n            if c in charToWord:\n                if words[charToWord[c]] != w:\n                    return False\n            else:\n                # iterates atmost 26 times (a - z)\n                for k in charToWord:\n                    if words[charToWord[k]] == w:\n                        return False\n                charToWord[c] = i\n\n        return True\n"
+    }
+  ],
+  "testcases": [
+    {"args":["xyyx","tea milk milk tea"],"expected":true,"hidden":false},
+    {"args":["xyyx","tea milk milk juice"],"expected":false,"hidden":false},
+    {"args":["xy","tea tea"],"expected":false,"hidden":false},
+    {"args":["a","dog"],"expected":true,"hidden":true},
+    {"args":["a","dog dog"],"expected":false,"hidden":true},
+    {"args":["aa","dog"],"expected":false,"hidden":true},
+    {"args":["ab","dog cat"],"expected":true,"hidden":true},
+    {"args":["abba","dog cat cat dog"],"expected":true,"hidden":true},
+    {"args":["abba","dog dog dog dog"],"expected":false,"hidden":true},
+    {"args":["aaaa","dog cat cat dog"],"expected":false,"hidden":true},
+    {"args":["abc","b c a"],"expected":true,"hidden":true},
+    {"args":["aba","a b a"],"expected":true,"hidden":true},
+    {"args":["aba","a b b"],"expected":false,"hidden":true},
+    {"args":["abcabc","x y z x y z"],"expected":true,"hidden":true},
+    {"args":["abcabc","x y z x y y"],"expected":false,"hidden":true},
+    {"args":["he","unit unit"],"expected":false,"hidden":true},
+    {"args":["aaa","aa aa aa aa"],"expected":false,"hidden":true},
+    {"args":["cbebhhhgdbha","eel dog hen dog cat cat cat fox ant dog cat gnu"],"expected":true,"hidden":true},
+    {"args":["cbebhhhgdbha","eel dog hen dog cat cat cat fox ant dog cat yak"],"expected":true,"hidden":true},
+    {"args":["faaaagdgadhhdfddheagbcebfgdeehgahdggcffbhbcgfhahaegccdaddgff","bee hen hen hen hen dog eel dog hen eel gnu gnu eel bee eel eel gnu ant hen dog cat fox ant cat bee dog eel ant ant gnu dog hen gnu eel dog dog fox bee bee cat gnu cat fox dog bee gnu hen gnu hen ant dog fox fox eel hen eel eel dog bee bee"],"expected":true,"hidden":true},
+    {"args":["faaaagdgadhhdfddheagbcebfgdeehgahdggcffbhbcgfhahaegccdaddgff","bee hen hen hen hen dog eel dog hen eel gnu gnu eel bee eel eel gnu ant hen dog cat fox ant cat bee dog eel ant ant gnu dog hen gnu eel dog dog fox bee bee cat gnu cat fox dog bee gnu hen gnu hen ant dog fox fox eel hen eel eel dog bee yak"],"expected":false,"hidden":true},
+    {"args":["gahfdghfgfafhadccbeabbahaedebcfebcceceehfhhbaegfgdebedgadagcachgdhdagfgaecdaebbeecgecaadhcagdfbdgdhbgehafgeacdfcfgdebgfhdbabcccdefefffbedhcbfagbgccfbgbdbefebhebaeaabgbaddgcbhcdcbggeehfbdfaaaefhgfgbbfhbedhfecdeddfbebhbfdgeafcfedfbbddadgbebbaaefhhcbfbccccfebecdcafdcegcadebhgehhagfcehagaafccceeggcbdhac","gnu fox cat ant dog gnu cat ant gnu ant fox ant cat fox dog hen hen eel bee fox eel eel fox cat fox bee dog bee eel hen ant bee eel hen hen bee hen bee bee cat ant cat cat eel fox bee gnu ant gnu dog bee eel bee dog gnu fox dog fox gnu hen fox hen cat gnu dog cat dog fox gnu ant gnu fox bee hen dog fox bee eel eel bee bee hen gnu bee hen fox fox dog cat hen fox gnu dog ant eel dog gnu dog cat eel gnu bee cat fox ant gnu bee fox hen dog ant hen ant gnu dog bee eel gnu ant cat dog eel fox eel hen hen hen dog bee ant bee ant ant ant eel bee dog cat hen eel ant fox gnu eel gnu hen hen ant eel gnu eel dog eel bee ant bee eel cat bee eel fox bee fox fox eel gnu eel fox dog dog gnu hen eel cat hen dog hen eel gnu gnu bee bee cat ant eel dog ant fox fox fox bee ant cat gnu ant gnu eel eel ant cat eel bee dog cat ant bee hen dog bee dog dog ant eel bee eel cat eel ant dog gnu bee fox ant hen ant bee dog ant eel eel dog dog fox dog gnu eel bee eel eel fox fox bee ant cat cat hen eel ant eel hen hen hen hen ant bee eel bee hen dog hen fox ant dog hen bee gnu hen fox dog bee eel cat gnu bee cat cat fox gnu ant hen bee cat fox gnu fox fox ant hen hen hen bee bee gnu gnu hen eel dog cat fox hen"],"expected":true,"hidden":true},
+    {"args":["gahfdghfgfafhadccbeabbahaedebcfebcceceehfhhbaegfgdebedgadagcachgdhdagfgaecdaebbeecgecaadhcagdfbdgdhbgehafgeacdfcfgdebgfhdbabcccdefefffbedhcbfagbgccfbgbdbefebhebaeaabgbaddgcbhcdcbggeehfbdfaaaefhgfgbbfhbedhfecdeddfbebhbfdgeafcfedfbbddadgbebbaaefhhcbfbccccfebecdcafdcegcadebhgehhagfcehagaafccceeggcbdhac","gnu fox cat ant dog gnu cat ant gnu ant fox ant cat fox dog hen hen eel bee fox eel eel fox cat fox bee dog bee eel hen ant bee eel hen hen bee hen bee bee cat ant cat cat eel fox bee gnu ant gnu dog bee eel bee dog gnu fox dog fox gnu hen fox hen cat gnu dog cat dog fox gnu ant gnu fox bee hen dog fox bee eel eel bee bee hen gnu bee hen fox fox dog cat hen fox gnu dog ant eel dog gnu dog cat eel gnu bee cat fox ant gnu bee fox hen dog ant hen ant gnu dog bee eel gnu ant cat dog eel fox eel hen hen hen dog bee ant bee ant ant ant eel bee dog cat hen eel ant fox gnu eel gnu hen hen ant eel gnu eel dog eel bee ant bee eel cat bee eel fox bee fox fox eel gnu eel fox dog dog gnu hen eel cat hen dog hen eel gnu gnu bee bee cat ant eel dog ant fox fox fox bee ant cat gnu ant gnu eel eel ant cat eel bee dog cat ant bee hen dog bee dog dog ant eel bee eel cat eel ant dog gnu bee fox ant hen ant bee dog ant eel eel dog dog fox dog gnu eel bee eel eel fox fox bee ant cat cat hen eel ant eel hen hen hen hen ant bee eel bee hen dog hen fox ant dog hen bee gnu hen fox dog bee eel cat gnu bee cat cat fox gnu ant hen bee cat fox gnu fox fox ant hen hen hen bee bee gnu gnu hen eel dog cat fox yak"],"expected":false,"hidden":true}
+  ]
+}

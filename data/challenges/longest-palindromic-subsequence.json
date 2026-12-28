@@ -1,0 +1,89 @@
+{
+  "id": 516,
+  "title": "Longest Palindromic Subsequence",
+  "difficulty": "Medium",
+  "description": [
+    "Given a string `s`, delete any number of its characters (possibly none) without changing the order of the rest, so that what remains reads the same forwards and backwards.",
+    "Return the greatest possible length of the remaining string."
+  ],
+  "examples": [
+    {
+      "input": "s = \"character\"",
+      "output": "5",
+      "explanation": "Keeping `c`, `a`, `r`, `a`, `c` gives `carac`."
+    },
+    {
+      "input": "s = \"abcd\"",
+      "output": "1",
+      "explanation": "All characters differ, so only a single one can remain."
+    },
+    {
+      "input": "s = \"abcdba\"",
+      "output": "5",
+      "explanation": "Deleting either `c` or `d` leaves a palindrome of length 5."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 1000`",
+    "`s` consists of lowercase English letters only."
+  ],
+  "function": "longestPalindromeSubseq",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def longestPalindromeSubseq(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Compare the first and the last character. What can you say if they are equal?",
+    "If they differ, at least one of them must go, so look at the string without the first and without the last character.",
+    "Each subproblem is a range `l..r` of the string. Solve short ranges before long ones, or store the results of a recursion."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top Down)",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def longestPalindromeSubseq(self, s: str) -> int:\n        n = len(s)\n        dp = [[-1] * n for _ in range(n)]\n\n        def dfs(i, j):\n            if i < 0 or j == n:\n                return 0\n            if dp[i][j] != -1:\n                return dp[i][j]\n\n            if s[i] == s[j]:\n                length = 1 if i == j else 2\n                dp[i][j] = length + dfs(i - 1, j + 1)\n            else:\n                dp[i][j] = max(dfs(i - 1, j), dfs(i, j + 1))\n\n            return dp[i][j]\n\n        for i in range(n):\n            dfs(i, i)  # odd length\n            dfs(i, i + 1)  # even length\n\n        return max(max(row) for row in dp if row != -1)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down Optimized)",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def longestPalindromeSubseq(self, s: str) -> int:\n        cache = {}\n\n        def dfs(i, j):\n            if i > j:\n                return 0\n            if i == j:\n                return 1\n            if (i, j) in cache:\n                return cache[(i, j)]\n\n            if s[i] == s[j]:\n                cache[(i, j)] = dfs(i + 1, j - 1) + 2\n            else:\n                cache[(i, j)] = max(dfs(i + 1, j), dfs(i, j - 1))\n\n            return cache[(i, j)]\n\n        return dfs(0, len(s) - 1)\n"
+    },
+    {
+      "name": "Dynamic Programming (Using LCS Idea)",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def longestPalindromeSubseq(self, s: str) -> int:\n        return self.longestCommonSubsequence(s, s[::-1])\n\n    def longestCommonSubsequence(self, s1: str, s2: str) -> int:\n        N, M = len(s1), len(s2)\n        dp = [[0] * (M + 1) for _ in range(N + 1)]\n\n        for i in range(N):\n            for j in range(M):\n                if s1[i] == s2[j]:\n                    dp[i + 1][j + 1] = 1 + dp[i][j]\n                else:\n                    dp[i + 1][j + 1] = max(dp[i + 1][j], dp[i][j + 1])\n\n        return dp[N][M]\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized)",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def longestPalindromeSubseq(self, s: str) -> int:\n        n = len(s)\n        dp = [0] * n\n\n        for i in range(n - 1, -1, -1):\n            dp[i] = 1\n            prev = 0\n            for j in range(i + 1, n):\n                temp = dp[j]\n\n                if s[i] == s[j]:\n                    dp[j] = prev + 2\n                else:\n                    dp[j] = max(dp[j], dp[j - 1])\n\n                prev = temp\n\n        return dp[n - 1]\n"
+    }
+  ],
+  "testcases": [
+    {"args":["character"],"expected":5,"hidden":false},
+    {"args":["abcd"],"expected":1,"hidden":false},
+    {"args":["abcdba"],"expected":5,"hidden":false},
+    {"args":["a"],"expected":1,"hidden":true},
+    {"args":["aa"],"expected":2,"hidden":true},
+    {"args":["ab"],"expected":1,"hidden":true},
+    {"args":["bbbab"],"expected":4,"hidden":true},
+    {"args":["cbbd"],"expected":2,"hidden":true},
+    {"args":["aba"],"expected":3,"hidden":true},
+    {"args":["abca"],"expected":3,"hidden":true},
+    {"args":["aabaa"],"expected":5,"hidden":true},
+    {"args":["abcabcabc"],"expected":5,"hidden":true},
+    {"args":["zyxwvutsrqponmlkjihgfedcba"],"expected":1,"hidden":true},
+    {"args":["eszycidpyopumzgdpamntyyawoixzhsdkaaauramvgnxaqhyoprhlhvhyojanrudfuxjdxkxwqnqvgjjspqmsbphxzmnvflrwyvxlcovqdyfqmlpxapbjwts"],"expected":37,"hidden":true},
+    {"args":["racecarxracecar"],"expected":15,"hidden":true},
+    {"args":["cbcaacaa"],"expected":5,"hidden":true},
+    {"args":["accabcbcbbbcccc"],"expected":11,"hidden":true},
+    {"args":["abccaccababbccacbbbbbaccccbbca"],"expected":23,"hidden":true},
+    {"args":["dccbeabbahaedebcfebcceceehfhhbaegfgdebedgadagcachgdhdagfgaecdaebbeecgecaadhcagdfbdgdhbgehafgeacdfcfgdebgfhdbabcccdefefffbedhcbfagbgccfbgbdbefebhebaeaabgbaddgcbhcdcbggeehfbdfaaaefhgfgbbfhbedhfecdeddfbebhbfdgeafcfedfbbddadgbebbaaefhhcbfbccccfebecdcafdcegcadebhgehhagfcehagaafccceeggcbdhacfhddfhhdgfedabfcdeeefchbbgccegdahgfgcabebebcbhdgggcfhchdbggbeedgadhaadedcecdeeehcfhgbdgdebabaecbfegffabhhfegfhbggdaedhgechdfagggfbhdeagcgecbafegechehchaebgbfbhaccbgeedddfebbfhaceefdggchefdedagfgdedbchcehccchfegdbdebbdgfhbcaaadahhfebcbdgdhhgcddehgdhefhbdbaaahfgedgccaagcagecbheaaacaebgbdahcedhgfeeddacfgafgdgbebecbcadgaabhfbfacahcghaebefbeagaefcegbebgddffghbchaecdfgfbgfcbaefgeffefabcfffbhehhfgbacahedfffgehfcacedcb"],"expected":355,"hidden":true},
+    {"args":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"expected":500,"hidden":true}
+  ]
+}

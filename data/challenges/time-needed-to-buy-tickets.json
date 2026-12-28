@@ -1,0 +1,81 @@
+{
+  "id": 2073,
+  "title": "Time Needed to Buy Tickets",
+  "difficulty": "Easy",
+  "description": [
+    "People stand in a queue for tickets, person `0` at the front. Person `i` wants to buy `tickets[i]` tickets.",
+    "Each purchase takes exactly one second, and a person can buy only **one** ticket at a time. After it, a person who still needs tickets goes to the end of the queue at once, without losing time; a person who has bought all of them leaves.",
+    "Return the number of seconds until the person who starts at position `k` (0-based) has bought all of their tickets."
+  ],
+  "examples": [
+    {
+      "input": "tickets = [3,1,2], k = 2",
+      "output": "5",
+      "explanation": "The buyers are persons `0`, `1`, `2`, `0`, `2`. Person `2` gets the second ticket in second `5`."
+    },
+    {
+      "input": "tickets = [4,1,1], k = 1",
+      "output": "2",
+      "explanation": "Person `1` needs one ticket and is served right after person `0`."
+    }
+  ],
+  "constraints": [
+    "`n == tickets.length`",
+    "`1 <= n <= 100`",
+    "`1 <= tickets[i] <= 100`",
+    "`0 <= k < n`"
+  ],
+  "function": "timeRequiredToBuy",
+  "params": [
+    "tickets",
+    "k"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def timeRequiredToBuy(self, tickets: List[int], k: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The limits are small, so replaying the queue second by second works.",
+    "For a faster way, ask how many tickets each other person buys before person `k` is done.",
+    "People in front of `k` get as many turns as `k`, those behind get one turn less. Nobody buys more than they need."
+  ],
+  "solutions": [
+    {
+      "name": "Queue",
+      "time": "O(n * m)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def timeRequiredToBuy(self, tickets: List[int], k: int) -> int:\n        n = len(tickets)\n        q = deque()\n\n        for i in range(n):\n            q.append(i)\n\n        time = 0\n        while q:\n            time += 1\n            cur = q.popleft()\n            tickets[cur] -= 1\n            if tickets[cur] == 0:\n                if cur == k:\n                    return time\n            else:\n                q.append(cur)\n        return time\n"
+    },
+    {
+      "name": "Iteration",
+      "time": "O(n * m)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def timeRequiredToBuy(self, tickets: List[int], k: int) -> int:\n        n = len(tickets)\n        idx = 0\n\n        time = 0\n        while True:\n            time += 1\n            tickets[idx] -= 1\n            if tickets[idx] == 0:\n                if idx == k:\n                    return time\n            idx = (idx + 1) % n\n            while tickets[idx] == 0:\n                idx = (idx + 1) % n\n\n        return time\n"
+    },
+    {
+      "name": "Iteration (One Pass)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def timeRequiredToBuy(self, tickets: List[int], k: int) -> int:\n        res = 0\n\n        for i in range(len(tickets)):\n            if i <= k:\n                res += min(tickets[i], tickets[k])\n            else:\n                res += min(tickets[i], tickets[k] - 1)\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[3,1,2],2],"expected":5,"hidden":false},
+    {"args":[[4,1,1],1],"expected":2,"hidden":false},
+    {"args":[[1],0],"expected":1,"hidden":true},
+    {"args":[[7],0],"expected":7,"hidden":true},
+    {"args":[[2,3,2],2],"expected":6,"hidden":true},
+    {"args":[[5,1,1,1],0],"expected":8,"hidden":true},
+    {"args":[[1,1,1,5],3],"expected":8,"hidden":true},
+    {"args":[[1,1,1,1],3],"expected":4,"hidden":true},
+    {"args":[[1,1,1,1],0],"expected":1,"hidden":true},
+    {"args":[[3,3,3],1],"expected":8,"hidden":true},
+    {"args":[[1,9],0],"expected":1,"hidden":true},
+    {"args":[[9,1],1],"expected":2,"hidden":true},
+    {"args":[[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],99],"expected":10000,"hidden":true},
+    {"args":[[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],0],"expected":9901,"hidden":true},
+    {"args":[[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,1,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100],50],"expected":51,"hidden":true},
+    {"args":[[2,5,1,3,1,4],3],"expected":12,"hidden":true},
+    {"args":[[16,13,7,4,16,1,13,14,20,1,15,9],11],"expected":85,"hidden":true},
+    {"args":[[30,76,14,41,4,3,4,84,70,2,49,88,28,55,93,4,68,29,98,57,64,71,30,45,30,87,29,98,59,38,3,54,72,83,13,24,81,93,38,16,96,43,93,92,65,55,65,86,25,39],18],"expected":2583,"hidden":true},
+    {"args":[[76,64,65,51,76,5,62,32,96,52,54,86,23,47,71,90,100,87,95,48,12,57,85,66,14,100,21,67,51,48,63,94,4,61,6,40,91,79,76,75,51,83,22,22,65,30,2,99,26,70,71,30,52,66,45,74,46,59,35,85,71,78,94,1,50,95,66,17,67,100,72,27,55,8,62,47,73,71,26,65,53,63,46,54,45,1,69,70,80,79,43,59,77,4,30,82,23,71,75,24],11],"expected":5496,"hidden":true}
+  ]
+}

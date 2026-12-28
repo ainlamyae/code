@@ -65,8 +65,9 @@ def vendor_path(url):
 
 
 def video_ids():
-    """{problem slug: YouTube id}, in the manifest's order."""
-    problems = json.loads(read(ROOT / "data" / "manifest.json"))["problems"]
+    """{problem slug: YouTube id}, the first list's problems first, each list in the manifest's order."""
+    manifest = json.loads(read(ROOT / "data" / "manifest.json"))
+    problems = sorted(manifest["problems"], key=lambda p: manifest["lists"].index(p["list"]))
     return {p["slug"]: p["youtube"] for p in problems if p.get("youtube")}
 
 

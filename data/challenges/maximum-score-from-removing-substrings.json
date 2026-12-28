@@ -1,0 +1,89 @@
+{
+  "id": 1717,
+  "title": "Maximum Score From Removing Substrings",
+  "difficulty": "Medium",
+  "description": [
+    "You are given a string `s` and two integers `x` and `y`. You may perform these two operations in any order and as often as possible:",
+    "- Remove the two neighboring characters `ab`, in this order, and gain `x` points.\n- Remove the two neighboring characters `ba`, in this order, and gain `y` points.",
+    "After a removal the remaining parts are joined, which can create new pairs. Return the largest number of points you can gain."
+  ],
+  "examples": [
+    {
+      "input": "s = \"cabbaab\", x = 3, y = 5",
+      "output": "13",
+      "explanation": "Remove `ba` for `5` points to get `cabab`, remove `ba` again for `5` to get `cab`, and finally remove `ab` for `3`."
+    },
+    {
+      "input": "s = \"aabb\", x = 4, y = 1",
+      "output": "8",
+      "explanation": "Removing the inner `ab` brings the outer `a` and `b` together, which can be removed too."
+    },
+    {
+      "input": "s = \"acb\", x = 10, y = 10",
+      "output": "0",
+      "explanation": "The `c` keeps the letters apart, and it can never be removed."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 10^5`",
+    "`1 <= x, y <= 10^4`",
+    "`s` contains only lowercase English letters"
+  ],
+  "function": "maximumGain",
+  "params": [
+    "s",
+    "x",
+    "y"
+  ],
+  "starterCode": "class Solution:\n    def maximumGain(self, s: str, x: int, y: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Letters other than `a` and `b` cut the string into independent parts.",
+    "Within one part, the total number of removals is the same whichever pair you prefer. What should you then maximize?",
+    "First remove every occurrence of the more valuable pair, including the ones created on the way. Then remove the other pair from what remains.",
+    "A stack finds all removals of one kind in a single pass."
+  ],
+  "solutions": [
+    {
+      "name": "Greedy (Two-Pass Stack)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def maximumGain(self, s: str, x: int, y: int) -> int:\n        def remove_pair(text: str, a: str, b: str, points: int) -> tuple[str, int]:\n            stack = []\n            gain = 0\n            for ch in text:\n                if stack and stack[-1] == a and ch == b:\n                    stack.pop()\n                    gain += points\n                else:\n                    stack.append(ch)\n            return \"\".join(stack), gain\n\n        first, second = (\"a\", \"b\") if x >= y else (\"b\", \"a\")\n        high, low = max(x, y), min(x, y)\n\n        rem, gain1 = remove_pair(s, first, second, high)\n        _, gain2 = remove_pair(rem, second, first, low)\n        return gain1 + gain2\n"
+    },
+    {
+      "name": "Greedy (Two Pointers)",
+      "time": "O(n)",
+      "space": "O(n) (or O(1) extra space in languages with mutable strings such as C++ and Rust when reusing the input buffer)",
+      "code": "class Solution:\n    def maximumGain(self, s: str, x: int, y: int) -> int:\n        first, second = (\"a\", \"b\") if x >= y else (\"b\", \"a\")\n        high, low = max(x, y), min(x, y)\n\n        buf = list(s)\n        n = len(buf)\n        res = 0\n\n        for a, b, points in ((first, second, high), (second, first, low)):\n            write = 0\n            for read in range(n):\n                if write > 0 and buf[write - 1] == a and buf[read] == b:\n                    write -= 1\n                    res += points\n                else:\n                    buf[write] = buf[read]\n                    write += 1\n            n = write\n\n        return res\n"
+    },
+    {
+      "name": "Greedy (Counting)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def maximumGain(self, s: str, x: int, y: int) -> int:\n        if x >= y:\n            first, second, high, low = \"a\", \"b\", x, y\n        else:\n            first, second, high, low = \"b\", \"a\", y, x\n\n        res = 0\n        first_count = 0\n        second_count = 0\n\n        for ch in s:\n            if ch == first:\n                first_count += 1\n            elif ch == second:\n                if first_count > 0:\n                    first_count -= 1\n                    res += high\n                else:\n                    second_count += 1\n            else:\n                res += min(first_count, second_count) * low\n                first_count = 0\n                second_count = 0\n\n        res += min(first_count, second_count) * low\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["cabbaab",3,5],"expected":13,"hidden":false},
+    {"args":["aabb",4,1],"expected":8,"hidden":false},
+    {"args":["acb",10,10],"expected":0,"hidden":false},
+    {"args":["a",1,1],"expected":0,"hidden":true},
+    {"args":["ab",7,2],"expected":7,"hidden":true},
+    {"args":["ba",7,2],"expected":2,"hidden":true},
+    {"args":["cdbcbbaaabab",4,5],"expected":19,"hidden":true},
+    {"args":["aabbaaxybbaabb",5,4],"expected":20,"hidden":true},
+    {"args":["abab",1,10],"expected":11,"hidden":true},
+    {"args":["baba",10,1],"expected":11,"hidden":true},
+    {"args":["aaaa",5,5],"expected":0,"hidden":true},
+    {"args":["xyz",3,3],"expected":0,"hidden":true},
+    {"args":["bbbaaa",1,10000],"expected":30000,"hidden":true},
+    {"args":["bbbaaa",10000,1],"expected":3,"hidden":true},
+    {"args":["abba",3,3],"expected":6,"hidden":true},
+    {"args":["abcba",2,9],"expected":11,"hidden":true},
+    {"args":["aababbbbaababba",3,8],"expected":46,"hidden":true},
+    {"args":["cbbcacabaaaccabcabcacabbcabacabbabccaacc",9,2],"expected":63,"hidden":true},
+    {"args":["babzbzabbzbzbzababbabzbabzaazbbbababzzzbaazaaazzabzbzbbbzzabzazzababbzzazbbbbbazzzzbbzaaazzaazbaaaabababazabbaaabzabbbbbbaabbbbababzazbaaabaaabzbzazbazabzbbabaaabaabbabzbaazazazbazzababaazbzababbzbabzbbaaabzabbababzbzbzaaaaaaazabbzzbbbbabazbazzabababaabazzbazzazabbbzzabbaabazaabaaaazbaabaaaabbzbzbbb",100,57],"expected":6169,"hidden":true},
+    {"args":["aabaaabbbbbbaabbababbbaabaabababababbababbabaaaaaababaaaabbbbaabaaaaabbabaaaabaabbaaababbbbbabbabbabaabaaabbbbaaabaabbaabbbabbbaaabaabbbbabaabaabbaabbbbaaababaaababbbabbabaabbabbabaabaaabaabaabbbbabbbaababaaaabaabbbbbaabbbbbbbabbaababbbabababbbbababababbaaabbbbabbbabababababaaaabbbaaabbaabbaabbbabbabbbabaabbbabaaababbaaabbbbaaabaaabbbaaaaaaabbbbaaaababbbaaabbbabbbbaaaaaabbbbabaaaabaabbaabbaaaaababaaabababbbbbaaaabbabbabababaaaaabaaabbabaaababbababbabababbabbababaabbbbaababaabbbabbaaabbbbbbbbaaabbbabbbbbbaaaabbabbbbbbbaaabaaaabaabaabaaaaababbbaababbbababbaabbabbabbaabaabbbbbbbbabaabababbbbaaaabbbbbbbbbabbabaaabbabbbbbbbbbabbbaaaaaaaabababaaabaabbaababbabaaababbbbabaabaabbbbabbaabbabbaabbabaababaabbbbbbbabbbabaabaabaabbbbaaabaaaaaaabbbaabaaabbbbaabbaabaabaaabbababaaabbaabbabababbabbbbabaaaaaabbabbbbababababbaaaaabbbbaabbbaabbaaabababbbbbbbaabaaaaabbbbaaabaaabbbbabbbbbbbaaabaabbaabababaaabbabbbbabbbabbaaabbaaaabbbaaababbabaabaabaaaabaabaaaaabbaabaabaaaabbbbaabbbabbabbbabbaabbabbbbbbbaaabaaaabaabbaaaaaabbbaaaabababbaababbbababababbbaabaaaabaabaababaaabbabaaabbbbbbaaaabababbaaaabbaaabbaabababaaabbaababbbbbbababbbababbbaaaaabbbabababbaabbaaaabbbbbbbaaabbbaaabbaabbaaabbabaabbbaabbaabbaabaaaaaabbaabbbbaaabaabaaaaaaaabbabbbbaaaabbbbabaabbbababbbbabbbbbbaabbbababbabbaabababbabbbaaabaaabbbaaabbbbbbaabaaaaabbaabbabbbaaabbbbbabbbababaabbbaaaaabaaaaabaaaaabbaaababbbaaabaababbbaaaaaaaabaabaabaaabbaabaaaaaaaaaabbbaababbbbbbababbaaaabbbbbbbbbbbbabababaaabaaaababbabbbababbaabaabaaabbbbbaababaaabbbabaabaaaaabbaaaabbbbabababaaaaaaabbaabaaaababaaabbaabbbababbbabbbababaababbbbbbababaabbabbbbbabababbabbabaaaaaabbbabbabbababbbababbaaababbabbaaabaabbabbaabaababbbbababaababbabbbbaaaaababbabbaabbbbbabaaaaabbbbababbbbbaabbbababaaaabaaabababbbbabbbbbbbbaabababaabbbbbbbbbaaaaaababbabbbbababbbaabbaaabbababababaaababbbbaaaaaaabababbaabaaabbaaabaababbabbabaaaababaaaabbabbbabbbbbbbaaaaaaaabbbaaaaabbbaabbbabababaaabaabaabababababaabbabbbbaaabaabaaaaabaabbabbbaabbbabbbbababbbabbbbbabaaababbbbaaababbbbaaababbababaabbabbaaaaaaabaaaaaabbbabaabaabbbbbaaaabbbbaaaaababbaababababbbbaababbaaababbabaaabaabbbbbababaabbbaabbbbababaabbbabaabbababbaababaaabababaaaabbbabbbababaaabbbbabbaaaaabbaaaabbaaababababbbaaaaabbaabbaaaababbbbbbaaabaaabbbaaaaaaaabaabaaaaaaababababbbbbbbaabbaaaabaabbabbaaabbbaaabbbabaaaaabaabbaaaabbaababaaabbbbbabbbbbabaabaabbabaabbababbaabbbabbababbaabaabaabbbbbabaaaababbabbabbaabaababaaaabaababaababbaabbbbbbbaabbabaabbbbbbbbbababaabbabbbaabaaaabaaaabbaabababbabbbbbaabbbbbbaaabbbabaaaababaabaabbbbaaabaaabbbbbbbaaabaaaaaababbbbbabbaabaababbabbabbababbaaabbabaabbabbbabbababbaabbbbababbbabaaababaaaaaaaaaabbabaabaababbabaaababaaabbbbbaabaabbabababbabaaaabbabbbbababbaaaabbbababbabaaabbaabaaabbbbbaaabbabaaabaabbbaaabbbbbbbbbababbbaaaaabbbbaabaabbbababababbabbbabbbababbbbbabbbabbbbabaaababababaababbaaababaababbaaabbabbbaabbbaabbaababbabababaabbbbabababaaabababbabaaaabaabaabaabbaaaabbbabbabbabbbaaaaababaaaabbbabbaaabbbbbbabbbbababaabababbabbabbbbbbabbbaaabbbbababaaabbaaaabbbabbaaaaaabaabbaabaaaabbaaaababbaabaaaaaaabababbabbaaabbbabbbaaabbabbbababbaaabaaababbabaabbababbbaaaabaabbbbabbaaaabaababaabbaaabbbaababaaaabbbaabaaabaababaaabbbabbabbababbaabbbababbaaaaabbabbaaaabbbbababbaabbaaababaaaababaaaaaabbbaaaabbbbabbbbbbbababaabaaabaaabbabaaaabbaaaabbabbaaabababbaaabbbbbbaabbbbabbaabbaabaabaabaababbaabbbbabaabbabaaaaabaabbaaaaaaaaababbaabbbaababbbbbbbbaaabaaaaabaababbbbabbaaabbabbabbbaababbbbbaaabbabaabbbaaaaabbbbaabbbbbababbbbbbbaabbbabaaabababbaaaaabbabbbabaabbbbaaaabbaabbbabbabbabbabbaaaabbbbababaabbabaaababababbbaaabbbbabbbaababaabbabaabaabaababbbbbbaaaabaaaaabaabbbbbbbbaabababaabbabaabbbaabaaaaaaabaabbbbaabababbbaaaabaaaababbbabaabaabaabaabbbaaabaaaaabaaababaababbabababaabbaabbabbbbaabaaababbaaaabaaabbbbbbbbaabaababaaaababbbaaabbaaababbbaabaaaaababbbaabbbbbbaabbbabbabbbbaaabbabaaabbbaabababbaabaababbababbbabbababbbaaaabaabbaababbabbbbbaaaaabbaaabaabbbbbbbbbbbbbaabbbbbabbbbababaabababbbbaabbabbbbabbbabaabaababbabaaabbbbbabaaabbbabbbbbbababaababbabbbbbabaabbbabaab",1234,10000],"expected":19603574,"hidden":true},
+    {"args":["bbbbaabdddbcacbaddbbbabbabaaaadbcddbabbaabbbabcabcadcdadcbbadbbabdcbbacdcaaadaadccdabdbabdbadbbbcccbbcbbaaadbadaabddaaaaabbbcabccbadbaabbcbdbabacbccbcbbcbdbabbcbabdbcabbdbacacaacbbabcbccaaadddadabbabdcbbbcaababaaaadbdbabbbdabdabdabbaadbccbcabaabbbbbaaabbdcadbbbdaacabaccbbcbabbaaaabbabdaadababcdadacbbbabbbbaabccadacbcccababbbcaadabadbaaaaacbaabaaaabadabddcdbacabbaddaababbbbaccabbabadacaaaccabcadaabdbbbbbababbcbaaccdcbbaadabbdbbcabdaadbcadbaaadbbabdacaadbbbbcbaacbaaabaababbbbccababbbaccbcbddadcbbbbbdaacaccdddaabdcbbbcaabadbbabacababcddaaddabbbbdbcdabbcbcababbacacdaaddbbababbbadaabcbbaabbdbaddacabbadbabcabdbdabaabcbbaadaddbbcaadccbacabaaacadabbccbbaabbdcaacbabbdbbacaccaaaabbababbadbaabbbdbbbaacacdacadcccaabcdcbababadbcacbaabbbabaadddaadbccbabadcababcbcacabbbcabcabacabddcbbbabbacbcadbdccaabcbbcdabcaaabdabdbcbcacbaadacddaababaccbbbbabaaabbdbbbdcbbcbabcadbaaabcbcabcdbbcbbdabbaaabbcdadbdbabddbddadbabbbbcdcaabbcbbacabbcbcbababbcdbbcdcdcccbadabddacaabbdcbbabaadbdbbdaababbbbaabbbadddcdaccbbdaadaabbbdaacbdaddbbabdcbbaababaabbbbcccaddbbabbabccdbbbcabaaacbbbbbdbcaabbadbcbcdcbabbaabdabdabacbabbacbdabcbcbdabcbaadbadbabbbaabadbbaaaccdcbcbbbdabaacbadbabdbbabbbacdbbcdbddabdbaabaaacabbaabbcddaaabbbbbbbabaabaabbdabaaadbbaaaccaaababcdcbaabaabaaabdddcaaabbababcbbbcbcbaaacbbcbbdbdaacdcbcccbbacabdcbacacacacabbbbdadaddbacaacaabbdbadcccbacccaaaccbcdbbddbdcaddbcbdbabaaababbbabababaaaccbbcdadabdabbbcabccbaacabbbbaaabcbcbdbabbbbaaaaadabbddabadaaaaabbbabbbbbabacbbacbddaadbbdacbaaccccdbdadbcbbdccacaaabababbdbbdbcbcdbbdcdbdddabbadacbdbabcabccbadaaadcadbcdaaabcdbbdaccaaacabadcddcabbcdaaabaaabbcacbbcdbbbaacdbcadccdbcaaaacacacbcdcabacbcbcbacaadaacbdbbcdddadaacabbbbccabdbaadabaaababbbabbaccbabbbccdaccbbbaadabaacbabddbdbcbdbbadbaabadacccaccbcccbababccbaddacdbcbcabbaabaccaaacdbbbbccbababdcccadabaabaacaabdbbddddbbaabdbbbaddbcbabbbaddbbbdbbaaaabdbbcbdbcbaacabdbbbaadacaaccaaababdddcbddbababaaaababbbaaabaabcccbabccbbdcbcabcbbcacccabbcddbbbbacadababbcbcaddbaadcabdccbabdbababcbadabbbdabcbddbddaaabadcddaabbdaaabdaadcdddaacacabdaaacbbabaacbbbbcacadbbadbadbadbbbbaaacbacdbadbdbcbabaacbaccbaabbdbbacabbaabcdbbbdcaccaccbbaabbbdbcbbaabcdbbcbaadccbacbacaaacbdbbacacadcbaababbabddbbccbbaddbdbdacdaaaddbabcaadcbbcbbabcbbadaaabdbbcbbacbaadabdbddbacadccaaddabcbbbbabccbcbaaabbabddbcddacbccacabbbacaabbaababbacabdababbcbcacbaadbbacdadcbbadcbbdbaaccdabadddcabcbbaaabaacbbbbbbabdacbaabadabaddbdcbcdabbaccddbbdcdaaadbaddadacbadaabdbbbdcacccddcadbbdacbcbdaabbaccbaaababbbbaddbbaddcaacaabbbbbccdbbbcacbbbdcddabaccbadcbabbdbabadbaacabaadadbcabadcbdbccbddacabbbbaabbcacdbddbccbbdaaadacabacbacaabaacadbbababacacadabbcabaccbdcbbdddccbabbbbccbbaadabbdbbacababcadbbbbbbaadbcbbadaddbbdaaabcdabcacabdcacbddbdbabbdcbdcdaacdaaadcaaaaaaadcbadaacaaababaabbbbbcbbbbbcdadcbbbbcbadbbaadaabaaadabbadaddaddaabdbbcacbabcddbbdababddbabdabddabdcbacadaabaabccbdababcaaacabbadbbaaacccaacaabacacbacabccabbcadcbdbdabbacdcddaabbabcbacaaccbdaababadabadadbdbacbaaaabbbdcabacdbaaadcbbcdbbdbccbbcdbbadaaadddbbaaddbbbdaaacabbcdacacabacabbaacadabbbacbacddacadaccbadcdacacbdabcbaccadcbbbabadaababadccdacabcbbadabdcadcadaaababbbdbbdbbacdbbddbdacddccaabbaababdbbaabbbabbdbbabdbbabdaaacdbcdcdabaaaabbbaadcbbdddadcadbaabaddbaaaacbbacaaabbbbcacabbacacbbcdbdcabbacabbcdacadbabdbdaabdabbcdbbcadbcbcbadcbbbcabdcaccadaacabbbaaaddaaddabbbbcbbdabbaababcddbbddbbbabdabcaaabaacdadaabbaadabdabbccbcaacbabbacaddabaaacbacdabbabbaccbdacacbddddbaacabbacacdcdbcdbdabaabddbbadbbdaaadbbdabaabbbcbbaaccbacdaaacdcbbbcaadacccdcdabdcaabcacdcbaaaaacbdbaacadbccdbcbbcadbadabaadabadbdaaaababcdcbdcabacaaaacbbbbaabaabdaaccdbabddadbabdabdabbbbcbbbbbcccacabdacccabbbaabbabaadbbbbbcadbdadaaaacadbdcbdabdbcaaaaaababbadababcbbcbacbdbcdaabcdbdbacbaabacaabbdaabdabdabacbadcbaaaabbacbabcbabadbdccacaaabcddbadadabcdbbdbcabccadaabaabcbbadbabaacbababcbdbdaadabbdacabbadbaaadaadbbdaabaaccabcbaccabcbabbbbbabaddaabbbaadbdccaaacdabdcbbadbacdcbbabbdbddacddcdcabbcbabbdbaddcdabcddbaaadcaabdbbaaaaabccbcccacbaabaddbcdcddddbddcaccbbbbcbaadaadbbabdcaddbdbacbdbbaacdccdccbbbdacbbbbbadadaacacbbdabaaadbbaaad",9999,17],"expected":5123602,"hidden":true}
+  ]
+}

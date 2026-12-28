@@ -1,0 +1,82 @@
+{
+  "id": 6,
+  "title": "Zigzag Conversion",
+  "difficulty": "Medium",
+  "description": [
+    "Write the characters of a string `s` into `numRows` rows in a zigzag. The first character goes into the top row, and every following character goes one row further down until the bottom row is reached. Then the characters go up one row at a time until the top row, then down again, and so on.",
+    "Afterwards read the rows from top to bottom, each from left to right, and join them. Return the resulting string. With a single row nothing changes."
+  ],
+  "examples": [
+    {
+      "input": "s = \"SANDBOX\", numRows = 3",
+      "output": "\"SBADONX\"",
+      "explanation": "The rows are `SB`, `ADO` and `NX`: the characters go to rows 1, 2, 3, 2, 1, 2, 3."
+    },
+    {
+      "input": "s = \"CODINGPRACTICE\", numRows = 4",
+      "output": "\"CPCOGRIEDNATIC\"",
+      "explanation": "The rows are `CPC`, `OGRIE`, `DNAT` and `IC`."
+    },
+    {
+      "input": "s = \"Hi\", numRows = 5",
+      "output": "\"Hi\"",
+      "explanation": "Only the first two rows get a character."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 1000`",
+    "`s` consists of English letters, `','` and `'.'`.",
+    "`1 <= numRows <= 1000`"
+  ],
+  "function": "convert",
+  "params": [
+    "s",
+    "numRows"
+  ],
+  "starterCode": "class Solution:\n    def convert(self, s: str, numRows: int) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "You do not need to draw the pattern. It is enough to know the row of each character.",
+    "Collect one string per row and keep the current row and a direction that flips at the top and at the bottom.",
+    "The rows repeat with a period of `2 * numRows - 2`. Take care of `numRows = 1`."
+  ],
+  "solutions": [
+    {
+      "name": "Iteration - I",
+      "time": "O(n)",
+      "space": "O(n) for the output string",
+      "code": "class Solution:\n    def convert(self, s: str, numRows: int) -> str:\n        if numRows == 1:\n            return s\n\n        res = []\n        for r in range(numRows):\n            increment = 2 * (numRows - 1)\n            for i in range(r, len(s), increment):\n                res.append(s[i])\n                if r > 0 and r < numRows - 1 and i + increment - 2 * r < len(s):\n                    res.append(s[i + increment - 2 * r])\n\n        return ''.join(res)\n"
+    },
+    {
+      "name": "Iteration - II",
+      "time": "O(n)",
+      "space": "O(n) for the output string",
+      "code": "class Solution:\n    def convert(self, s: str, numRows: int) -> str:\n        if numRows == 1 or numRows >= len(s):\n            return s\n\n        res = [[] for _ in range(numRows)]\n        row, dir = 0, 1\n        for c in s:\n            res[row].append(c)\n            row += dir\n            if row == 0 or row == (numRows - 1):\n                dir *= -1\n\n        return ''.join([''.join(row) for row in res])\n"
+    }
+  ],
+  "testcases": [
+    {"args":["SANDBOX",3],"expected":"SBADONX","hidden":false},
+    {"args":["CODINGPRACTICE",4],"expected":"CPCOGRIEDNATIC","hidden":false},
+    {"args":["Hi",5],"expected":"Hi","hidden":false},
+    {"args":["A",1],"expected":"A","hidden":true},
+    {"args":["A",1000],"expected":"A","hidden":true},
+    {"args":["AB",1],"expected":"AB","hidden":true},
+    {"args":["AB",2],"expected":"AB","hidden":true},
+    {"args":["ABC",2],"expected":"ACB","hidden":true},
+    {"args":["ABCD",3],"expected":"ABDC","hidden":true},
+    {"args":["ABCDE",4],"expected":"ABCED","hidden":true},
+    {"args":["ABCDE",5],"expected":"ABCDE","hidden":true},
+    {"args":["ABCDEFG",2],"expected":"ACEGBDF","hidden":true},
+    {"args":["a.b,c.d,e",3],"expected":"ace.,.,bd","hidden":true},
+    {"args":["iKZWeqhFWC",10],"expected":"iKZWeqhFWC","hidden":true},
+    {"args":["EPyYngFb.yB",10],"expected":"EPyYngFb.By","hidden":true},
+    {"args":["MWXaSCrUZoLgubbbPIa",10],"expected":"MaWIXPabSbCbruUgZLo","hidden":true},
+    {"args":["yRnBUbHoWCFJowoRoWDsbA.JPglOUs",1],"expected":"yRnBUbHoWCFJowoRoWDsbA.JPglOUs","hidden":true},
+    {"args":["hVvUTGBG.QmtsLFGzLcEpVZzAQlxJSXRVxfCQGgXkH.zxFUbEc",7],"expected":"hsAQEVtLzQCGbcvmFZlfgUUQGVxxXFT.zpJVkxGGLESRHzBcX.","hidden":true},
+    {"args":["tTNLLzPkkGoaXmIJozGwKwDrQJMUayY,VGZiHXJnBdExKJmGAF,wAwaIINYNvDMb",6],"expected":"toKYB,vTGawwy,ndFwNDNkXGDaVJEAAYMLkmzrUGXxGwNbLPIoQMZHKmaIzJJiJI","hidden":true},
+    {"args":["ZoOlJLlfZJZ,qc.RefbCaWWrprhZNlwsekkqHkQrPTsDSuFEhbtyvAYmqgqUGnMB,bobzjcUkCTGRBI.oOZSHCoHPbzRKZuQOBdVtindteettVkAKqiaJcL,nKDk,XTNGcymwgnKRBLmFgQysGFbuNzsbkmuZKYivBnrRg.yJw.RIFXIpeUcfikkInrWvMG.qxvvhspM",13],"expected":"ZphkOnsJqorrEbUCQB,KyGyw.xOWhFtcTudLDQF..GvlWZuyjGZVckgbgRMvJaNSvzRKtJ,FuRIvhLClDAbBRiaXmNrFWslbwsYoIzniTLznXrpffsTmb.bdqNBsBInMZeePq,oPtKGRbvpIJRkrgBOHeAcKkiekZ.kQqMZoekynmYUk,cqkUnSCtVmguKciqHGHtwZf","hidden":true},
+    {"args":["XTFiLJXgucAeyYj.ivhNLYyeKJoKfrxsKIhDrgYc,saNQafAh,YcmpYLAkhCkRpkVgByZI,sJqTEugnPucbaYsUMuCzuzeeuMDhqnYNXISEQwqlIntmpxf,rfWCfPKPvoytculuYLtpvgINLZMfpobZpzerJeUebOasWYwFEjgGXYueGQllXjj,utgTG.MsinjIUcXu,NZRJ.VSnltBIkdTQpqXeRCZBJqICIDaz.vkqFbYPAKbdSwLiLiiq.rzKzlNfoFalHuGPCROUopuFREoTAvJNUPrPodeWGPxkGXYnttStJxkSSVDMfhMGKyljqBnKUWYdFRzTOwyGkIUcHfZqOgrVfiXN.QRSfCpyZBzkuCiNFnhBMIAhQsrpyVJamHCLbbOMp.qnlsjImrtLWq.RCYZkIwFAhXnKynsZgZbhKVaIsRWUPieGxKZtBGRwWHuahCTCwtIzvYURKFhPyynJarOMUV.UGmDM.HAVTtSkCNQHmxHaRyLBzvNLUSVeFVpOPsObAUOjOXzYrlXe,XMawqZTARItjD.qFkDGcrGgVLBeweQCbkGTkSfzOSrMtnHnpvreeS.HQxDGJVdktPVT,JrwNVozJzlEYqNvToqNTpQbNzuBWpYrmeOUkLCLUjMqDHkiXiTCxtWzphTnTRtegozuFglcdZMbWnRcFTH,UNCvQ.rhNSlgozoFCyWkop,sDJLynCTqvFLhnfcaZaEuyLsmzk,WPjYbayjQIdKyqifDP.tacIdH.icrXhBfmbFOiVrR,mQCyvOrqPOppdLYLlwBMSJOHdwJAImTIBQeTrVNUWeqlgjdnBcdOf,GEGxguciIcCQizWTCbVHrfqZuftcydUquViqYyZhRtgB.pGJnvvGYzLEgiP,CHJU.LSHIb.sVkmxyHugAwiKect,ZPIuAtuwruVVHGaHhjuUuYuKeCrEDxVy,fLZdidHFKqYpSKVvxZPxztDMvIGkbjqRoKihlXAUNdZgIRrT",2],"expected":"XFLXuAyjihLyKofxKhrY,aQfhYmYAhkpVBZ,JTunubYUuzzeMhnNIEwlnmx,fCPPotuuLpgNZfoZzreeOsYFjGYeQlj,tT.snIcuNR.SlBkTpXRZJIIa.kFYAbSLLi.zzNoaHGCOouRoAJUroeGxGYtSJkSDfMKlqnUYFzOykUHZOrfX.RfpZzuiFhMAQryJmCbOpqljmtW.CZIFhnysgbKasWPexZBRWuhTwIvUKhynaOU.GD.ATSCQmHRLzNUVFpPOAOOzrX,MwZAIj.FDcGVBwQbGkfOrtHpre.QDJdtV,rNoJlYNTqTQNuWYmOkCUMDkXTxWpTTtgzFldMWRFHUCQrNlooCWo,DLnTvLncZEysz,PYajIKqfPtcd.cXBmFir,QyOqOpLLwMJHwAmIQTVUeljncO,ExuicQzTbHfZfcdqVqyhtBpJvGzEi,HULHbskxHgwKc,PutwuVGHjUYKCExyfZiHKYSVxPzDvGbqoilANZIrTiJgceY.vNYeJKrsIDgcsNaA,cpLkCRkgyIsqEgPcasMCueuDqYXSQqItpfrWfKvyclYtvILMpbpeJUbaWwEgXuGlXjugGMijUX,ZJVntIdQqeCBqCDzvqbPKdwiiqrKlfFluPRUpFETvNPPdWPkXnttxSVMhGyjBKWdRTwGIcfqgViNQSCyBkCNnBIhspVaHLbM.nsIrLqRYkwAXKnZZhVIRUiGKtGwHaCCtzYRFPyJrMVUmMHVtkNHxayBvLSeVOsbUjXYleXaqTRtDqkGrgLeeCkTSzSMnnveSHxGVkPTJwVzzEqvoNpbzBpreULLjqHiiCtzhnReougcZbncT,Nv.hSgzFykpsJyCqFhfaauLmkWjbyQdyiD.aIHirhfbOVRmCvrPpdYlBSOdJITBerNWqgdBdfGGgcICiWCVrqutyUuiYZRg.GnvYLgPCJ.SI.VmyuAietZIAurVHahuuuerDV,LddFqpKvZxtMIkjRKhXUdgRT","hidden":true},
+    {"args":["gnqeOKHPfeYnP.lGBbLxFTZsomMFpBCRxImZEUe,.qAmaVIXyGFezNGYLLBcwDamtSSPaIh,tGVuXIPKJsHAI,HAMOLtCtiGCLiJXkqOaBVQKcxAzsQWQbffayrDrYYxOVEXvyDZhEwjAjbl,qxiLYsAqGsVASrBvXFnT.FzTBfeinjoUbgqjEXgzPUl.afBNdJnIBwdPgVJRA.QVhqRrlEZYTdYnRPfyhQCsRGFzhMEgjyNSmkHqAVIsFOZInYWNvFgaWUQwTrdIOCtW.goGrrTpAjiqmAJOMdI.MGjArrEStrFnFxMEpvlMWlVLSCIjdGuHSiPWZnuNFEvhiiSqofOI.SdKlRhoKmGKQtBuaXb,t,NofVorROvrMUHybhvwihqXjRKcwefUgtuprHdxbfizxUOSpgRvraGuhwZYPU.iMrzfRKNUHEKAIztoOtJidMGhlpnBrIbqIrHqEizTgVxePIxIJZUGRLbNtCRijeLjR,nE.ZXvxskjYy.CzhMjrsQRZOMaIa,PiyVJgDbXBMRBrxAzMDdgEXcPTSaZc.hLiHGWwJrYKPwZE,SpZNpgJwkhXcTuBUwqQOXdNBAywsW,vCZSpONHjdvRhGlIPOFvWThLbEnyO.lzTogpvvQpYRDVExFPXQUmBCzIhKFr.ijayAgZbPelDXyQGZ,sjjH,gqbDzZOTVYoISzaIZpBkQlvQpeXIJklyLbGnBpYcHUmSGSNPIepzXDhKPdyfJgP,EcHpXabtDrUAkMiJT,uXIOCGZAJkSzSyZmF,rxjqKrlXUNfUxvjqqqwyrKDajiqomeZLINmIBTpKiJDzTmfOejYQdbVzyARiLMiRIIepyismQUzwV.lotTjwFIsfG,tnTDbsZZNLgNxWCqNdd.YukZiO,ghBOLpVnGGzhTn,yQHi,TLqUaThZmWKyQEINorcOkQQJGoArXQAzrFgQ..ilJbDWcFnz,UI,vpgeRVcB.CmlMGmGyHxmoxQLWX",77],"expected":"gqnBHAznAGFFnrNjUkGhqssrxpIOdrMGTeYVtMlbpvDinnOLASEhqSRtJV,KiSEpGIZhbTpyHxrrvMrCGa,LQPqBrldHvlXuOHf,vAMiq,IpXBielXjWJEWPHIh,YbFGltisOcOgTnjnMVOzwFEC,LPAT.LoTyv,GOq.j.IStgAWPZiUlwFdCzVBTgAZaGEzMIIxNhJJkTBhTOjAedLfkuhbZBJdKPXbySYZLDfAGEIOEdz.mxyemuHxQnPSdWFviqHUIqyKydKTXniSNJwOhZNyZEjjiKZU.DmqQsVoAPRUBlXFCEoOUpWfGuzz,WImxbTZzRTTprxNMYgrnrLcoexNoFYqruMbXgIjgrprjGNiNhpPqLcBDEoF.tkvNKNOCrXgEUCwvSrZkRyg.vPRJQGlZQxazWhYigpSXsQIfPtiZjpYmUbJmfUCiweNRUNDGZblOShLZDHfToEQ.IqujpVcUnAUWadoGRSEYxtreQfrfa,,xpv,X,sBTOrnEFBjGQ.zNwIvEZPnqfAqAdQ.R.wXGqszAxJUSgZPQbqIrmcnWdpXKULwFFaKIaKSvYmyywgVQBglOxrBlrjQIVwFRUsJCkKT.XBdvhxkwzJDt.yaPNozjWIIaoiGOgWKiYGhXjllFqVYmfyHKei.JekJnGb.iFpqVbzXRIKxCLrQowDNJAZQdzh.vmzWGi.OtHh.ileUcYLQFBrMcjQZQFLCVsupjZakLmnLGhIaurayBIszBiqVXtsSApNi,ctRAbgQTgZmyUwCrq,URPZIIpIDtlHtfZcbaBe,aLEk,eOXPzTIvmOZmNwMEeSpIptMYSocaglIKRgSATNfKIdDoiieXSHdyVRaDXYJMRWP,Yjoj,MyVDLVLaIngrXPzQTzicQIARERqiAGOTRBxhHPMOhyxZZmA.o,sfhviVr,zfyCmtJyzrwJBsDOzmxGKhFMvgRjbeVlHVPQGUhDMjqjbMyuICRHbbBHgYdGGXsyX,Qm","hidden":true},
+    {"args":["evdDc.NljsEcLGe.KzfzYG.KPtzrwEdJEbBtLVuYjMLJreMYYXxAzHYbKLhcKHagvvxWJcOxLeFOfICvGZIakuxnjLjLgzuGA,xvqMxcTeXOp,YqWzJsKYNfeTkrAfisJUPqpngrUEdVGtYZn,IeJuvsHicC,xZVcbuAVkJcTLSQOHBlmohLiLGhUrDmYdxDvNUwoOaaFckqJcaoWfH,lcHmnCspFGxuzPemMlmRNtLBNExbFbgQOKQNB,TLvvePAmSGZF..MKQJGEMRVKXCMEk.rR,HtKWZzMIqqtaMWcYDDwoGCnSEvSOjyBdPhwYaqWIVdtyauvtLY,dnTfvhQ,PeiXSsAMvobPSSlWXWGVKPxtsyAHDZemAoMcNpOopTzynNjUtVUxaTTRtCFkRjbxBJvZGFuMhLPsZJQrBa.tWfOFhGoMVPVqBxYodgMGGGkisdenaRdBUTbedacIvvYbNaJnEmrsLJHqolnzdpJSCcvuAhbKlGOfWlnoltZgdYuUje.CjocVswdLfCmYoQlhdmdVUhfYZVosTqHBpUcUqWmuwwDWQNyRyfBp..FvlMPhpeXZBrItvW.xADxwuzEGbxitktKiJTUjkDPOjikf,NqpwPukrEteBjJwCgjRueRlEIccUmPwVxGwYGOZQxvPhlycrNTZndp.tuKzpxXdosSKamgioxGrjkoetKGGIMIYBCLGElGwmBZernoWjiXnbkFxldYxfNpRSnfCPPmMvkKS..QTbnuEJcdxFJwiFeGuQVKQtMuYKfEvAeqeQPubluouq.,qtFAaskOsdhBBNnrwXPUKFKsMqRlujwgzwHVKSmzCj.ESpcUOpfVecHGEKESuHYkKTFzayJUJ.VCkLLxd.Ux,wCpSPQItfCWwmkiC.cxKvZlKFEaKoNdCPkGnzDhuqikvilZVNHtoJTBDDGJtkHNGtL.YnsRjRa,vhByTPGVlNCC,ICx.ndfUggIyiCzlECHLcLmLCFysw",998],"expected":"evdDc.NljsEcLGe.KzfzYG.KPtzrwEdJEbBtLVuYjMLJreMYYXxAzHYbKLhcKHagvvxWJcOxLeFOfICvGZIakuxnjLjLgzuGA,xvqMxcTeXOp,YqWzJsKYNfeTkrAfisJUPqpngrUEdVGtYZn,IeJuvsHicC,xZVcbuAVkJcTLSQOHBlmohLiLGhUrDmYdxDvNUwoOaaFckqJcaoWfH,lcHmnCspFGxuzPemMlmRNtLBNExbFbgQOKQNB,TLvvePAmSGZF..MKQJGEMRVKXCMEk.rR,HtKWZzMIqqtaMWcYDDwoGCnSEvSOjyBdPhwYaqWIVdtyauvtLY,dnTfvhQ,PeiXSsAMvobPSSlWXWGVKPxtsyAHDZemAoMcNpOopTzynNjUtVUxaTTRtCFkRjbxBJvZGFuMhLPsZJQrBa.tWfOFhGoMVPVqBxYodgMGGGkisdenaRdBUTbedacIvvYbNaJnEmrsLJHqolnzdpJSCcvuAhbKlGOfWlnoltZgdYuUje.CjocVswdLfCmYoQlhdmdVUhfYZVosTqHBpUcUqWmuwwDWQNyRyfBp..FvlMPhpeXZBrItvW.xADxwuzEGbxitktKiJTUjkDPOjikf,NqpwPukrEteBjJwCgjRueRlEIccUmPwVxGwYGOZQxvPhlycrNTZndp.tuKzpxXdosSKamgioxGrjkoetKGGIMIYBCLGElGwmBZernoWjiXnbkFxldYxfNpRSnfCPPmMvkKS..QTbnuEJcdxFJwiFeGuQVKQtMuYKfEvAeqeQPubluouq.,qtFAaskOsdhBBNnrwXPUKFKsMqRlujwgzwHVKSmzCj.ESpcUOpfVecHGEKESuHYkKTFzayJUJ.VCkLLxd.Ux,wCpSPQItfCWwmkiC.cxKvZlKFEaKoNdCPkGnzDhuqikvilZVNHtoJTBDDGJtkHNGtL.YnsRjRa,vhByTPGVlNCC,ICx.ndfUggIyiCzlECHLcLmLCFyws","hidden":true}
+  ]
+}

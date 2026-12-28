@@ -1,0 +1,84 @@
+{
+  "id": 2044,
+  "title": "Count Number of Maximum Bitwise-OR Subsets",
+  "difficulty": "Medium",
+  "description": [
+    "The bitwise OR of a set of numbers combines all of them with the operator `|`. For the integer array `nums`, find the largest bitwise OR that any subset of its elements can have, and return **how many** non-empty subsets reach it.",
+    "Subsets are chosen by index, so two subsets are different if they use different positions, even if the values are equal."
+  ],
+  "examples": [
+    {
+      "input": "nums = [1,2]",
+      "output": "1",
+      "explanation": "The largest OR is `3`, and only both numbers together reach it."
+    },
+    {
+      "input": "nums = [4,4]",
+      "output": "3",
+      "explanation": "Each `4` alone and both together have OR `4`."
+    },
+    {
+      "input": "nums = [5,2,3]",
+      "output": "3",
+      "explanation": "The largest OR is `7`. The subsets `[5,2]`, `[5,3]` and `[5,2,3]` reach it, while `[2,3]` only gives `3`."
+    }
+  ],
+  "constraints": [
+    "`1 <= nums.length <= 16`",
+    "`1 <= nums[i] <= 10^5`"
+  ],
+  "function": "countMaxOrSubsets",
+  "params": [
+    "nums"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def countMaxOrSubsets(self, nums: List[int]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Can adding a number to a subset ever make its OR smaller?",
+    "The largest OR is therefore the OR of the whole array, which you can compute first.",
+    "Go through all subsets by taking or leaving each element while carrying the current OR, and count those that end at the maximum."
+  ],
+  "solutions": [
+    {
+      "name": "Backtracking",
+      "time": "O(2^n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def countMaxOrSubsets(self, nums: List[int]) -> int:\n        max_or = 0\n        for num in nums:\n            max_or |= num\n\n        def dfs(i: int, cur_or: int) -> int:\n            if i == len(nums):\n                return 1 if cur_or == max_or else 0\n            return dfs(i + 1, cur_or) + dfs(i + 1, cur_or | nums[i])\n\n        return dfs(0, 0)\n"
+    },
+    {
+      "name": "Backtracking with Pruning",
+      "time": "O(2^n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def countMaxOrSubsets(self, nums: List[int]) -> int:\n        n = len(nums)\n        suffix_or = [0] * (n + 1)\n        for i in range(n - 1, -1, -1):\n            suffix_or[i] = nums[i] | suffix_or[i + 1]\n        max_or = suffix_or[0]\n\n        def dfs(i: int, cur_or: int) -> int:\n            if cur_or == max_or:\n                return 1 << (n - i)\n            if i == n or (cur_or | suffix_or[i]) != max_or:\n                return 0\n            return dfs(i + 1, cur_or) + dfs(i + 1, cur_or | nums[i])\n\n        return dfs(0, 0)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n * M)",
+      "space": "O(M)",
+      "code": "class Solution:\n    def countMaxOrSubsets(self, nums: List[int]) -> int:\n        max_or = 0\n        for num in nums:\n            max_or |= num\n\n        dp = [0] * (max_or + 1)\n        dp[0] = 1\n        cur_max = 0\n\n        for num in nums:\n            for v in range(cur_max, -1, -1):\n                if dp[v]:\n                    dp[v | num] += dp[v]\n            cur_max |= num\n\n        return dp[max_or]\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[1,2]],"expected":1,"hidden":false},
+    {"args":[[4,4]],"expected":3,"hidden":false},
+    {"args":[[5,2,3]],"expected":3,"hidden":false},
+    {"args":[[1]],"expected":1,"hidden":true},
+    {"args":[[100000]],"expected":1,"hidden":true},
+    {"args":[[3,1]],"expected":2,"hidden":true},
+    {"args":[[2,2,2]],"expected":7,"hidden":true},
+    {"args":[[3,2,1,5]],"expected":6,"hidden":true},
+    {"args":[[1,2,4,8,16]],"expected":1,"hidden":true},
+    {"args":[[7,1,2,4]],"expected":9,"hidden":true},
+    {"args":[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]],"expected":65535,"hidden":true},
+    {"args":[[1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768]],"expected":1,"hidden":true},
+    {"args":[[65535,1,2,3]],"expected":8,"hidden":true},
+    {"args":[[8,8,4,4,2,2]],"expected":27,"hidden":true},
+    {"args":[[1,5,12,13,3,8]],"expected":26,"hidden":true},
+    {"args":[[24,7,30,39,32,39,2,33,28]],"expected":398,"hidden":true},
+    {"args":[[74,48,80,71,97,56,51,23,8,14,16,49]],"expected":3079,"hidden":true},
+    {"args":[[158,99,165,525,855,508,132,791,397,612,519,279,589,187]],"expected":14416,"hidden":true},
+    {"args":[[13,3,2,19,2,6,2,6,10,9,3,17,20,4,19,2]],"expected":52271,"hidden":true},
+    {"args":[[49,235,170,170,271,225,86,65,42,164,26,138,189,96,37,283]],"expected":45381,"hidden":true},
+    {"args":[[86856,14851,38930,64872,95496,47392,93740,56885,5419,62006,54385,78888,10964,46940,16667,84537]],"expected":29882,"hidden":true}
+  ]
+}

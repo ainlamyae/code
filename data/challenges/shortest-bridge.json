@@ -1,0 +1,91 @@
+{
+  "id": 934,
+  "title": "Shortest Bridge",
+  "difficulty": "Medium",
+  "description": [
+    "You are given an `n x n` grid of `0`s (water) and `1`s (land). An island is a group of land cells joined through their sides (up, down, left, right) that cannot be extended. The grid holds **exactly two** islands.",
+    "You may turn water cells into land in order to join the two islands into one. Return the **smallest number** of cells that have to be turned. Cells that touch only at a corner are not connected."
+  ],
+  "examples": [
+    {
+      "input": "grid = [[0,1],[1,0]]",
+      "output": "1",
+      "explanation": "The two cells meet only at a corner. Filling either water cell joins them."
+    },
+    {
+      "input": "grid = [[1,0,0],[0,0,0],[0,0,1]]",
+      "output": "3",
+      "explanation": "Any path of side steps between the two corners crosses three water cells."
+    },
+    {
+      "input": "grid = [[1,1,1,1,1],[1,0,0,0,1],[1,0,1,0,1],[1,0,0,0,1],[1,1,1,1,1]]",
+      "output": "1",
+      "explanation": "The cell in the centre is one water cell away from the ring in every direction."
+    }
+  ],
+  "constraints": [
+    "`n == grid.length == grid[i].length`",
+    "`2 <= n <= 100`",
+    "`grid[i][j]` is `0` or `1`.",
+    "There are exactly two islands."
+  ],
+  "function": "shortestBridge",
+  "params": [
+    "grid"
+  ],
+  "starterCode": "class Solution:\n    def shortestBridge(self, grid: list[list[int]]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The answer is the smallest number of water cells on a path from one island to the other.",
+    "First collect all cells of one of the islands with a flood fill.",
+    "Then run a breadth first search that starts from all these cells at once and widens the island ring by ring until it touches land it has not seen."
+  ],
+  "solutions": [
+    {
+      "name": "Depth First Search + Breadth First Search - I",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def shortestBridge(self, grid: List[List[int]]) -> int:\n        N = len(grid)\n        direct = [[0, 1], [0, -1], [1, 0], [-1, 0]]\n\n        def invalid(r, c):\n            return r < 0 or c < 0 or r == N or c == N\n\n        visit = set()\n\n        def dfs(r, c):\n            if invalid(r, c) or not grid[r][c] or (r, c) in visit:\n                return\n            visit.add((r, c))\n            for dr, dc in direct:\n                dfs(r + dr, c + dc)\n\n        def bfs():\n            res, q = 0, deque(visit)\n            while q:\n                for _ in range(len(q)):\n                    r, c = q.popleft()\n                    for dr, dc in direct:\n                        curR, curC = r + dr, c + dc\n                        if invalid(curR, curC) or (curR, curC) in visit:\n                            continue\n                        if grid[curR][curC]:\n                            return res\n                        q.append((curR, curC))\n                        visit.add((curR, curC))\n                res += 1\n\n        for r in range(N):\n            for c in range(N):\n                if grid[r][c]:\n                    dfs(r, c)\n                    return bfs()\n"
+    },
+    {
+      "name": "Depth First Search + Breadth First Search - II",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def shortestBridge(self, grid: list[list[int]]) -> int:\n        N, direct = len(grid), [(0, 1), (0, -1), (1, 0), (-1, 0)]\n\n        def dfs(r, c):\n            if 0 <= r < N and 0 <= c < N and grid[r][c] == 1:\n                grid[r][c] = 2\n                q.append((r, c))\n                for dr, dc in direct:\n                    dfs(r + dr, c + dc)\n\n        q = deque()\n        for r in range(N):\n            for c in range(N):\n                if grid[r][c]:\n                    dfs(r, c)\n                    break\n            if q: break\n\n        res = 0\n        while q:\n            for _ in range(len(q)):\n                r, c = q.popleft()\n                for dr, dc in direct:\n                    nr, nc = r + dr, c + dc\n                    if 0 <= nr < N and 0 <= nc < N:\n                        if grid[nr][nc] == 1:\n                            return res\n                        if grid[nr][nc] == 0:\n                            grid[nr][nc] = 2\n                            q.append((nr, nc))\n            res += 1\n"
+    },
+    {
+      "name": "Breadth First Search",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def shortestBridge(self, grid: list[list[int]]) -> int:\n        N, direct = len(grid), [(0, 1), (0, -1), (1, 0), (-1, 0)]\n        q2 = deque()\n\n        found = False\n        for r in range(N):\n            if found: break\n            for c in range(N):\n                if grid[r][c] == 1:\n                    q1 = deque([(r, c)])\n                    grid[r][c] = 2\n                    while q1:\n                        x, y = q1.popleft()\n                        q2.append((x, y))\n                        for dx, dy in direct:\n                            nx, ny = x + dx, y + dy\n                            if 0 <= nx < N and 0 <= ny < N and grid[nx][ny] == 1:\n                                grid[nx][ny] = 2\n                                q1.append((nx, ny))\n                    found = True\n                    break\n\n        res = 0\n        while q2:\n            for _ in range(len(q2)):\n                x, y = q2.popleft()\n                for dx, dy in direct:\n                    nx, ny = x + dx, y + dy\n                    if 0 <= nx < N and 0 <= ny < N:\n                        if grid[nx][ny] == 1:\n                            return res\n                        if grid[nx][ny] == 0:\n                            grid[nx][ny] = 2\n                            q2.append((nx, ny))\n            res += 1\n\n        return res\n"
+    },
+    {
+      "name": "Disjoint Set Union + Breadth First Search",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class DSU:\n    def __init__(self, n):\n        self.parent = list(range(n))\n        self.rank = [1] * n\n\n    def find(self, node):\n        cur = node\n        while cur != self.parent[cur]:\n            self.parent[cur] = self.parent[self.parent[cur]]\n            cur = self.parent[cur]\n        return cur\n\n    def union(self, u, v):\n        pu, pv = self.find(u), self.find(v)\n        if pu == pv:\n            return False\n        if self.rank[pv] > self.rank[pu]:\n            pu, pv = pv, pu\n        self.parent[pv] = pu\n        self.rank[pu] += self.rank[pv]\n        return True\n\nclass Solution:\n    def shortestBridge(self, grid: list[list[int]]) -> int:\n        n, direct = len(grid), [(0, 1), (0, -1), (1, 0), (-1, 0)]\n        dsu = DSU(n * n + 1)\n\n        def idx(r, c):\n            return r * n + c + 1\n\n        for r in range(n):\n            for c in range(n):\n                if grid[r][c] == 1:\n                    first_island = dsu.find(idx(r, c))\n                    if c + 1 < n and grid[r][c + 1] == 1:\n                        dsu.union(idx(r, c), idx(r, c + 1))\n                    if r + 1 < n and grid[r + 1][c] == 1:\n                        dsu.union(idx(r, c), idx(r + 1, c))\n\n        q = deque()\n        for r in range(n):\n            for c in range(n):\n                if grid[r][c] == 1:\n                    if dsu.find(idx(r, c)) != first_island:\n                        continue\n                    for dx, dy in direct:\n                        nr, nc = r + dx, c + dy\n                        if 0 <= nr < n and 0 <= nc < n and grid[nr][nc] == 0:\n                            q.append((r,c))\n                            break\n\n        res = 0\n        while q:\n            for _ in range(len(q)):\n                r, c = q.popleft()\n                for dx, dy in direct:\n                    nr, nc = r + dx, c + dy\n                    if 0 <= nr < n and 0 <= nc < n:\n                        if grid[nr][nc] == 1 and dsu.union(idx(r, c), idx(nr, nc)):\n                            return res\n                        if grid[nr][nc] == 0:\n                            grid[nr][nc] = 1\n                            dsu.union(idx(r, c), idx(nr, nc))\n                            q.append((nr, nc))\n            res += 1\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[[0,1],[1,0]]],"expected":1,"hidden":false},
+    {"args":[[[1,0,0],[0,0,0],[0,0,1]]],"expected":3,"hidden":false},
+    {"args":[[[1,1,1,1,1],[1,0,0,0,1],[1,0,1,0,1],[1,0,0,0,1],[1,1,1,1,1]]],"expected":1,"hidden":false},
+    {"args":[[[1,0],[0,1]]],"expected":1,"hidden":true},
+    {"args":[[[1,0,1],[1,0,1],[1,0,1]]],"expected":1,"hidden":true},
+    {"args":[[[0,1,0],[0,0,0],[0,0,1]]],"expected":2,"hidden":true},
+    {"args":[[[1,1,0,0],[1,0,0,0],[0,0,0,1],[0,0,1,1]]],"expected":3,"hidden":true},
+    {"args":[[[1,0,0,0,1],[1,0,0,0,1],[1,0,0,0,0],[1,0,0,0,0],[1,1,1,0,0]]],"expected":3,"hidden":true},
+    {"args":[[[0,0,0,0],[1,1,0,0],[1,0,1,1],[0,0,0,1]]],"expected":1,"hidden":true},
+    {"args":[[[0,0,0,0,0],[1,1,0,0,0],[0,0,0,0,0],[0,1,1,1,0],[0,1,0,0,0]]],"expected":1,"hidden":true},
+    {"args":[[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,1],[0,0,0,0,0],[1,0,0,0,0]]],"expected":5,"hidden":true},
+    {"args":[[[1,1,0,0,0,0],[1,1,0,0,0,1],[1,0,1,1,1,1],[1,1,0,0,1,1],[1,0,0,0,0,1],[0,0,0,0,0,0]]],"expected":1,"hidden":true},
+    {"args":[[[0,0,0,0,0,0,1,0],[0,0,0,0,0,1,1,1],[0,0,0,0,0,0,0,1],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0],[0,0,0,0,0,0,1,0],[0,0,0,0,0,1,1,1]]],"expected":3,"hidden":true},
+    {"args":[[[0,1,1,1,1,1,1,0],[0,1,1,1,1,1,1,0],[0,0,0,1,1,1,1,1],[0,0,0,0,0,1,1,0],[0,0,0,0,0,1,0,0],[0,0,0,0,0,0,1,1],[0,0,0,0,0,0,0,1],[0,0,0,0,0,0,0,0]]],"expected":1,"hidden":true},
+    {"args":[[[0,0,0,0,0,0,0,0,0,0],[0,0,0,0,1,1,1,1,1,1],[0,0,0,0,1,0,1,1,0,0],[0,0,0,0,0,0,0,1,0,0],[0,0,0,0,1,1,0,0,0,0],[0,0,0,0,1,1,1,0,0,0],[0,0,0,0,1,1,0,0,0,0],[0,0,0,0,1,1,0,0,0,0],[0,0,0,0,1,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0]]],"expected":1,"hidden":true},
+    {"args":[[[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,1,0,0,0],[0,0,0,0,0,0,0,0,1,1,0,0],[0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,1,1,1,0,0]]],"expected":1,"hidden":true},
+    {"args":[[[0,0,1,1,1,1,1,1,1,1,1,0,0,0,0],[0,0,1,1,1,1,1,1,1,1,1,0,0,0,0],[0,0,0,0,0,1,0,1,1,1,1,1,0,0,0],[0,0,0,0,0,0,0,1,1,1,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,1,1,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,0,0,1,1,1,1],[0,0,0,0,0,0,0,0,0,1,1,1,0,1,1],[0,0,0,0,0,0,0,0,0,0,0,1,1,1,1],[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,0,0,1,0,1,0,1,1],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]],"expected":1,"hidden":true},
+    {"args":[[[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]]],"expected":1,"hidden":true},
+    {"args":[[[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1]]],"expected":47,"hidden":true},
+    {"args":[[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]]],"expected":9,"hidden":true}
+  ]
+}

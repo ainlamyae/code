@@ -1,0 +1,100 @@
+{
+  "id": 273,
+  "title": "Integer to English Words",
+  "difficulty": "Hard",
+  "description": [
+    "Write a non-negative integer `num` in English words and return the text.",
+    "- Every word starts with a capital letter, and words are separated by exactly one space, with none at the beginning or the end.\n- Use neither `and` nor commas nor hyphens: `145` is `\"One Hundred Forty Five\"`.\n- The words for large numbers are `Hundred`, `Thousand`, `Million` and `Billion`. Groups that are zero are left out.\n- `0` is `\"Zero\"`.",
+    "Take care of the spelling, for example `Forty`, `Fourteen`, `Ninety`, `Eighteen` and `Twelve`."
+  ],
+  "examples": [
+    {
+      "input": "num = 40018",
+      "output": "\"Forty Thousand Eighteen\"",
+      "explanation": "The group of thousands is `40`, and the rest is `18`."
+    },
+    {
+      "input": "num = 7000305",
+      "output": "\"Seven Million Three Hundred Five\"",
+      "explanation": "The group of thousands is `000` and is not mentioned."
+    },
+    {
+      "input": "num = 0",
+      "output": "\"Zero\"",
+      "explanation": "Only the number zero itself uses this word."
+    }
+  ],
+  "constraints": [
+    "`0 <= num <= 2^31 - 1`"
+  ],
+  "function": "numberToWords",
+  "params": [
+    "num"
+  ],
+  "starterCode": "class Solution:\n    def numberToWords(self, num: int) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Split the number into groups of three digits. What do `405` and `405000` have in common?",
+    "Write a helper that spells a number below `1000`. The numbers below `20` have words of their own.",
+    "Join the words of all non-zero groups with their scale word. Collecting the words in a list avoids double spaces."
+  ],
+  "solutions": [
+    {
+      "name": "Recursion (Divide and Conquer)",
+      "time": "O(log10 n)",
+      "space": "O(log10 n)",
+      "code": "class Solution:\n    def numberToWords(self, num: int) -> str:\n        if num == 0:\n            return \"Zero\"\n\n        below_twenty = [\n            \"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\",\n            \"Eight\", \"Nine\", \"Ten\", \"Eleven\", \"Twelve\", \"Thirteen\",\n            \"Fourteen\", \"Fifteen\", \"Sixteen\", \"Seventeen\", \"Eighteen\", \"Nineteen\",\n        ]\n        tens = [\n            \"\", \"\", \"Twenty\", \"Thirty\", \"Forty\",\n            \"Fifty\", \"Sixty\", \"Seventy\", \"Eighty\", \"Ninety\",\n        ]\n\n        def convert(n: int) -> str:\n            if n < 20:\n                return below_twenty[n]\n            if n < 100:\n                rem = n % 10\n                return tens[n // 10] + (\" \" + below_twenty[rem] if rem else \"\")\n            if n < 1000:\n                rem = n % 100\n                return below_twenty[n // 100] + \" Hundred\" + (\" \" + convert(rem) if rem else \"\")\n            if n < 1_000_000:\n                rem = n % 1000\n                return convert(n // 1000) + \" Thousand\" + (\" \" + convert(rem) if rem else \"\")\n            if n < 1_000_000_000:\n                rem = n % 1_000_000\n                return convert(n // 1_000_000) + \" Million\" + (\" \" + convert(rem) if rem else \"\")\n            rem = n % 1_000_000_000\n            return convert(n // 1_000_000_000) + \" Billion\" + (\" \" + convert(rem) if rem else \"\")\n\n        return convert(num)\n"
+    },
+    {
+      "name": "Iterative Grouping by Thousands",
+      "time": "O(log10 n)",
+      "space": "O(log10 n)",
+      "code": "class Solution:\n    def numberToWords(self, num: int) -> str:\n        if num == 0:\n            return \"Zero\"\n\n        below_twenty = [\n            \"\", \"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\",\n            \"Eight\", \"Nine\", \"Ten\", \"Eleven\", \"Twelve\", \"Thirteen\",\n            \"Fourteen\", \"Fifteen\", \"Sixteen\", \"Seventeen\", \"Eighteen\", \"Nineteen\",\n        ]\n        tens = [\n            \"\", \"\", \"Twenty\", \"Thirty\", \"Forty\",\n            \"Fifty\", \"Sixty\", \"Seventy\", \"Eighty\", \"Ninety\",\n        ]\n        scales = [\"Billion\", \"Million\", \"Thousand\", \"\"]\n        divisors = [1_000_000_000, 1_000_000, 1_000, 1]\n\n        words = []\n        for divisor, scale in zip(divisors, scales):\n            chunk, num = divmod(num, divisor)\n            if chunk == 0:\n                continue\n            if chunk >= 100:\n                words.append(below_twenty[chunk // 100])\n                words.append(\"Hundred\")\n                chunk %= 100\n            if chunk >= 20:\n                words.append(tens[chunk // 10])\n                chunk %= 10\n            if chunk > 0:\n                words.append(below_twenty[chunk])\n            if scale:\n                words.append(scale)\n\n        return \" \".join(words)\n"
+    }
+  ],
+  "testcases": [
+    {"args":[40018],"expected":"Forty Thousand Eighteen","hidden":false},
+    {"args":[7000305],"expected":"Seven Million Three Hundred Five","hidden":false},
+    {"args":[0],"expected":"Zero","hidden":false},
+    {"args":[1],"expected":"One","hidden":true},
+    {"args":[5],"expected":"Five","hidden":true},
+    {"args":[9],"expected":"Nine","hidden":true},
+    {"args":[10],"expected":"Ten","hidden":true},
+    {"args":[11],"expected":"Eleven","hidden":true},
+    {"args":[12],"expected":"Twelve","hidden":true},
+    {"args":[13],"expected":"Thirteen","hidden":true},
+    {"args":[14],"expected":"Fourteen","hidden":true},
+    {"args":[15],"expected":"Fifteen","hidden":true},
+    {"args":[17],"expected":"Seventeen","hidden":true},
+    {"args":[19],"expected":"Nineteen","hidden":true},
+    {"args":[20],"expected":"Twenty","hidden":true},
+    {"args":[21],"expected":"Twenty One","hidden":true},
+    {"args":[30],"expected":"Thirty","hidden":true},
+    {"args":[44],"expected":"Forty Four","hidden":true},
+    {"args":[58],"expected":"Fifty Eight","hidden":true},
+    {"args":[69],"expected":"Sixty Nine","hidden":true},
+    {"args":[76],"expected":"Seventy Six","hidden":true},
+    {"args":[83],"expected":"Eighty Three","hidden":true},
+    {"args":[90],"expected":"Ninety","hidden":true},
+    {"args":[99],"expected":"Ninety Nine","hidden":true},
+    {"args":[100],"expected":"One Hundred","hidden":true},
+    {"args":[101],"expected":"One Hundred One","hidden":true},
+    {"args":[110],"expected":"One Hundred Ten","hidden":true},
+    {"args":[115],"expected":"One Hundred Fifteen","hidden":true},
+    {"args":[999],"expected":"Nine Hundred Ninety Nine","hidden":true},
+    {"args":[1000],"expected":"One Thousand","hidden":true},
+    {"args":[1001],"expected":"One Thousand One","hidden":true},
+    {"args":[1010],"expected":"One Thousand Ten","hidden":true},
+    {"args":[12345],"expected":"Twelve Thousand Three Hundred Forty Five","hidden":true},
+    {"args":[100000],"expected":"One Hundred Thousand","hidden":true},
+    {"args":[1000000],"expected":"One Million","hidden":true},
+    {"args":[1000010],"expected":"One Million Ten","hidden":true},
+    {"args":[50868],"expected":"Fifty Thousand Eight Hundred Sixty Eight","hidden":true},
+    {"args":[90014],"expected":"Ninety Thousand Fourteen","hidden":true},
+    {"args":[2147483647],"expected":"Two Billion One Hundred Forty Seven Million Four Hundred Eighty Three Thousand Six Hundred Forty Seven","hidden":true},
+    {"args":[2000000000],"expected":"Two Billion","hidden":true},
+    {"args":[1000000001],"expected":"One Billion One","hidden":true},
+    {"args":[734512690],"expected":"Seven Hundred Thirty Four Million Five Hundred Twelve Thousand Six Hundred Ninety","hidden":true},
+    {"args":[811000400],"expected":"Eight Hundred Eleven Million Four Hundred","hidden":true}
+  ]
+}

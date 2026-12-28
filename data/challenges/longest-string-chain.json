@@ -1,0 +1,84 @@
+{
+  "id": 1048,
+  "title": "Longest String Chain",
+  "difficulty": "Medium",
+  "description": [
+    "Say that word `a` comes **right before** word `b` if you can get `b` by inserting exactly one letter somewhere in `a`, leaving the order of the other letters unchanged. For example, `\"cat\"` comes right before `\"cart\"`, but not before `\"tack\"`.",
+    "A **chain** is a sequence of one or more words in which each word comes right before the next one. A single word is a chain of length 1.",
+    "Given a list `words`, return the number of words in the longest chain that can be formed from words of the list. They may be used in any order, regardless of their positions in the list."
+  ],
+  "examples": [
+    {
+      "input": "words = [\"cart\",\"at\",\"cat\",\"dog\",\"carts\"]",
+      "output": "4",
+      "explanation": "The chain is `at`, `cat`, `cart`, `carts`."
+    },
+    {
+      "input": "words = [\"ab\",\"ba\",\"abc\",\"bca\"]",
+      "output": "2",
+      "explanation": "`ab`, `abc` is a chain, and so is `ba`, `bca`. Nothing has four letters, so no chain is longer than 2."
+    },
+    {
+      "input": "words = [\"xy\",\"wxyz\"]",
+      "output": "1",
+      "explanation": "Two letters are missing between the words, so they cannot be neighbours in a chain."
+    }
+  ],
+  "constraints": [
+    "`1 <= words.length <= 1000`",
+    "`1 <= words[i].length <= 16`",
+    "`words[i]` consists of lowercase English letters."
+  ],
+  "function": "longestStrChain",
+  "params": [
+    "words"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def longestStrChain(self, words: List[str]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Every step makes the word exactly one letter longer. In which order would you process the words?",
+    "Instead of inserting any of 26 letters, go backwards: a word of length `L` has at most `L` words that can come right before it.",
+    "Going from short to long, store for each word the longest chain ending in it, looked up by deleting one letter at a time."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n * m^2)",
+      "space": "O(n * m)",
+      "code": "class Solution:\n    def longestStrChain(self, words: List[str]) -> int:\n        words.sort(key=lambda w: -len(w))\n        word_index = {}  # map word to index\n        for i, w in enumerate(words):\n            word_index[w] = i\n\n        dp = {}  # index of word -> length of longest chain\n        def dfs(i):\n            if i in dp:\n                return dp[i]\n            res = 1\n            for j in range(len(words[i])):\n                w = words[i]\n                pred = w[:j] + w[j+1:]\n                if pred in word_index:\n                    res = max(res, 1 + dfs(word_index[pred]))\n            dp[i] = res\n            return res\n\n        for i in range(len(words)):\n            dfs(i)\n        return max(dp.values())\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n^2 * m)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def longestStrChain(self, words: List[str]) -> int:\n        def isPred(w1, w2):\n            i = 0\n            for c in w2:\n                if i == len(w1):\n                    return True\n                if w1[i] == c:\n                    i += 1\n            return i == len(w1)\n\n        words.sort(key=len)\n        n = len(words)\n        dp = [1] * n\n\n        for i in range(1, n):\n            for j in range(i - 1, -1, -1):\n                if len(words[j]) + 1 < len(words[i]):\n                    break\n                if len(words[j]) + 1 > len(words[i]) or not isPred(words[j], words[i]):\n                    continue\n                dp[i] = max(dp[i], 1 + dp[j])\n\n        return max(dp)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up Optimized)",
+      "time": "O(n * m^2)",
+      "space": "O(n * m)",
+      "code": "class Solution:\n    def longestStrChain(self, words: List[str]) -> int:\n        words.sort(key=len)\n        dp = {}\n        res = 0\n\n        for word in words:\n            dp[word] = 1\n            for i in range(len(word)):\n                pred = word[:i] + word[i+1:]\n                if pred in dp:\n                    dp[word] = max(dp[word], dp[pred] + 1)\n            res = max(res, dp[word])\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["cart","at","cat","dog","carts"]],"expected":4,"hidden":false},
+    {"args":[["ab","ba","abc","bca"]],"expected":2,"hidden":false},
+    {"args":[["xy","wxyz"]],"expected":1,"hidden":false},
+    {"args":[["a"]],"expected":1,"hidden":true},
+    {"args":[["a","b","ab"]],"expected":2,"hidden":true},
+    {"args":[["a","b","ba","bca","bda","bdca"]],"expected":4,"hidden":true},
+    {"args":[["xbc","pcxbcf","xb","cxbc","pcxbc"]],"expected":5,"hidden":true},
+    {"args":[["abcd","dbqca"]],"expected":1,"hidden":true},
+    {"args":[["abc","ab","a","abcd","abcde"]],"expected":5,"hidden":true},
+    {"args":[["aa","aaa","a","aaaaa"]],"expected":3,"hidden":true},
+    {"args":[["abc","acb","bac"]],"expected":1,"hidden":true},
+    {"args":[["bc","abc","ab","abxc","abxcy"]],"expected":4,"hidden":true},
+    {"args":[["zzzzzzzzzzzzzzzz","zzzzzzzzzzzzzzz","zzzzzzzzzzzzzz","zzzzzzzzzzzzz","zzzzzzzzzzzz","zzzzzzzzzzz","zzzzzzzzzz","zzzzzzzzz","zzzzzzzz","zzzzzzz","zzzzzz","zzzzz","zzzz","zzz","zz","z"]],"expected":16,"hidden":true},
+    {"args":[["ab","cab","bac","dcab"]],"expected":3,"hidden":true},
+    {"args":[["ab","b","bbaa","abba","bbaaba","a","ababaa","baba","abbaba","ba","bbabbb","babab","aabb","abab","baaaaa","abbbb","aba","ababb"]],"expected":5,"hidden":true},
+    {"args":[["abb","aaaaa","baaaa","abab","a","baa","ba","bbbbbb","bbb","aba","ab","aa","baba","abbba","baaaba","b","abaab","abbb","bbaaa","bbaa","aaaaaa","bab","ababa","aaba","baaab","aab"]],"expected":5,"hidden":true},
+    {"args":[["a","ac","aaba","aacabb","bcbcb","aac","aaa","ccb","bbba","b","babac","cbcbb","ca","aab","c","cbabb","bc","aba","cccaa","aa","abca","baac","acc","bb","cbaaa","cabcc","ccaab","caac","abacbb","abb","cac","ab","bcb","ba","cb","cbccc","cbac","bccc","bcaaac","bacabb","bcbacc","bcaacc","baabb","cc","bccbbc"]],"expected":5,"hidden":true},
+    {"args":[["eeaddgb","eaegcfgc","hecf","abhdcaachhgffeg","dafdbggbacgdche","bfdcegefadhfgga","ddcdc","ahfcbbbah","fehcdae","bdae","cdh","fafgdffefafh","dfdf","ahhfgcbdbbah","eeaaedhfdhbgbe","fdagcag","eeaegcfgghgch","hbegeecfgdf","fhg","fea","gchea","he","gfhbcdcheefbf","df","hghcgeb","fdddfc","hb","ddhcaefhbeachd","fehcdbafhec","afbgbagdce","fadeecffeaebgd","ecfafafcf","d","hgfhbcdcheefbbf","hcf","ghddcdcbdh","ahhfgcbdebdbah","dgcdgbh","bceghagebe","dfdbgg","fafgfefa","hbdgccadgbbdggh","fafgfefah","hbdgccdgbbdggh","fdef","e","fbdcef","deghfdaeea","bceghdagebeb","afb","fhghfacecf","ba","gfccfacfbefe","bhghdea","cbedhg","bgfehcdbafhec","deghfdadeea","gafahfaeeegeaca","g","begeb","fdeegadef","fffefa","hgchfhea","eda","ahhfcbdbbah","agc","afcbb","hbhh","hbcedhacfgbcadg","achfcc","ddcafbechd","edgbbhc","fehcdbaec","bfbgecdcebeg","aagfe","bdcegefdhfgga","dedfgd","dahgcbc","dceefdfgga","ca","fafgdfffefafh","dagcc","fhcd","gddcdcbh","hbbdcgbbaahh","eagcgc","dfd","dgeeadfdehfggdh","dcabechd","dgcdgbgh","abhachhgffeg","gbdheddgafaeff","fcdecegdadef","deghfdadehcea","bcegghdbagebgeb","hbbdcbba","fhd","hbcedacfgbc","ef","gfbdcheeff","af","eeaadhfdhbgb","fdeghfdadehcea","dfdfa","bceebeedehgb","gffccfacefbefe","efdfdbgg","dfdfgga","hgcc","fdbaghcaaadfag","fbgbagc","fffdddfcec","hbhceh","afcdecgegdadef","dedccfefafafcf","ecfefafafcf","eeadhdgb","hbcba","gfbcdcheeff","degfdaea","ahhfgcbdefbdbah","bfd","ebhghdea","dccgechdf","achhfcc","bagc","ahagceghhfcc","hcdcfbc","fafaege","hbcbba","hgchhea","edgbbh","ecfaafcf","egdfeegcaaeded","fd","fafage","acehhfcc","deadfgd","hbbdcgbbah","ahcc","abhdcachhgffeg","cdc","ag","ddgh","afbgbagdc","dccgechhdf","acc","hegeecfgdf","dfdfga","efdfadbgg","edfdbgg","bfbedc","abhachgffe","fh","bceageb","efdfacdbggb","ddcdcbh","egfhddcdcbhdghg","fegdef","fafgdfefah","adeecffeaegd","fadeeecffeaebgd","dfdea","dgeadfdhfgd","dgeeadfdehfgdh","dd","cechd","ddcafhbeachd","aaaahbhccehcabe","fdbaghcadg","b","eeaadhfdhgb","ehd","fafcf","hbba","bcegghdagebgeb","a","egdfeegcaadeded","edeegaaee","bef","ddf","ffgfefa","egdfeegaaeed","eddgb","dahgcbcfe","fagcag","gffccfacefbefeb","bdeaaef","fahghgfbaeeecd","bceghdagebe","hbcedhacfgbcad","ghbdgcedgbbhdfc","hbbdccfgbbaahh","ff","adeefeaegd","afcbbba","efdfaccddgbgdgb","bdgccdgbggh","ddhcafhbeachd","dfgg","edb","fhdhghfbaceadcf","eddb","f","hgfacecf","hbhcehc","dcdc","ffa","hghcgebd","edbh","gffbe","afbgbagc","eaegcgc","bgbagc","bfbecdcebeg","hcdacfbc","edegaae","dgeadfgd","daghgcbcfe","abhcachhgffeg","fffa","gfahfaeegeaca","ahfcc","defdaea","dcegefdfgga","bcehagebe","gfccfacefbefe","cch","fagca","cechdf","fgahghgfbaeeecd","cha","bae","gbdhedgafaeff","fffdddffcec","adeefeaed","aaahbhccehcabe","efdfacddbggb","fhhghfacedcf","fhhghfacecf","hd","bfbecdceeg","fhgfbd","fc","cbdh","bdeae","ecfafcf","fdbagcadg","dfea","gbagc","hegeecf","defdfgga","fa","bceagebe","bh","fdd","bdcef","hedgbbhdfc","bdhedgafaeff","cchdf","bfbedceeg","dhgchcegdebhadg","dgg","fehcde","hghcgebdg","gafahfaeegeaca","dahgcc","caechd","bhghde","hbbdcgbbahh","hghcegebdg","dcbcgbechhdf","edeaa","ahhfcbbbah","debhgbhfdfcebea","hc","eaegcfghc","bcbedhg","hgfacc","fehcdbahec","fdbaghcaadfag","aafe","fehcdbae","afcdecgegcdadef","hebdegeecfgcdbf","bcegghdagebeb","aacgfe","dcb","cd","ahbhccehca","fhgfbeecd","hghcegebhadg","hebdegeecfgdf","ecffafafcf","ddfd","hedgbbhc","dadghgcchbcfde","ebfbgebcdecebeg","bfbedce","eghddcdcbdh","beceebeedehegb","bfdcegefdhfgga","dafdbggbagdche","hegeecff","decfefafafcf","bhagchfheaaef","fafc","egfhddcdcbdhg","hgchfheaaef","fhgfb","fdecegdadef","be","fbhagcfhfheaaef","ahfcbbba","ffbfddddfcfceec","ffffa","dgeadfdfgd","gfb","bhagcfhfheaaef","fahfaegec","gcg","ghbgcedgbbhdfc","eaegcfghgc","cbdhg","bfed","hegeecfdf","efdfacdbgg","aacehhfcc","ebh","fhgfbecd","hgchfheaef","hbdgccdgbbggh","hebdegeecfgdbf","bdeafaef","gfbe","ahagcehhfcc","eghddcdcbdhg","eb","bdeaef","ghbedgbbhdfc","fagc","hgfacec","dcaechd","fhhghfaceadcf","deghfdadecea","gcc","hgc","adefae","hgchfheae","ghbcedgbbhdfc","ahacgfe","eeddgb","cgechdf","ahagcgeaghhfcc","afcbba","dgdgbh","adeeffeaegd","hbcedacfgbca","deedccfefafafcf","ebfbgecdcebeg","debhgbhfdfebea","debhgbhfdeba","bceebeedehegb","dedcfefafafcf","hde","fdbaghcaaadfbag","afcdecegdadef","dcbhcgbechhdf","bdhegafaeff","ddcdcb","gcha","gg","fddc","bdegafaef","gfcfacfbe","hbedgbbhdfc","fahggfbeecd","edfeegaaee","cg","bcbeedehgb","ddg","c","hf","aahbhccehcae","dcbc","defa","dhghcegebhadg","ahbhccehcae","ddcafbeachd","dccgbechhdf","bcebeedehgb","bcbeedehg","bcegeb","ccgechdf","ddhcaefhbeachdb","fhgfbed","hbcedacfbc","efa","egdfeegcaaeed","bgfehccdbafhec","dcbehcgbechhdcf","gfbdceff","ghddcdcbh","h","eeaaedhfdhbgb","hedgbbhdc","defdea","db","gfffbe","adeefaed","fdbagcag","dafdbgbagdche","dgeadfdhfgdh","faafgdfffefafh","hh","ac","gfahfaegec","hdcfbc","edeaae","eaegcfgghgch","hgcgeb","fegadef","fhcde","gfccfacfbee","gffacfbe","deefdfgga","fhgf","bdhegafaef","efdfacddgbgdgb","ahagcgeaghhfacc","hagchfheaaef","dcfbc","gfbdceeff","bfbed","fdbaghcadfag","gc","dhgchcegebhadg","bge","faafgdfffedfafh","ahbhcehca","daghgcchbcfe","agcc","bgfehccdabafhec","dfbgg","defae","ahagcgeghhfcc","ebfbgecdecebeg","daghgchbcfe","eeaaedhfdhhbgbe","dadghgcchbcfe","ebeceebeedehegb","adefaed","aagcehhfcc","abhacgfe","aaf","fffddddffceec","bdgcdgbggh","fac","hghde","fedef","edgbh","ffdddfec","bdef","gbdbheddgafaeff","ahhfgcbdebbah","bfbedceg","dcafbechd","cchf","echd","afdbgbagdce","gf","gffafbe","ch","bfehcdbafhec","fahghgfbeeecd","hbb","def","gfccfacfbe","faa","ffdddfcec","hbdegeecfgdf","dgeeadfdhfgdh","debhgbhfdea","hceb","hbcedacfgbcad","hgacc","dgeadffgd","hbbdccgbbaahh","bege","debhghfdea","hbbcbba","edeegaae","gfbcdcheefbf","feegadef","agcg","dgdgh","fadeecffeaegd","fahgfbeecd","fdddfec","eeaadhfdgb","egdfeegaaee","gfahfaegeac","hbheh","hhde","fddeghfdadehcea","hbbdcccfgbbaahh","ahbhcehc","efdfacddgbggb","fdddc","fdecegadef","bhh","bdcegefdfgga","fahggfbeeecd","dadghgcchbccfde","abhachhgffe","dg","fbdceff","degfdaeea","ebhghfdea","eaegcfghgch","fahfaege","bcbeedhg","fdbaghcadfg","fafae"]],"expected":15,"hidden":true},
+    {"args":[["bbaabba","aaba","bbbbbba","aba","abbb","aaa","aabaaa","aaab","abababb","bbbba","bbaa","aabaabb","bba","aabbbaaab","bbabaaaa","baab","aaaab","aababa","abb","bbabbb","babaa","baabbaba","abbababb","bbbab","aaaabab","abbab","baabaabab","aababb","bbbbaab","babaabbbb","abaab","babbbaab","aaaabb","aabababba","bbbb","bbaaabbb","baa","aababaaba","abbbbaaab","aabb","bbbbbaa","abaaaaaab","babbaab","abab","bababbaa","aabbab","bbabbaba","baabbb","ababbb","ababaaaaa","babaaabab","aab","aabbabab","abbbb","bab","baaaabbb","ababbabaa","baaabbab","aabbbaaa","bbbbbb","bbababbba","bbbbaabaa","bbbababab","abbabbb","bbba","abbba","abaababba","aababaa","babbaaabb","abbbaabbb","aabbaab","abbababab","aabbbbaba","abaaab","ababbab","aabaaba","babbabbab","baaaa","baba","abbaa","abbbbbbab","bbaba","babbab","bbbbbabbb","aaabba","aaabbbab","baaaaaab","aaaabbaa","baabaaa","aaaababa","babba","abbaaa","aaaba","bbabaabb","ababbba","aaabaabb","aaabaab","abaabbaaa","bbbaabab","bbaabaaa","baababa","aabbbabba","bbababbaa","bbabab","aaaaa","bbabbaa","baabb","abaaaaba","baaaaaa","bbbaaaa","bbbbabbbb","aabaa","bbab","babbaaaba","babbaaab","abbaabba","babb","bbabaab","abaaaa","bbaaaaaa","aaababbaa","bbaab","bbb","bbbbbaaa","aaaaab","bbabbbaa","abbbbb","aaabbabaa","bbbaaaaab","bbbaabbb","bababb","bbbbbaabb","babaaaba","abbbabaab","bbaaa","abbaabbba","aaabbbba","babaaab","abbbaaa","bbbabb","baabaab","aababbbbb","baaaaba","aaaabaab","bbbbbbb","abaabba","aabbb","abaa","abaabbbba","abababbba","aaaababbb","abaabaaba","abaabbbaa","baaa","aabaaabab","aababbaba","bbbaabaa","bbbbb","babaaaaba","bbaaaba","bbbaaa","babaaa","bbaaba","babbaaba","ababbbabb","aabba","aaabaa","babbbb","bbbbaabba","bbbbabbba","babbabaaa","bbbbbaba","babab","babaab","aaabb","bbbbbbaa","ababb","aabaabab","aaaaaaba","bbbabbbb","babbba","aaabbaabb","abbabaa","aaaaabbbb","bababbab","abbbbbbb","aabbaa","baaabaab","bbaaabbbb","aabbaaaab","babbabba","babbb","aaabaaaab","aaabbab","bbaaabaa","bababbbba","aaaa","bbaababb","aababaaab","bbbaa","bbbbabab","aaabbbaab","ababa","baaba","bbaaaa","bbbbab","bbabaaab","bbbaba","abaaaabaa","ababbbbab","baababbab","bbbabba","bbbaaaaa","bbbbaaab","babaabab","ababaaab","abbbba","abaabbabb","baabababa","aaabbbaa","bbaaab","abbaabb","bbbbaa","aaaabaa","aaaabbb","bbbaabaab","abbaaaaa","aaababb","abbbabba","abbbbaa","abaaa","aabbabbab","baaababab","aaabab","abba","aabab","baaaabbbb","baaab","aabbbbbab","baabbabb","baaabba","aaabbbbab","babbababa","abbbaa","bbabbba","aaabbaaaa","abababba","abaabbba","ababbabab","abbaaabb","bbbababa","aaaaabbaa","abaabbb","abbaabab","baabaaaa","bbaabab","abababab","aaabbb","ababab","baabbbbb","bbabba","aababbaa","babbbab","baaaab","abaabb","ababba","abbbaab","aaababbba","bababaa","bababaabb","abbaba","ababbaaab","aaaaaa","abaabaaab","bbaabb"]],"expected":7,"hidden":true}
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "id": 629,
+  "title": "K Inverse Pairs Array",
+  "difficulty": "Hard",
+  "description": [
+    "In an array `nums`, an **inverse pair** is a pair of indices `i < j` with `nums[i] > nums[j]`, that is, two elements standing in the wrong order. The array `[3,1,2]` has two: `3` before `1` and `3` before `2`.",
+    "Given `n` and `k`, consider all arrays that contain each number from `1` to `n` exactly once. Return how many of them have exactly `k` inverse pairs, modulo `10^9 + 7`."
+  ],
+  "examples": [
+    {
+      "input": "n = 3, k = 2",
+      "output": "2",
+      "explanation": "The arrays are `[2,3,1]` and `[3,1,2]`."
+    },
+    {
+      "input": "n = 4, k = 0",
+      "output": "1",
+      "explanation": "Only the sorted array has no inverse pair."
+    },
+    {
+      "input": "n = 3, k = 4",
+      "output": "0",
+      "explanation": "Three numbers form only three pairs, so four inverse pairs are impossible."
+    }
+  ],
+  "constraints": [
+    "`1 <= n <= 1000`",
+    "`0 <= k <= 1000`"
+  ],
+  "function": "kInversePairs",
+  "params": [
+    "n",
+    "k"
+  ],
+  "starterCode": "class Solution:\n    def kInversePairs(self, n: int, k: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Take an arrangement of `1` to `n - 1` and insert the number `n`. How many inverse pairs does each place add?",
+    "Depending on the place, it adds between `0` and `n - 1` pairs, each amount in exactly one way.",
+    "So the count for `k` is a sum of up to `n` neighbouring counts of the smaller problem. Keep this sum as a sliding window instead of adding it up again for every `k`."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n^2 * k)",
+      "space": "O(n * k)",
+      "note": "may exceed the time and recursion limits",
+      "code": "class Solution:\n    def kInversePairs(self, n: int, k: int) -> int:\n        MOD = 10**9 + 7\n        cache = {}\n\n        def count(n, k):\n            if n == 0:\n                return 1 if k == 0 else 0\n            if k < 0:\n                return 0\n            if (n, k) in cache:\n                return cache[(n, k)]\n\n            cache[(n, k)] = 0\n            for i in range(n):\n                cache[(n, k)] = (cache[(n, k)] + count(n - 1, k - i)) % MOD\n\n            return cache[(n, k)]\n\n        return count(n, k)\n"
+    },
+    {
+      "name": "Dynamic Programming (Top-Down Optimized)",
+      "time": "O(n * k)",
+      "space": "O(n * k)",
+      "note": "may exceed the recursion limit",
+      "code": "class Solution:\n    def kInversePairs(self, n: int, k: int) -> int:\n        MOD = 10**9 + 7\n        dp = [[-1] * (k + 1) for _ in range(n + 1)]\n\n        def count(n, k):\n            if k == 0:\n                return 1\n            if n == 1:\n                return 0\n            if n * (n - 1) // 2 < k:\n                return 0\n            if n * (n - 1) // 2 == k:\n                return 1\n            if dp[n][k] != -1:\n                return dp[n][k]\n\n            res = count(n, k - 1)\n            if k >= n:\n                res -= count(n - 1, k - n)\n            res = (res + count(n - 1, k)) % MOD\n\n            dp[n][k] = res\n            return res\n\n        return count(n, k)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n^2 * k)",
+      "space": "O(n * k)",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def kInversePairs(self, n: int, k: int) -> int:\n        MOD = 10**9 + 7\n        dp = [[0] * (k + 1) for _ in range(n + 1)]\n        dp[0][0] = 1\n\n        for N in range(1, n + 1):\n            for K in range(k + 1):\n                for pairs in range(N):\n                    if K - pairs >= 0:\n                        dp[N][K] = (dp[N][K] + dp[N - 1][K - pairs]) % MOD\n\n        return dp[n][k]\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up Optimized)",
+      "time": "O(n * k)",
+      "space": "O(n * k)",
+      "code": "class Solution:\n    def kInversePairs(self, n: int, k: int) -> int:\n        MOD = 10**9 + 7\n        dp = [[0] * (k + 1) for _ in range(n + 1)]\n        dp[0][0] = 1\n\n        for N in range(1, n + 1):\n            for K in range(k + 1):\n                dp[N][K] = dp[N - 1][K]\n                if K > 0:\n                    dp[N][K] = (dp[N][K] + dp[N][K - 1]) % MOD\n                if K >= N:\n                    dp[N][K] = (dp[N][K] - dp[N - 1][K - N] + MOD) % MOD\n\n        return dp[n][k]\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized)",
+      "time": "O(n * k)",
+      "space": "O(k)",
+      "code": "class Solution:\n    def kInversePairs(self, n: int, k: int) -> int:\n        MOD = 10**9 + 7\n        prev = [0] * (k + 1)\n        prev[0] = 1\n\n        for N in range(1, n + 1):\n            cur = [0] * (k + 1)\n            total = 0\n            for K in range(0, k + 1):\n                total = (total + prev[K]) % MOD\n                if K >= N:\n                    total = (total - prev[K - N] + MOD) % MOD\n                cur[K] = total\n            prev = cur\n\n        return prev[k]\n"
+    }
+  ],
+  "testcases": [
+    {"args":[3,2],"expected":2,"hidden":false},
+    {"args":[4,0],"expected":1,"hidden":false},
+    {"args":[3,4],"expected":0,"hidden":false},
+    {"args":[1,0],"expected":1,"hidden":true},
+    {"args":[1,1],"expected":0,"hidden":true},
+    {"args":[2,1],"expected":1,"hidden":true},
+    {"args":[3,0],"expected":1,"hidden":true},
+    {"args":[3,1],"expected":2,"hidden":true},
+    {"args":[3,3],"expected":1,"hidden":true},
+    {"args":[4,3],"expected":6,"hidden":true},
+    {"args":[4,6],"expected":1,"hidden":true},
+    {"args":[4,7],"expected":0,"hidden":true},
+    {"args":[5,5],"expected":22,"hidden":true},
+    {"args":[6,10],"expected":71,"hidden":true},
+    {"args":[8,20],"expected":1415,"hidden":true},
+    {"args":[10,45],"expected":1,"hidden":true},
+    {"args":[10,22],"expected":250749,"hidden":true},
+    {"args":[20,60],"expected":1316800,"hidden":true},
+    {"args":[30,100],"expected":778519144,"hidden":true},
+    {"args":[45,300],"expected":11477847,"hidden":true},
+    {"args":[100,40],"expected":665904080,"hidden":true},
+    {"args":[200,200],"expected":36459086,"hidden":true},
+    {"args":[1000,30],"expected":902189868,"hidden":true},
+    {"args":[500,500],"expected":334048938,"hidden":true}
+  ]
+}

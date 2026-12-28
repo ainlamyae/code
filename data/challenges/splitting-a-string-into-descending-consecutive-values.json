@@ -1,0 +1,96 @@
+{
+  "id": 1849,
+  "title": "Splitting a String Into Descending Consecutive Values",
+  "difficulty": "Medium",
+  "description": [
+    "You are given a string `s` of digits. Decide whether it can be cut into **two or more** non-empty pieces so that, read as numbers from left to right, each piece is exactly `1` smaller than the piece before it.",
+    "Leading zeros in a piece are allowed and do not change its value, so `\"007\"` counts as `7`. All digits must be used. Return `true` if such a cut exists and `false` otherwise."
+  ],
+  "examples": [
+    {
+      "input": "s = \"1312011\"",
+      "output": "true",
+      "explanation": "The pieces `13`, `12` and `011` have the values `13, 12, 11`."
+    },
+    {
+      "input": "s = \"4321\"",
+      "output": "true",
+      "explanation": "The pieces `4, 3, 2, 1` fall by one each time."
+    },
+    {
+      "input": "s = \"77\"",
+      "output": "false",
+      "explanation": "The only cut gives two equal numbers."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 20`",
+    "`s` consists of digits only."
+  ],
+  "function": "splitString",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def splitString(self, s: str) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Once the first piece is chosen, how much freedom is left for the others?",
+    "Try every length for the first piece. After that the value of the next piece is known, and you only look for a prefix of the rest with that value.",
+    "Because of leading zeros a piece can be longer than expected, so keep reading digits while the value is still below the one you need."
+  ],
+  "solutions": [
+    {
+      "name": "Backtracking",
+      "time": "O(n^n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def splitString(self, s: str) -> bool:\n        n = len(s)\n\n        def isValid(splits):\n            for i in range(1, len(splits)):\n                if splits[i] != splits[i - 1] - 1:\n                    return False\n            return len(splits) > 1\n\n        def dfs(i, splits):\n            if i == n:\n                return isValid(splits)\n            num = 0\n            for j in range(i, n):\n                num = num * 10 + int(s[j])\n                splits.append(num)\n                if dfs(j + 1, splits):\n                    return True\n                splits.pop()\n            return False\n\n        return dfs(0, [])\n"
+    },
+    {
+      "name": "Recursion - I",
+      "time": "O(n^2)",
+      "space": "O(n) for recursion stack",
+      "code": "class Solution:\n    def splitString(self, s: str) -> bool:\n        def dfs(index, prev):\n            if index == len(s):\n                return True\n            num = 0\n            for j in range(index, len(s)):\n                num = num * 10 + int(s[j])\n                if num + 1 == prev and dfs(j + 1, num):\n                    return True\n            return False\n\n        val = 0\n        for i in range(len(s) - 1):\n            val = val * 10 + int(s[i])\n            if dfs(i + 1, val):\n                return True\n\n        return False\n"
+    },
+    {
+      "name": "Recursion - II",
+      "time": "O(n^2)",
+      "space": "O(n) for recursion stack",
+      "code": "class Solution:\n    def splitString(self, s: str) -> bool:\n        def dfs(index, prev):\n            if index == len(s):\n                return True\n            num = 0\n            for j in range(index, len(s)):\n                num = num * 10 + int(s[j])\n                if num + 1 == prev and dfs(j + 1, num):\n                    return True\n                if num >= prev:\n                    break\n            return False\n\n        val = 0\n        for i in range(len(s) - 1):\n            val = val * 10 + int(s[i])\n            if dfs(i + 1, val):\n                return True\n\n        return False\n"
+    },
+    {
+      "name": "Stack",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def splitString(self, s: str) -> bool:\n        n = len(s)\n        stack = []\n        val = 0\n\n        for i in range(n - 1):\n            val = val * 10 + int(s[i])\n            stack.append((i + 1, val))\n\n            while stack:\n                index, prev = stack.pop()\n                num = 0\n                for j in range(index, n):\n                    num = num * 10 + int(s[j])\n                    if num + 1 == prev:\n                        if j + 1 == n:\n                            return True\n                        stack.append((j + 1, num))\n                    elif num >= prev:\n                        break\n\n        return False\n"
+    }
+  ],
+  "testcases": [
+    {"args":["1312011"],"expected":true,"hidden":false},
+    {"args":["4321"],"expected":true,"hidden":false},
+    {"args":["77"],"expected":false,"hidden":false},
+    {"args":["1"],"expected":false,"hidden":true},
+    {"args":["10"],"expected":true,"hidden":true},
+    {"args":["00"],"expected":false,"hidden":true},
+    {"args":["01"],"expected":false,"hidden":true},
+    {"args":["100"],"expected":true,"hidden":true},
+    {"args":["1234"],"expected":false,"hidden":true},
+    {"args":["050043"],"expected":true,"hidden":true},
+    {"args":["9080701"],"expected":false,"hidden":true},
+    {"args":["10009998"],"expected":true,"hidden":true},
+    {"args":["0090089"],"expected":true,"hidden":true},
+    {"args":["200100"],"expected":true,"hidden":true},
+    {"args":["99999999999999999998"],"expected":true,"hidden":true},
+    {"args":["1110987"],"expected":true,"hidden":true},
+    {"args":["21"],"expected":true,"hidden":true},
+    {"args":["2100"],"expected":true,"hidden":true},
+    {"args":["200"],"expected":false,"hidden":true},
+    {"args":["10099"],"expected":true,"hidden":true},
+    {"args":["9998"],"expected":true,"hidden":true},
+    {"args":["000010000"],"expected":true,"hidden":true},
+    {"args":["12111009876"],"expected":true,"hidden":true},
+    {"args":["0000000000000000001"],"expected":false,"hidden":true},
+    {"args":["10000000000999999999"],"expected":true,"hidden":true},
+    {"args":["64424509442147483647"],"expected":false,"hidden":true},
+    {"args":["4771447713"],"expected":true,"hidden":true}
+  ]
+}

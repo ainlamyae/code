@@ -1,0 +1,85 @@
+{
+  "id": 3174,
+  "title": "Clear Digits",
+  "difficulty": "Easy",
+  "description": [
+    "The string `s` consists of lower-case English letters and digits. Repeat this step until no digit is left: take the **first** digit of the string and delete it together with the closest letter to its left.",
+    "The input is such that a letter is always available for every digit. Return the string that remains, which may be empty."
+  ],
+  "examples": [
+    {
+      "input": "s = \"ab3cd\"",
+      "output": "\"acd\"",
+      "explanation": "The digit `3` is deleted together with `b`."
+    },
+    {
+      "input": "s = \"wx12\"",
+      "output": "\"\"",
+      "explanation": "`1` removes `x`, and then `2` removes `w`."
+    },
+    {
+      "input": "s = \"abc\"",
+      "output": "\"abc\"",
+      "explanation": "There are no digits, so nothing happens."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 100`",
+    "`s` consists of lower-case English letters and digits",
+    "It is possible to delete all digits as described"
+  ],
+  "function": "clearDigits",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def clearDigits(self, s: str) -> str:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The value of a digit has no meaning; only its position counts.",
+    "By the time you reach a digit, everything before it consists of letters. Which one disappears?",
+    "Keep the surviving letters on a stack and pop the last one for each digit."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def clearDigits(self, s: str) -> str:\n        chars = list(s)\n        i = 0\n        while i < len(chars):\n            if chars[i].isdigit():\n                chars.pop(i)\n                chars.pop(i - 1)\n                i -= 1\n            else:\n                i += 1\n        return \"\".join(chars)\n"
+    },
+    {
+      "name": "Stack",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def clearDigits(self, s: str) -> str:\n        stack = []\n        for c in s:\n            if c.isdigit():\n                stack.pop()\n            else:\n                stack.append(c)\n        return \"\".join(stack)\n"
+    },
+    {
+      "name": "Two Pointers",
+      "time": "O(n)",
+      "space": "O(1) or O(n) depending on the language",
+      "code": "class Solution:\n    def clearDigits(self, s: str) -> str:\n        chars = list(s)\n        w = 0\n        for r in range(len(chars)):\n            if chars[r].isdigit():\n                w -= 1\n            else:\n                chars[w] = chars[r]\n                w += 1\n        return \"\".join(chars[:w])\n"
+    }
+  ],
+  "testcases": [
+    {"args":["ab3cd"],"expected":"acd","hidden":false},
+    {"args":["wx12"],"expected":"","hidden":false},
+    {"args":["abc"],"expected":"abc","hidden":false},
+    {"args":["a"],"expected":"a","hidden":true},
+    {"args":["a1"],"expected":"","hidden":true},
+    {"args":["cb34"],"expected":"","hidden":true},
+    {"args":["a1b2c3"],"expected":"","hidden":true},
+    {"args":["abc99"],"expected":"a","hidden":true},
+    {"args":["abc999"],"expected":"","hidden":true},
+    {"args":["a0b"],"expected":"b","hidden":true},
+    {"args":["ab0"],"expected":"a","hidden":true},
+    {"args":["aa1a"],"expected":"aa","hidden":true},
+    {"args":["hello5world12"],"expected":"hellwor","hidden":true},
+    {"args":["xyz1xyz2xyz3"],"expected":"xyxyxy","hidden":true},
+    {"args":["ezi7mdmywxsk"],"expected":"ezmdmywxsk","hidden":true},
+    {"args":["a8amnq7r3y4nrd45wnv4pq062"],"expected":"amnnw","hidden":true},
+    {"args":["lwx7dqlajtmfarr894ta8qgblgnlatkau91zi10yh9422uopa5"],"expected":"lwdqlajtmftqgblgnlauop","hidden":true},
+    {"args":["ni8ta62qruqqmzux3j1jne0gsyq3gnp679j3zz61rvyh0285ik3twey0mz2tm81lsdi0aa1z3sdv1mrjwd50jkkctd9rpi3hi79h"],"expected":"nqruqqmzujngsyitwemlsdasdmrjjkkctrph","hidden":true},
+    {"args":["mb5sj1sc0m8x0525cv2k8t30y9zrxg6bv1or7o576a5s4i6105qouh7w8xih1ufzj4l7dqf69z6l2bcu1etvc3mn59g9di83s944"],"expected":"qouxiufzdbce","hidden":true},
+    {"args":["e4j4v2r6dsg1a025sn5k7l69p6m0i8go84w9v5q6s6kswx346e6fy5zv2474q9n1v2qf64t8g5i8v8rf89x8m4t3iw0t6hg2s242"],"expected":"","hidden":true},
+    {"args":["qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq7777777777777777777777777777777777777777777777777"],"expected":"q","hidden":true}
+  ]
+}

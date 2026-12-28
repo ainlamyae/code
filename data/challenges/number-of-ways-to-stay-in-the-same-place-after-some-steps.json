@@ -1,0 +1,95 @@
+{
+  "id": 1269,
+  "title": "Number of Ways to Stay in the Same Place After Some Steps",
+  "difficulty": "Hard",
+  "description": [
+    "A pointer stands at index `0` of an array of length `arrLen`. In each step it moves one place to the left, moves one place to the right, or stays where it is. It must never leave the array.",
+    "Return the number of different sequences of exactly `steps` steps after which the pointer is at index `0` again, modulo `10^9 + 7`."
+  ],
+  "examples": [
+    {
+      "input": "steps = 2, arrLen = 3",
+      "output": "2",
+      "explanation": "The pointer either stays twice, or goes right and then left."
+    },
+    {
+      "input": "steps = 4, arrLen = 1",
+      "output": "1",
+      "explanation": "With only one cell, the pointer can do nothing but stay."
+    },
+    {
+      "input": "steps = 3, arrLen = 2",
+      "output": "4",
+      "explanation": "Staying three times is one way. Otherwise there is one step right, one step left after it and one stay, which can be first, in the middle or last."
+    }
+  ],
+  "constraints": [
+    "`1 <= steps <= 500`",
+    "`1 <= arrLen <= 10^6`"
+  ],
+  "function": "numWays",
+  "params": [
+    "steps",
+    "arrLen"
+  ],
+  "starterCode": "class Solution:\n    def numWays(self, steps: int, arrLen: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The number of ways to finish depends on two things: the current index and the steps left.",
+    "The array can be extremely long. How far can the pointer go if it still has to come back?",
+    "Never beyond index `steps / 2`, so only that many cells matter. Update the counts step by step from each cell and its two neighbours."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(n * min(n, m))",
+      "space": "O(n * min(n, m))",
+      "code": "class Solution:\n    def numWays(self, steps: int, arrLen: int) -> int:\n        mod = 10**9 + 7\n        arrLen = min(arrLen, steps)\n        dp = {}\n\n        def dfs(i, steps):\n            if steps == 0:\n                return 1 if i == 0 else 0\n            if (i, steps) in dp:\n                return dp[(i, steps)]\n\n            res = dfs(i, steps - 1)\n            if i > 0:\n                res = (res + dfs(i - 1, steps - 1)) % mod\n            if i < arrLen - 1:\n                res = (res + dfs(i + 1, steps - 1)) % mod\n\n            dp[(i, steps)] = res\n            return res\n\n        return dfs(0, steps)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(n * min(n, m))",
+      "space": "O(n * min(n, m))",
+      "code": "class Solution:\n    def numWays(self, steps: int, arrLen: int) -> int:\n        mod = 10**9 + 7\n        arrLen = min(arrLen, steps)\n        dp = [[0] * (arrLen + 1) for _ in range(steps + 1)]\n        dp[0][0] = 1\n\n        for step in range(1, steps + 1):\n            for i in range(arrLen):\n                res = dp[step - 1][i]\n                if i > 0:\n                    res = (res + dp[step - 1][i - 1]) % mod\n                if i < arrLen - 1:\n                    res = (res + dp[step - 1][i + 1]) % mod\n                dp[step][i] = res\n\n        return dp[steps][0]\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized)",
+      "time": "O(n * min(n, m))",
+      "space": "O(min(n, m))",
+      "code": "class Solution:\n    def numWays(self, steps: int, arrLen: int) -> int:\n        mod = 10**9 + 7\n        arrLen = min(steps, arrLen)\n        dp = [0] * arrLen\n        dp[0] = 1\n\n        for _ in range(steps):\n            next_dp = [0] * arrLen\n            for i in range(arrLen):\n                next_dp[i] = dp[i]\n                if i > 0:\n                    next_dp[i] = (next_dp[i] + dp[i - 1]) % mod\n                if i < arrLen - 1:\n                    next_dp[i] = (next_dp[i] + dp[i + 1]) % mod\n            dp = next_dp\n\n        return dp[0]\n"
+    },
+    {
+      "name": "Dynamic Programming (Optimal)",
+      "time": "O(n * min(n, m))",
+      "space": "O(min(n, m))",
+      "code": "class Solution:\n    def numWays(self, steps: int, arrLen: int) -> int:\n        mod = 10**9 + 7\n        arrLen = min(steps, arrLen)\n        dp = [0] * arrLen\n        dp[0] = 1\n\n        for _ in range(steps):\n            prev = 0\n            for i in range(arrLen):\n                cur = dp[i]\n                if i > 0:\n                    dp[i] = (dp[i] + prev) % mod\n                if i < arrLen - 1:\n                    dp[i] = (dp[i] + dp[i + 1]) % mod\n                prev = cur\n\n        return dp[0]\n"
+    }
+  ],
+  "testcases": [
+    {"args":[2,3],"expected":2,"hidden":false},
+    {"args":[4,1],"expected":1,"hidden":false},
+    {"args":[3,2],"expected":4,"hidden":false},
+    {"args":[1,1],"expected":1,"hidden":true},
+    {"args":[1,2],"expected":1,"hidden":true},
+    {"args":[2,1],"expected":1,"hidden":true},
+    {"args":[2,2],"expected":2,"hidden":true},
+    {"args":[2,4],"expected":2,"hidden":true},
+    {"args":[3,3],"expected":4,"hidden":true},
+    {"args":[4,2],"expected":8,"hidden":true},
+    {"args":[4,3],"expected":9,"hidden":true},
+    {"args":[5,2],"expected":16,"hidden":true},
+    {"args":[6,1000000],"expected":51,"hidden":true},
+    {"args":[10,4],"expected":2135,"hidden":true},
+    {"args":[15,6],"expected":309937,"hidden":true},
+    {"args":[27,7],"expected":127784505,"hidden":true},
+    {"args":[50,3],"expected":80024878,"hidden":true},
+    {"args":[77,50],"expected":589915603,"hidden":true},
+    {"args":[100,1000000],"expected":345787718,"hidden":true},
+    {"args":[120,2],"expected":744686787,"hidden":true},
+    {"args":[200,30],"expected":298041406,"hidden":true},
+    {"args":[300,10],"expected":202608062,"hidden":true},
+    {"args":[430,148488],"expected":525833932,"hidden":true},
+    {"args":[499,1000000],"expected":861085225,"hidden":true},
+    {"args":[500,1],"expected":1,"hidden":true}
+  ]
+}

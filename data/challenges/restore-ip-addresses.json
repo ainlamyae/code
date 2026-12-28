@@ -1,0 +1,83 @@
+{
+  "id": 93,
+  "title": "Restore IP Addresses",
+  "difficulty": "Medium",
+  "description": [
+    "A valid IP address consists of exactly four whole numbers separated by dots. Each number lies between `0` and `255` and has no leading zeros, so `10.0.0.255` is valid, while `10.00.0.1` and `10.0.0.256` are not.",
+    "You are given a string `s` of digits from which the dots are missing. Return all valid IP addresses you can form by inserting three dots into `s`. The digits must all be used and must keep their order.",
+    "The addresses may be returned in any order. If there are none, return an empty list."
+  ],
+  "examples": [
+    {
+      "input": "s = \"192168012\"",
+      "output": "[\"19.216.80.12\",\"192.16.80.12\",\"192.168.0.12\"]",
+      "explanation": "The digit `0` may end a number, as in `80`, or stand alone, but it can never begin a longer number."
+    },
+    {
+      "input": "s = \"11123\"",
+      "output": "[\"1.1.1.23\",\"1.1.12.3\",\"1.11.2.3\",\"11.1.2.3\"]",
+      "explanation": "One of the four numbers has two digits, and it can be any of them."
+    },
+    {
+      "input": "s = \"256256256256\"",
+      "output": "[]",
+      "explanation": "Twelve digits need three per number, and `256` is too large."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 20`",
+    "`s` consists of digits only."
+  ],
+  "function": "restoreIpAddresses",
+  "params": [
+    "s"
+  ],
+  "compare": "unordered",
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def restoreIpAddresses(self, s: str) -> List[str]:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Each number has one, two or three digits. How long can `s` be at most?",
+    "Choose the first number, then solve the same task for the rest of the string with one number fewer.",
+    "Give up on a branch as soon as a number is above `255`, starts with an extra zero, or the four numbers are used up while digits remain."
+  ],
+  "solutions": [
+    {
+      "name": "Backtracking",
+      "time": "O(m^n * n)",
+      "space": "O(m * n)",
+      "code": "class Solution:\n    def restoreIpAddresses(self, s: str) -> List[str]:\n        res = []\n        if len(s) > 12:\n            return res\n\n        def backtrack(i, dots, curIP):\n            if dots == 4 and i == len(s):\n                res.append(curIP[:-1])\n                return\n            if dots > 4:\n                return\n\n            for j in range(i, min(i + 3, len(s))):\n                if i != j and s[i] == \"0\":\n                    continue\n                if int(s[i: j + 1]) < 256:\n                    backtrack(j + 1, dots + 1, curIP + s[i: j + 1] + \".\")\n\n        backtrack(0, 0, \"\")\n        return res\n"
+    },
+    {
+      "name": "Iteration",
+      "time": "O(m^n * n)",
+      "space": "O(m * n)",
+      "code": "class Solution:\n    def restoreIpAddresses(self, s: str) -> List[str]:\n        res = []\n        if len(s) > 12:\n            return res\n\n        def valid(num):\n            return len(num) == 1 or (int(num) < 256 and num[0] != \"0\")\n\n        def add(s1, s2, s3, s4):\n            if s1 + s2 + s3 + s4 != len(s):\n                return\n\n            num1 = s[:s1]\n            num2 = s[s1:s1+s2]\n            num3 = s[s1+s2:s1+s2+s3]\n            num4 = s[s1+s2+s3:]\n            if valid(num1) and valid(num2) and valid(num3) and valid(num4):\n                res.append(num1 + \".\" + num2 + \".\" + num3 + \".\" + num4)\n\n        for seg1 in range(1, 4):\n            for seg2 in range(1, 4):\n                for seg3 in range(1, 4):\n                    for seg4 in range(1, 4):\n                        add(seg1, seg2, seg3, seg4)\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["192168012"],"expected":["19.216.80.12","192.16.80.12","192.168.0.12"],"hidden":false},
+    {"args":["11123"],"expected":["1.1.1.23","1.1.12.3","1.11.2.3","11.1.2.3"],"hidden":false},
+    {"args":["256256256256"],"expected":[],"hidden":false},
+    {"args":["0"],"expected":[],"hidden":true},
+    {"args":["123"],"expected":[],"hidden":true},
+    {"args":["1111"],"expected":["1.1.1.1"],"hidden":true},
+    {"args":["0000"],"expected":["0.0.0.0"],"hidden":true},
+    {"args":["00000"],"expected":[],"hidden":true},
+    {"args":["010010"],"expected":["0.10.0.10","0.100.1.0"],"hidden":true},
+    {"args":["101023"],"expected":["1.0.10.23","1.0.102.3","10.1.0.23","10.10.2.3","101.0.2.3"],"hidden":true},
+    {"args":["25525511135"],"expected":["255.255.11.135","255.255.111.35"],"hidden":true},
+    {"args":["255255255255"],"expected":["255.255.255.255"],"hidden":true},
+    {"args":["255255255256"],"expected":[],"hidden":true},
+    {"args":["12345678"],"expected":["1.234.56.78","12.34.56.78","123.4.56.78","123.45.6.78","123.45.67.8"],"hidden":true},
+    {"args":["1000"],"expected":["1.0.0.0"],"hidden":true},
+    {"args":["10000"],"expected":["10.0.0.0"],"hidden":true},
+    {"args":["99999999"],"expected":["99.99.99.99"],"hidden":true},
+    {"args":["1234567890123"],"expected":[],"hidden":true},
+    {"args":["19216811"],"expected":["1.92.168.11","19.2.168.11","19.21.68.11","19.216.8.11","19.216.81.1","192.1.68.11","192.16.8.11","192.16.81.1","192.168.1.1"],"hidden":true},
+    {"args":["172162541"],"expected":["17.216.25.41","17.216.254.1","172.16.25.41","172.16.254.1","172.162.5.41","172.162.54.1"],"hidden":true},
+    {"args":["11111111111111111111"],"expected":[],"hidden":true},
+    {"args":["00123"],"expected":["0.0.1.23","0.0.12.3"],"hidden":true},
+    {"args":["2552550"],"expected":["2.55.25.50","2.55.255.0","25.5.25.50","25.5.255.0","25.52.5.50","25.52.55.0","255.2.5.50","255.2.55.0","255.25.5.0"],"hidden":true},
+    {"args":["3002001"],"expected":["30.0.200.1"],"hidden":true}
+  ]
+}

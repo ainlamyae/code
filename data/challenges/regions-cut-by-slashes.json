@@ -1,0 +1,91 @@
+{
+  "id": 959,
+  "title": "Regions Cut By Slashes",
+  "difficulty": "Medium",
+  "description": [
+    "A large square is divided into `n x n` cells of size `1 x 1`. Each cell is empty or crossed by one diagonal line that goes from corner to corner. The input `grid` is a list of `n` strings with `n` characters each:",
+    "- `' '` (a blank): the cell is empty.\n- `'/'`: a line from the bottom left to the top right corner of the cell.\n- `'\\\\'` (written with an escape, but one single backslash): a line from the top left to the bottom right corner.",
+    "The lines, together with the outer edge of the square, cut the area into regions. Return the number of regions. The borders between cells are not walls: only the diagonal lines and the outer edge separate areas."
+  ],
+  "examples": [
+    {
+      "input": "grid = [\" /\",\"/ \"]",
+      "output": "2",
+      "explanation": "The two lines form one long diagonal through the whole square and cut it into two halves."
+    },
+    {
+      "input": "grid = [\" /\",\"  \"]",
+      "output": "1",
+      "explanation": "The line cuts off the top left part of its cell only within that cell. One can walk around its lower end."
+    },
+    {
+      "input": "grid = [\"/\\\\\",\"\\\\/\"]",
+      "output": "5",
+      "explanation": "The four lines form a diamond in the middle. Its inside and the four corners are five regions."
+    }
+  ],
+  "constraints": [
+    "`n == grid.length == grid[i].length`",
+    "`1 <= n <= 30`",
+    "`grid[i][j]` is `'/'`, `'\\\\'` or `' '`."
+  ],
+  "function": "regionsBySlashes",
+  "params": [
+    "grid"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def regionsBySlashes(self, grid: List[str]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Each cell can be cut into smaller pieces that are never divided by a line. Then you only need to know which pieces are joined.",
+    "One way is to enlarge each cell to `3 x 3` pixels, draw the diagonals as blocked pixels, and count the connected areas of free pixels.",
+    "Another way is to join the grid points at the two ends of every line with union-find. Each line whose ends are already joined, the outer edge included, closes off a new region."
+  ],
+  "solutions": [
+    {
+      "name": "Grid Upscaling (3x3) + Breadth First Search",
+      "time": "O(n^2)",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def regionsBySlashes(self, grid: List[str]) -> int:\n        n = len(grid)\n        size = 3 * n\n        blocked = [[False] * size for _ in range(size)]\n\n        for r in range(n):\n            for c in range(n):\n                if grid[r][c] == '/':\n                    blocked[3 * r][3 * c + 2] = True\n                    blocked[3 * r + 1][3 * c + 1] = True\n                    blocked[3 * r + 2][3 * c] = True\n                elif grid[r][c] == '\\\\':\n                    blocked[3 * r][3 * c] = True\n                    blocked[3 * r + 1][3 * c + 1] = True\n                    blocked[3 * r + 2][3 * c + 2] = True\n\n        directions = [(1, 0), (-1, 0), (0, 1), (0, -1)]\n        regions = 0\n\n        for r in range(size):\n            for c in range(size):\n                if blocked[r][c]:\n                    continue\n                regions += 1\n                blocked[r][c] = True\n                queue = deque([(r, c)])\n                while queue:\n                    cr, cc = queue.popleft()\n                    for dr, dc in directions:\n                        nr, nc = cr + dr, cc + dc\n                        if 0 <= nr < size and 0 <= nc < size and not blocked[nr][nc]:\n                            blocked[nr][nc] = True\n                            queue.append((nr, nc))\n\n        return regions\n"
+    },
+    {
+      "name": "Union-Find (4 Triangles per Cell)",
+      "time": "O(n^2 * alpha(n^2))",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def regionsBySlashes(self, grid: List[str]) -> int:\n        n = len(grid)\n        total = 4 * n * n\n        parent = list(range(total))\n        size = [1] * total\n        components = total\n\n        def find(x):\n            while parent[x] != x:\n                parent[x] = parent[parent[x]]\n                x = parent[x]\n            return x\n\n        def union(x, y):\n            nonlocal components\n            px, py = find(x), find(y)\n            if px == py:\n                return\n            if size[px] < size[py]:\n                px, py = py, px\n            parent[py] = px\n            size[px] += size[py]\n            components -= 1\n\n        for r in range(n):\n            for c in range(n):\n                base = 4 * (r * n + c)\n                ch = grid[r][c]\n                if ch == '/':\n                    union(base, base + 3)\n                    union(base + 1, base + 2)\n                elif ch == '\\\\':\n                    union(base, base + 1)\n                    union(base + 2, base + 3)\n                else:\n                    union(base, base + 1)\n                    union(base + 1, base + 2)\n                    union(base + 2, base + 3)\n\n                if r + 1 < n:\n                    union(base + 2, 4 * ((r + 1) * n + c))\n                if c + 1 < n:\n                    union(base + 1, 4 * (r * n + c + 1) + 3)\n\n        return components\n"
+    },
+    {
+      "name": "Union-Find on Grid Vertices (Cycle Counting)",
+      "time": "O(n^2 * alpha(n^2))",
+      "space": "O(n^2)",
+      "code": "class Solution:\n    def regionsBySlashes(self, grid: List[str]) -> int:\n        n = len(grid)\n        points = n + 1\n        total = points * points\n        parent = list(range(total))\n        size = [1] * total\n\n        def find(x):\n            while parent[x] != x:\n                parent[x] = parent[parent[x]]\n                x = parent[x]\n            return x\n\n        def union(x, y):\n            px, py = find(x), find(y)\n            if px == py:\n                return False\n            if size[px] < size[py]:\n                px, py = py, px\n            parent[py] = px\n            size[px] += size[py]\n            return True\n\n        for r in range(points):\n            for c in range(points):\n                if r == 0 or r == n or c == 0 or c == n:\n                    union(0, r * points + c)\n\n        regions = 1\n        for r in range(n):\n            for c in range(n):\n                if grid[r][c] == '/':\n                    p1 = r * points + (c + 1)\n                    p2 = (r + 1) * points + c\n                    if not union(p1, p2):\n                        regions += 1\n                elif grid[r][c] == '\\\\':\n                    p1 = r * points + c\n                    p2 = (r + 1) * points + (c + 1)\n                    if not union(p1, p2):\n                        regions += 1\n\n        return regions\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[" /","/ "]],"expected":2,"hidden":false},
+    {"args":[[" /","  "]],"expected":1,"hidden":false},
+    {"args":[["/\\","\\/"]],"expected":5,"hidden":false},
+    {"args":[[" "]],"expected":1,"hidden":true},
+    {"args":[["/"]],"expected":2,"hidden":true},
+    {"args":[["\\"]],"expected":2,"hidden":true},
+    {"args":[["//","/ "]],"expected":3,"hidden":true},
+    {"args":[["\\/","/\\"]],"expected":4,"hidden":true},
+    {"args":[["//","//"]],"expected":4,"hidden":true},
+    {"args":[["\\\\","\\\\"]],"expected":4,"hidden":true},
+    {"args":[["/\\ ","\\/ ","   "]],"expected":3,"hidden":true},
+    {"args":[["   ","   ","   "]],"expected":1,"hidden":true},
+    {"args":[["/\\/","\\/\\","/\\/"]],"expected":8,"hidden":true},
+    {"args":[["  /"," / ","/  "]],"expected":2,"hidden":true},
+    {"args":[["   "," /\\"," \\/"]],"expected":3,"hidden":true},
+    {"args":[[" \\ ","/ /","//\\"]],"expected":3,"hidden":true},
+    {"args":[["\\//\\","/\\\\/","\\\\//","\\///"]],"expected":9,"hidden":true},
+    {"args":[["\\\\ /","\\ /\\"," \\ /","/\\ /"]],"expected":4,"hidden":true},
+    {"args":[["//\\\\/","\\//\\/","\\\\/\\\\","\\\\/\\/","\\\\/\\\\"]],"expected":10,"hidden":true},
+    {"args":[[" /\\\\  ","\\///\\ ","/ /\\\\\\","\\/\\  \\","   \\\\ ","/\\/\\//"]],"expected":7,"hidden":true},
+    {"args":[["\\/\\//\\/\\","\\/\\\\\\\\\\/","\\\\/////\\","////\\/\\/","\\//\\\\///","\\/\\\\\\\\\\\\","//\\\\\\\\/\\","/\\/\\///\\"]],"expected":22,"hidden":true},
+    {"args":[["  \\ /\\\\\\/\\"," \\\\\\/ \\\\ /","\\\\/\\\\/ \\/ ","  /  //\\ /","\\/  \\ \\ \\/"," \\\\\\ / /  ","\\\\/\\ / \\//","\\/ /\\//   ","/\\ // /\\ /","\\/\\\\/\\  \\ "]],"expected":9,"hidden":true},
+    {"args":[["/////\\\\\\\\\\\\/\\/\\","//\\/\\/\\//\\/\\///","\\\\\\/\\\\//\\///\\//","//\\//\\////\\\\\\\\\\","\\//\\///\\\\\\\\\\\\//","\\\\/\\/\\\\\\//\\//\\/","\\/\\/\\/\\\\/\\/\\\\/\\","//////\\/\\////\\\\","\\\\//\\/////\\\\/\\/","///\\//\\\\///\\/\\\\","\\\\\\/\\\\/\\\\/\\//\\/","//\\\\\\\\///\\//\\\\/","/\\\\\\/\\\\\\///\\//\\","\\\\\\/\\//\\//\\\\//\\","\\\\\\///\\/\\///\\/\\"]],"expected":52,"hidden":true},
+    {"args":[["\\\\/\\\\/\\//\\\\/\\\\/\\//\\///\\//\\//\\\\","\\\\/\\\\\\//\\/\\////\\//\\\\\\\\\\//\\\\\\\\\\","\\\\/\\\\//\\/\\\\\\/\\/\\/\\\\\\\\/\\/\\/\\/\\\\","///\\\\\\\\/\\\\\\/\\/\\/\\/\\/\\////\\\\\\//","/\\\\//\\\\//\\\\\\/\\\\/\\\\\\/\\//\\\\\\/\\//","/\\/\\\\///\\\\\\\\///\\///\\\\\\///////\\","\\\\\\////\\/\\\\\\///\\\\\\/\\\\\\\\//////\\","\\\\\\/\\////\\//\\\\//\\\\/////\\/\\///\\","/\\/\\\\\\\\\\////\\\\/\\\\/\\/\\/\\/////\\/","//\\\\/\\///\\/\\\\/\\/\\\\/\\/\\/\\\\/\\\\/\\","/\\//\\\\\\\\//\\/\\//\\\\\\/\\\\///\\\\\\\\\\\\","\\\\///\\\\\\/\\\\\\\\\\\\////\\\\/\\\\\\\\\\\\\\/","//\\////\\//\\//\\/////\\/\\\\\\//\\/\\\\","\\/\\/\\\\//\\\\/\\\\/\\\\//\\//\\\\\\\\\\\\\\\\/","\\//\\/\\/\\\\\\\\////\\\\\\\\\\\\\\\\\\/\\\\/\\/","//\\\\/\\\\\\\\\\\\\\\\\\/\\\\\\////////\\/\\/","\\///\\//\\\\//\\/\\\\/\\///\\/\\\\\\\\/\\//","\\//\\\\\\\\/\\\\//\\\\/\\\\//\\\\/\\//\\/\\//","\\\\\\\\\\\\\\/\\\\\\/\\//\\//\\//\\\\\\\\///\\/","//////\\\\\\//\\///\\\\\\\\//\\\\//\\//\\/","//\\\\/\\/\\///\\\\//\\\\/\\/\\/\\\\/\\\\\\\\/","\\//////\\\\/\\\\\\\\/\\/\\/\\/\\\\/////\\\\","\\\\//\\\\\\//\\\\///\\/\\/\\\\\\\\\\\\\\//\\//","///\\\\\\\\///\\///\\\\\\\\/\\\\\\\\\\\\\\///\\","//\\\\//\\/\\/\\///\\\\/\\\\\\\\/\\\\\\/\\\\//","/\\\\////\\\\\\///\\/\\\\/\\//\\//\\////\\","//\\/////\\\\//\\//\\////\\\\\\\\//\\\\\\/","\\\\/\\\\\\/\\\\//\\\\/\\\\\\\\\\\\\\///\\////\\","//\\\\//////\\\\\\////\\/\\/\\\\//\\/\\\\\\","/\\/\\/\\/\\\\\\//\\////\\//\\//\\/\\///\\"]],"expected":142,"hidden":true},
+    {"args":[["\\\\\\// /\\\\/\\/\\\\/\\ //\\ \\ \\/\\\\// ","  \\\\//\\\\/\\\\\\////\\ / \\ \\///\\ \\\\"," \\\\ \\\\\\/\\//\\ \\\\ \\/\\//\\\\\\/ \\/\\\\","\\ \\\\  \\\\  ///\\ /\\ \\ \\\\/\\\\ ////","/\\/\\ \\/\\\\///\\/  //\\\\/\\\\  //\\ /","/\\/// /\\ \\//\\ \\///\\/ \\/  /\\/\\ ","\\\\\\/// \\/\\\\ /\\/ /\\/\\//  \\ //\\ "," / \\/ \\//\\//\\\\//\\ /\\//\\/\\\\\\\\/ ","\\  \\\\\\\\// \\/\\\\\\\\\\\\\\\\\\\\\\\\//\\/\\\\","\\\\/// \\ \\\\//\\\\/\\//\\\\  / /\\ /\\ ","///\\ / /  //\\\\// /\\\\///\\\\\\\\ /\\","/\\ \\///\\\\/\\/// /\\\\// /\\\\/\\\\/\\ ","\\/\\/\\ / \\ \\/\\/\\//  \\\\\\\\///  / "," \\     \\// \\ \\/\\///\\\\\\////\\ /\\","\\ //\\  \\/\\ /////  // \\// // \\ ","\\///  /   ///\\\\/ /////\\\\\\\\ \\/\\","//\\ / \\/\\///\\\\///\\\\\\ /////\\/\\/","/\\/// \\//////\\/ \\/\\/\\ // /\\\\  ","///\\/\\// /\\ /\\/ ///\\\\// //\\ / ","///\\//// /\\\\\\\\\\\\\\\\\\\\\\/\\//\\ ///","/// /\\// / \\// \\/\\//\\ //\\\\  /\\","\\//\\ \\/\\/\\/\\ \\/\\ / / ///////\\\\"," ///  \\\\\\///\\\\\\/\\///// \\/\\\\/\\\\","/\\/ /   \\\\\\\\\\/\\/\\\\\\ \\\\\\\\/\\\\/ /","/\\/\\/ \\////\\ /\\//\\\\\\ \\/\\ \\/\\/\\","\\ ///////\\\\//\\\\\\\\\\\\//\\\\\\/\\/// ","/ \\\\\\/\\\\\\\\\\//    \\\\/\\\\/\\\\\\\\ \\/","\\\\\\\\///\\// \\  \\/\\/\\/ \\ \\/\\\\/\\ ","/\\\\\\\\\\\\/////\\///\\/  \\ \\//\\//\\ ","\\\\\\//\\\\/// \\/\\/\\ \\ \\//\\\\/\\/\\\\\\"]],"expected":52,"hidden":true},
+    {"args":[["/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/","/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\","\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/"]],"expected":481,"hidden":true}
+  ]
+}

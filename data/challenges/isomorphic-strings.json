@@ -1,0 +1,83 @@
+{
+  "id": 205,
+  "title": "Isomorphic Strings",
+  "difficulty": "Easy",
+  "description": [
+    "Two strings `s` and `t` of equal length are **isomorphic** if there is a replacement rule for characters that turns `s` into `t`.",
+    "The rule must be consistent and one-to-one: every occurrence of a character in `s` is replaced by the same character, and two different characters never get the same replacement. A character may be replaced by itself, and the order of positions does not change.",
+    "Return `true` if `s` and `t` are isomorphic, otherwise `false`."
+  ],
+  "examples": [
+    {
+      "input": "s = \"noon\", t = \"peep\"",
+      "output": "true",
+      "explanation": "Replace `n` by `p` and `o` by `e`."
+    },
+    {
+      "input": "s = \"abc\", t = \"xyx\"",
+      "output": "false",
+      "explanation": "`a` and `c` would both have to become `x`."
+    },
+    {
+      "input": "s = \"aab\", t = \"xyz\"",
+      "output": "false",
+      "explanation": "`a` would have to become both `x` and `y`."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 5 * 10^4`",
+    "`t.length == s.length`",
+    "`s` and `t` consist of any valid ASCII characters."
+  ],
+  "function": "isIsomorphic",
+  "params": [
+    "s",
+    "t"
+  ],
+  "starterCode": "class Solution:\n    def isIsomorphic(self, s: str, t: str) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Look at the characters at the same position in both strings: each such pair is one demand on the rule.",
+    "Remember the replacement of every character already seen. What if a new pair contradicts it?",
+    "That alone misses two characters sharing one replacement. Check the reverse direction as well."
+  ],
+  "solutions": [
+    {
+      "name": "Hash Map (Two Pass)",
+      "time": "O(n)",
+      "space": "O(m)",
+      "code": "class Solution:\n    def helper(self, s: str, t: str) -> bool:\n        mp = {}\n        for i in range(len(s)):\n            if (s[i] in mp) and (mp[s[i]] != t[i]):\n                return False\n            mp[s[i]] = t[i]\n        return True\n\n    def isIsomorphic(self, s: str, t: str) -> bool:\n        return self.helper(s, t) and self.helper(t, s)\n"
+    },
+    {
+      "name": "Hash Map (One Pass)",
+      "time": "O(n)",
+      "space": "O(m)",
+      "code": "class Solution:\n    def isIsomorphic(self, s: str, t: str) -> bool:\n        mapST, mapTS = {}, {}\n\n        for i in range(len(s)):\n            c1, c2 = s[i], t[i]\n            if ((c1 in mapST and mapST[c1] != c2) or\n                (c2 in mapTS and mapTS[c2] != c1)):\n                return False\n            mapST[c1] = c2\n            mapTS[c2] = c1\n\n        return True\n"
+    }
+  ],
+  "testcases": [
+    {"args":["noon","peep"],"expected":true,"hidden":false},
+    {"args":["abc","xyx"],"expected":false,"hidden":false},
+    {"args":["aab","xyz"],"expected":false,"hidden":false},
+    {"args":["a","a"],"expected":true,"hidden":true},
+    {"args":["a","b"],"expected":true,"hidden":true},
+    {"args":["egg","add"],"expected":true,"hidden":true},
+    {"args":["foo","bar"],"expected":false,"hidden":true},
+    {"args":["paper","title"],"expected":true,"hidden":true},
+    {"args":["badc","baba"],"expected":false,"hidden":true},
+    {"args":["ab","aa"],"expected":false,"hidden":true},
+    {"args":["aa","ab"],"expected":false,"hidden":true},
+    {"args":["13 1","a3Ca"],"expected":true,"hidden":true},
+    {"args":["abab","baba"],"expected":true,"hidden":true},
+    {"args":["abcba","xyzyx"],"expected":true,"hidden":true},
+    {"args":["abcba","xyzxy"],"expected":false,"hidden":true},
+    {"args":["aB1 !","!a B1"],"expected":true,"hidden":true},
+    {"args":["bbbaaaba","aaabbbba"],"expected":false,"hidden":true},
+    {"args":["aakiagkdgl","xxjtxfjkfr"],"expected":true,"hidden":true},
+    {"args":["aakiagkdglyz","xxjtxfjkfr--"],"expected":false,"hidden":true},
+    {"args":["eejhigjahdlggkcfilklfbhkibcigfhlahaeljjjgkccidadiidgifjfhekijlagliciidgahfjidighfgfaiijjfhjadkcijcbi","ssbvcnbjvdinnkyfcikifmvkcmycnfvijvjsibbbnkyycdjdccdncfbfvskcbijnicyccdnjvfbcdcnvfnfjccbbfvbjdkycbymc"],"expected":true,"hidden":true},
+    {"args":["eejhigjahdlggkcfilklfbhkibcigfhlahaeljjjgkccidadiidgifjfhekijlagliciidgahfjidighfgfaiijjfhjadkcijcbizz","ssbvcnbjvdinnkyfcikifmvkcmycnfvijvjsibbbnkyycdjdccdncfbfvskcbijnicyccdnjvfbcdcnvfnfjccbbfvbjdkycbymc01"],"expected":false,"hidden":true},
+    {"args":["klehlfhhbaegfgdebelidjgadagcalchlikgidklihdikagkjfkkgalecdaebbeelcgjecaiajdjhcljiagdfbdjkgjdhbkgeihafjgeacdfjcfgdekbgifkihidblabcccidefjiefffbedjlhcjibfagbgccfbjjgbjidjbefejibhebaeajkabgbaddjgcbhckdclbggieielhfbdkfaaaeljfhgfgbbfjhbedjilhkfecideddfbebhbkjkfdgeafcfjedfbijjjbddadgbeiblbakaefhhcbifbikccccfeblijecdcilafjkilldcegicalkdebkhgieihihagfcehakgjaalfjcjcceegjgcjbdhacifikhkklddfhkhdlgfijlkekdabikfcideeleifclllhjbbjijgccegdjlahkglkfgicilaibekbelbcjkklbhdgggcfhcjhdbgjigbkeedgliadihjaakjdedcecideejekhcifhgbdjgdebabjlaieklkcbifjegikfifabhlhfeigflkjhbkggdiaekjlllidhjigllelchjkidfiakgjggfjjlllbhldkkekaglkckgecbjafelgkiechehchiaeibljgbfbkhacilclbgklejediddfebblikfhiilaceklliefjldgigchejfldejldkajgfgdedbklcjhjlcjehiccclhfegdbldlkebbdgfhbcaajadkahliljhfkebjlcbdgdhhgcddehijgdhlefhjbdbaaahfgjedgckcaagckiajgecbhkeaaiaicaebgbdahkclekdkhgfkeekkddajjcfgjlikiafigidligkbleljlbecbcadgaakbihifbfaciahkcglhaliebefbeagaleflcegbkebgdiidffigjhbckhiiljliiaelcdfgifbgfcjbaekifgeffeflliiaibcflffjbhehhflgbjacaihjedljlffkfgehjfiicacekdjcbcgljabikelbdebkjikbbdkcigajfhleddjhdghkfidhlbegdaligihbgjijjgafhadellkaibeilfikjieigiigjkjehecihjcicekaglkjafggekkabbagehefklhfghbhfcgcacefcjegeielglegfhdlhglgbbcdcdlabechbgklcabgjaidigfakblikgklbekechladkkbgbkhekihgbjhbcgjldciegliehkidjfhbalkfleaikhebdieeldgccedgikjaijicgeehleehdhfjhdfcjcljlhicaifilckdfjhhfbccledbkilajckbdjdijkegfaaejdbldekkfejligabffcbeckjafbblbefdeiafabcgflkldbkfeaifbfklcjegbkjjlihjgigedkeicajibcddgeiaeieiehcglblfbkifiilikjajehkccbjckdhffeccghgbjceekkkjaiakcglibhagjkgefggjhabhakllaabjciifiejkfhldjdbifcbalfglfekkajgggfefhldkjicafkbicikkhflbjahdgkcgldbdffkdkhlhfhkkldghgibjheccaggbakbchgkieccibeahgklldilgaidgckcfkdbiiccgjaidgdaildliljkibdghbjkagbibkhaidaaehelgcjcilfikhigiclglgdhefcejecljblffceeefgejhacceddbjijdigldjcihgldbkbckaalgggkcjjckiibdgcedklgflcdelcfhiebiedlhaejjbjfhejaafcckbbgkjdldiigbldgkicljelalbdjgkhijdeakckkiidgekggehbkcciahahdglifdbbklaghdcjidigifddfkjbfahajccehajibjgbgijkegefhaihagejlfcjjiebjfggiajjbajiabfffiakfjbhkbihfiiacffdcjcjbgfigffejfalbkdegiejjbblcegbceilkeddbelhaliedibiffeicahflaafglcialjlkkigcddbjcjiblehdafhfjlfdkaahaceiaadbicaiddhedhiffgkbdjcdkjejgjhfahabkkjkjgljffbkgdlihjjkiihjkljhjhcekiejgjieeeajahhfdihdlhflkcggakbfaeilaegaffejadlbfbkkbclegjfdakllciljkfeeggihbdgdjajdkddlggdjclellfallkehhckcafgifihfjbjkeikegaebkhbidjlklegfdabjiiicceabdakagllabaaaiffajaidhdeejiiedcdgadilhaffgbajcikbcddcebaflcbhcdalefajbhddkcbadallbbldeleigdlaledfffhkjgkgbgdhfcjkbdbgeieffghfffghiafcecejcillcchkkcccbjedfkfcehebgcifhbckfbkchiaaldkflfifikkffkbcgaejldadefjgdfadeljadbcdfieccdbejiiijighjihcifdgbeddccdachfcafbjdkldbhkkdjfcjlkladfhiaafhifchbifkljkejfjbhfgbebkkfacfdfeeehgaeckeabggjdefkljhjejekcfcfbgfiljldghchldalkdblbaiihjhlficjlhgagililhcjjfalffhdlkkiebhfdcchafjfcjhhajdjahkcidghbfeccfccljiedilghhiiecijiejdekckafbgglkilcjhhihfdablbbigchgchhijajdjhhgefcjecaiakbidhfhflbgalheghfibcgigjlhicfcfcjdddhkcblbgahcfifegaghlhellekjgfecbhchchbibiffhkikfljfijhfhlgidcdidjdafjafgafffjjkgdedfglgkcagkfjjddbjfgdlebgafbgcbilcfcggfiklieddcciccbhj","ujknjgnndrkpgplkdkjslfprlrpqrjqnjsupslujsnlsurpufguuprjkqlrkddkkjqpfkqrsrflfnqjfsrplgdlfupflndupksnrgfpkrqlgfqgplkudpsgusnsldjrdqqqslkgfskgggdklfjnqfsdgrpdpqqgdffpdfslfdkgkfsdnkdrkrfurdpdrllfpqdnqulqjdppskskjngdlugrrrkjfgnpgpddgfndklfsjnugkqslkllgdkdndufuglpkrgqgfklgdsfffdllrlpdksdjdrurkgnnqdsgdsuqqqqgkdjsfkqlqsjrgfusjjlqkpsqrjulkdunpsksnsnrpgqknrupfrrjgfqfqqkkpfpqfdlnrqsgsunuujllgnunljpgsfjukulrdsugqslkkjksgqjjjnfddfsfpqqkplfjrnupjugpsqsjrsdkudkjdqfuujdnlpppqgnqfnldpfspdukklpjsrlsnfrruflklqkqslkkfkunqsgnpdlfplkdrdfjrskujuqdsgfkpsugsgrdnjngkspgjufndupplsrkufjjjslnfspjjkjqnfuslgsrupfppgffjjjdnjluukurpjuqupkqdfrgkjpuskqnknqnsrksdjfpdgdunrqsjqjdpujkfklsllgkddjsugnssjrqkujjskgfjlpspqnkfgjlkfjlurfpgplkldujqfnfjqfknsqqqjngkpldjljukddlpgndqrrfrlurnjsjfngukdfjqdlplnnpqllknsfplnjkgnfdldrrrngpfklpquqrrpqusrfpkqdnukrrsrsqrkdpdlrnuqjkulunpgukkuullrffqgpfjsusrgspsljspudjkjfjdkqdqrlprrudsnsgdgrqsrnuqpjnrjskdkgdkrprjkgjqkpdukdplsslggspfndqunssjfjssrkjqlgpsgdpgqfdrkusgpkggkgjjssrsdqgjggfdnknngjpdfrqrsnfkljfjggugpknfgssqrqkulfqdqpjfrdsukjdlkdufsuddluqsprfgnjkllfnlpnugslnjdkplrjspsndpfsffprgnrlkjjursdksjgsufskspsspfufknkqsnfqsqkurpjufrgppkuurddrpknkgujngpndngqpqrqkgqfkpkskjpjkpgnljnpjpddqlqljrdkqndpujqrdpfrslspgrudjsupujdkukqnjrluudpdunkusnpdfndqpfjlqskpjsknuslfgndrjugjkrsunkdlskkjlpqqklpsufrsfsqpkknjkknlngfnlgqfqjfjnsqrsgsjqulgfnngdqqjkldusjrfqudlflsfukpgrrkfldjlkuugkfjsprdggqdkqufrgddjdkglksrgrdqpgjujldugkrsgdgujqfkpduffjsnfpspkluksqrfsdqllpksrksksknqpjdjgdusgssjsufrfknuqqdfqulnggkqqpnpdfqkkuuufrsruqpjsdnrpfupkgppfnrdnrujjrrdfqssgskfugnjlfldsgqdrjgpjgkuurfpppgkgnjlufsqrgudsqsuungjdfrnlpuqpjldlggulunjngnuujlpnpsdfnkqqrppdrudqnpuskqqsdkrnpujjlsjprslpquqguldssqqpfrslplrsjljsjfusdlpndfurpdsdunrslrrknkjpqfqsjgsunspsqjpjplnkgqkfkqjfdjggqkkkgpkfnrqqklldfsflspjlfqsnpjldudqurrjpppuqffqussdlpqklujpgjqlkjqgnskdskljnrkffdfgnkfrrgqquddpufljlsspdjlpusqjfkjrjdlfpunsflkruquusslpkuppknduqqsrnrnlpjsglddujrpnlqfslspsgllgufdgrnrfqqknrfsdfpdpsfukpkgnrsnrpkfjgqffskdfgppsrffdrfsrdgggsrugfdnudsngssrqgglqfqfdpgspggkfgrjdulkpskffddjqkpdqksjuklldkjnrjsklsdsggksqrngjrrgpjqsrjfjuuspqlldfqfsdjknlrgngfjglurrnrqksrrldsqrsllnklnsggpudlfqlufkfpfngrnrduufufpjfggdupljsnffussnfujfnfnqkuskfpfskkkrfrnnglsnljngjuqpprudgrksjrkprggkfrljdgduudqjkpfglrujjqsjfugkkppsndlplfrflulljpplfqjkjjgrjjuknnquqrgpsgsngfdfuksukprkdundslfjujkpglrdfsssqqkrdlrurpjjrdrrrsggrfrslnlkkfssklqlprlsjnrggpdrfqsudqllqkdrgjqdnqlrjkgrfdnlluqdrlrjjddjlkjkspljrjklgggnufpupdplngqfudldpkskggpngggpnsrgqkqkfqsjjqqnuuqqqdfklgugqknkdpqsgndqugduqnsrrjlugjgsgsuuggudqprkfjlrlkgfplgrlkjfrldqlgskqqldkfsssfspnfsnqsglpdkllqqlrqngqrgdflujldnuulfgqfjujrlgnsrrgnsgqndsgujfukfgfdngpdkduugrqglgkkknprkqukrdppflkgujfnfkfkuqgqgdpgsjfjlpnqnjlrjuldjdrssnfnjgsqfjnprpsjsjnqffgrjggnljuuskdnglqqnrgfgqfnnrflfrnuqslpndgkqqgqqjfsklsjpnnsskqsfskflkuqurgdppjusjqfnnsnglrdjddspqnpqnnsfrflfnnpkgqfkqrsrudslngngjdprjnkpngsdqpspfjnsqgqgqflllnuqdjdprnqgsgkprpnjnkjjkufpgkqdnqnqndsdsggnusugjfgsfngnjpslqlslflrgfrgprgggffuplklgpjpuqrpugfflldfgpljkdprgdpqdsjqgqppgsujskllqqsqqdnf"],"expected":true,"hidden":true},
+    {"args":["klehlfhhbaegfgdebelidjgadagcalchlikgidklihdikagkjfkkgalecdaebbeelcgjecaiajdjhcljiagdfbdjkgjdhbkgeihafjgeacdfjcfgdekbgifkihidblabcccidefjiefffbedjlhcjibfagbgccfbjjgbjidjbefejibhebaeajkabgbaddjgcbhckdclbggieielhfbdkfaaaeljfhgfgbbfjhbedjilhkfecideddfbebhbkjkfdgeafcfjedfbijjjbddadgbeiblbakaefhhcbifbikccccfeblijecdcilafjkilldcegicalkdebkhgieihihagfcehakgjaalfjcjcceegjgcjbdhacifikhkklddfhkhdlgfijlkekdabikfcideeleifclllhjbbjijgccegdjlahkglkfgicilaibekbelbcjkklbhdgggcfhcjhdbgjigbkeedgliadihjaakjdedcecideejekhcifhgbdjgdebabjlaieklkcbifjegikfifabhlhfeigflkjhbkggdiaekjlllidhjigllelchjkidfiakgjggfjjlllbhldkkekaglkckgecbjafelgkiechehchiaeibljgbfbkhacilclbgklejediddfebblikfhiilaceklliefjldgigchejfldejldkajgfgdedbklcjhjlcjehiccclhfegdbldlkebbdgfhbcaajadkahliljhfkebjlcbdgdhhgcddehijgdhlefhjbdbaaahfgjedgckcaagckiajgecbhkeaaiaicaebgbdahkclekdkhgfkeekkddajjcfgjlikiafigidligkbleljlbecbcadgaakbihifbfaciahkcglhaliebefbeagaleflcegbkebgdiidffigjhbckhiiljliiaelcdfgifbgfcjbaekifgeffeflliiaibcflffjbhehhflgbjacaihjedljlffkfgehjfiicacekdjcbcgljabikelbdebkjikbbdkcigajfhleddjhdghkfidhlbegdaligihbgjijjgafhadellkaibeilfikjieigiigjkjehecihjcicekaglkjafggekkabbagehefklhfghbhfcgcacefcjegeielglegfhdlhglgbbcdcdlabechbgklcabgjaidigfakblikgklbekechladkkbgbkhekihgbjhbcgjldciegliehkidjfhbalkfleaikhebdieeldgccedgikjaijicgeehleehdhfjhdfcjcljlhicaifilckdfjhhfbccledbkilajckbdjdijkegfaaejdbldekkfejligabffcbeckjafbblbefdeiafabcgflkldbkfeaifbfklcjegbkjjlihjgigedkeicajibcddgeiaeieiehcglblfbkifiilikjajehkccbjckdhffeccghgbjceekkkjaiakcglibhagjkgefggjhabhakllaabjciifiejkfhldjdbifcbalfglfekkajgggfefhldkjicafkbicikkhflbjahdgkcgldbdffkdkhlhfhkkldghgibjheccaggbakbchgkieccibeahgklldilgaidgckcfkdbiiccgjaidgdaildliljkibdghbjkagbibkhaidaaehelgcjcilfikhigiclglgdhefcejecljblffceeefgejhacceddbjijdigldjcihgldbkbckaalgggkcjjckiibdgcedklgflcdelcfhiebiedlhaejjbjfhejaafcckbbgkjdldiigbldgkicljelalbdjgkhijdeakckkiidgekggehbkcciahahdglifdbbklaghdcjidigifddfkjbfahajccehajibjgbgijkegefhaihagejlfcjjiebjfggiajjbajiabfffiakfjbhkbihfiiacffdcjcjbgfigffejfalbkdegiejjbblcegbceilkeddbelhaliedibiffeicahflaafglcialjlkkigcddbjcjiblehdafhfjlfdkaahaceiaadbicaiddhedhiffgkbdjcdkjejgjhfahabkkjkjgljffbkgdlihjjkiihjkljhjhcekiejgjieeeajahhfdihdlhflkcggakbfaeilaegaffejadlbfbkkbclegjfdakllciljkfeeggihbdgdjajdkddlggdjclellfallkehhckcafgifihfjbjkeikegaebkhbidjlklegfdabjiiicceabdakagllabaaaiffajaidhdeejiiedcdgadilhaffgbajcikbcddcebaflcbhcdalefajbhddkcbadallbbldeleigdlaledfffhkjgkgbgdhfcjkbdbgeieffghfffghiafcecejcillcchkkcccbjedfkfcehebgcifhbckfbkchiaaldkflfifikkffkbcgaejldadefjgdfadeljadbcdfieccdbejiiijighjihcifdgbeddccdachfcafbjdkldbhkkdjfcjlkladfhiaafhifchbifkljkejfjbhfgbebkkfacfdfeeehgaeckeabggjdefkljhjejekcfcfbgfiljldghchldalkdblbaiihjhlficjlhgagililhcjjfalffhdlkkiebhfdcchafjfcjhhajdjahkcidghbfeccfccljiedilghhiiecijiejdekckafbgglkilcjhhihfdablbbigchgchhijajdjhhgefcjecaiakbidhfhflbgalheghfibcgigjlhicfcfcjdddhkcblbgahcfifegaghlhellekjgfecbhchchbibiffhkikfljfijhfhlgidcdidjdafjafgafffjjkgdedfglgkcagkfjjddbjfgdlebgafbgcbilcfcggfiklieddcciccbhjzz","ujknjgnndrkpgplkdkjslfprlrpqrjqnjsupslujsnlsurpufguuprjkqlrkddkkjqpfkqrsrflfnqjfsrplgdlfupflndupksnrgfpkrqlgfqgplkudpsgusnsldjrdqqqslkgfskgggdklfjnqfsdgrpdpqqgdffpdfslfdkgkfsdnkdrkrfurdpdrllfpqdnqulqjdppskskjngdlugrrrkjfgnpgpddgfndklfsjnugkqslkllgdkdndufuglpkrgqgfklgdsfffdllrlpdksdjdrurkgnnqdsgdsuqqqqgkdjsfkqlqsjrgfusjjlqkpsqrjulkdunpsksnsnrpgqknrupfrrjgfqfqqkkpfpqfdlnrqsgsunuujllgnunljpgsfjukulrdsugqslkkjksgqjjjnfddfsfpqqkplfjrnupjugpsqsjrsdkudkjdqfuujdnlpppqgnqfnldpfspdukklpjsrlsnfrruflklqkqslkkfkunqsgnpdlfplkdrdfjrskujuqdsgfkpsugsgrdnjngkspgjufndupplsrkufjjjslnfspjjkjqnfuslgsrupfppgffjjjdnjluukurpjuqupkqdfrgkjpuskqnknqnsrksdjfpdgdunrqsjqjdpujkfklsllgkddjsugnssjrqkujjskgfjlpspqnkfgjlkfjlurfpgplkldujqfnfjqfknsqqqjngkpldjljukddlpgndqrrfrlurnjsjfngukdfjqdlplnnpqllknsfplnjkgnfdldrrrngpfklpquqrrpqusrfpkqdnukrrsrsqrkdpdlrnuqjkulunpgukkuullrffqgpfjsusrgspsljspudjkjfjdkqdqrlprrudsnsgdgrqsrnuqpjnrjskdkgdkrprjkgjqkpdukdplsslggspfndqunssjfjssrkjqlgpsgdpgqfdrkusgpkggkgjjssrsdqgjggfdnknngjpdfrqrsnfkljfjggugpknfgssqrqkulfqdqpjfrdsukjdlkdufsuddluqsprfgnjkllfnlpnugslnjdkplrjspsndpfsffprgnrlkjjursdksjgsufskspsspfufknkqsnfqsqkurpjufrgppkuurddrpknkgujngpndngqpqrqkgqfkpkskjpjkpgnljnpjpddqlqljrdkqndpujqrdpfrslspgrudjsupujdkukqnjrluudpdunkusnpdfndqpfjlqskpjsknuslfgndrjugjkrsunkdlskkjlpqqklpsufrsfsqpkknjkknlngfnlgqfqjfjnsqrsgsjqulgfnngdqqjkldusjrfqudlflsfukpgrrkfldjlkuugkfjsprdggqdkqufrgddjdkglksrgrdqpgjujldugkrsgdgujqfkpduffjsnfpspkluksqrfsdqllpksrksksknqpjdjgdusgssjsufrfknuqqdfqulnggkqqpnpdfqkkuuufrsruqpjsdnrpfupkgppfnrdnrujjrrdfqssgskfugnjlfldsgqdrjgpjgkuurfpppgkgnjlufsqrgudsqsuungjdfrnlpuqpjldlggulunjngnuujlpnpsdfnkqqrppdrudqnpuskqqsdkrnpujjlsjprslpquqguldssqqpfrslplrsjljsjfusdlpndfurpdsdunrslrrknkjpqfqsjgsunspsqjpjplnkgqkfkqjfdjggqkkkgpkfnrqqklldfsflspjlfqsnpjldudqurrjpppuqffqussdlpqklujpgjqlkjqgnskdskljnrkffdfgnkfrrgqquddpufljlsspdjlpusqjfkjrjdlfpunsflkruquusslpkuppknduqqsrnrnlpjsglddujrpnlqfslspsgllgufdgrnrfqqknrfsdfpdpsfukpkgnrsnrpkfjgqffskdfgppsrffdrfsrdgggsrugfdnudsngssrqgglqfqfdpgspggkfgrjdulkpskffddjqkpdqksjuklldkjnrjsklsdsggksqrngjrrgpjqsrjfjuuspqlldfqfsdjknlrgngfjglurrnrqksrrldsqrsllnklnsggpudlfqlufkfpfngrnrduufufpjfggdupljsnffussnfujfnfnqkuskfpfskkkrfrnnglsnljngjuqpprudgrksjrkprggkfrljdgduudqjkpfglrujjqsjfugkkppsndlplfrflulljpplfqjkjjgrjjuknnquqrgpsgsngfdfuksukprkdundslfjujkpglrdfsssqqkrdlrurpjjrdrrrsggrfrslnlkkfssklqlprlsjnrggpdrfqsudqllqkdrgjqdnqlrjkgrfdnlluqdrlrjjddjlkjkspljrjklgggnufpupdplngqfudldpkskggpngggpnsrgqkqkfqsjjqqnuuqqqdfklgugqknkdpqsgndqugduqnsrrjlugjgsgsuuggudqprkfjlrlkgfplgrlkjfrldqlgskqqldkfsssfspnfsnqsglpdkllqqlrqngqrgdflujldnuulfgqfjujrlgnsrrgnsgqndsgujfukfgfdngpdkduugrqglgkkknprkqukrdppflkgujfnfkfkuqgqgdpgsjfjlpnqnjlrjuldjdrssnfnjgsqfjnprpsjsjnqffgrjggnljuuskdnglqqnrgfgqfnnrflfrnuqslpndgkqqgqqjfsklsjpnnsskqsfskflkuqurgdppjusjqfnnsnglrdjddspqnpqnnsfrflfnnpkgqfkqrsrudslngngjdprjnkpngsdqpspfjnsqgqgqflllnuqdjdprnqgsgkprpnjnkjjkufpgkqdnqnqndsdsggnusugjfgsfngnjpslqlslflrgfrgprgggffuplklgpjpuqrpugfflldfgpljkdprgdpqdsjqgqppgsujskllqqsqqdnf01"],"expected":false,"hidden":true}
+  ]
+}

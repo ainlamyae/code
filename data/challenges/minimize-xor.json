@@ -1,0 +1,82 @@
+{
+  "id": 2429,
+  "title": "Minimize XOR",
+  "difficulty": "Medium",
+  "description": [
+    "You are given two positive integers `num1` and `num2`. Find the integer `x >= 0` that",
+    "- has exactly as many `1` bits in its binary form as `num2`, and\n- makes the value `x XOR num1` as small as possible.",
+    "Return `x`. There is always exactly one such number."
+  ],
+  "examples": [
+    {
+      "input": "num1 = 12, num2 = 1",
+      "output": "8",
+      "explanation": "`x` must have one `1` bit. `8 XOR 12 = 4`, while `4 XOR 12 = 8` and any other choice is larger still."
+    },
+    {
+      "input": "num1 = 9, num2 = 7",
+      "output": "11",
+      "explanation": "`x` needs three `1` bits. `9` is `1001`; setting one more bit in the cheapest place gives `1011`, and the XOR is only `2`."
+    },
+    {
+      "input": "num1 = 6, num2 = 3",
+      "output": "6",
+      "explanation": "`6` already has two `1` bits, so the XOR can be `0`."
+    }
+  ],
+  "constraints": [
+    "`1 <= num1, num2 <= 10^9`"
+  ],
+  "function": "minimizeXor",
+  "params": [
+    "num1",
+    "num2"
+  ],
+  "starterCode": "class Solution:\n    def minimizeXor(self, num1: int, num2: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Matching a high bit of `num1` is worth more than all lower bits together.",
+    "If `num2` has fewer `1` bits than `num1`, which bits of `num1` should be given up?",
+    "If it has more, all bits of `num1` are kept and extra ones are needed. At which positions do they cost the least?"
+  ],
+  "solutions": [
+    {
+      "name": "Greedy Bit Construction",
+      "time": "O(log (max(num1, num2)))",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minimizeXor(self, num1: int, num2: int) -> int:\n        targetBits = num2.bit_count()\n        res = 0\n\n        for bit in range(30, -1, -1):\n            if targetBits > 0 and (num1 & (1 << bit)):\n                res |= 1 << bit\n                targetBits -= 1\n\n        for bit in range(31):\n            if targetBits > 0 and not (res & (1 << bit)):\n                res |= 1 << bit\n                targetBits -= 1\n\n        return res\n"
+    },
+    {
+      "name": "Greedy Bit Modification (In-Place Adjustment)",
+      "time": "O(log (max(num1, num2)))",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minimizeXor(self, num1: int, num2: int) -> int:\n        cnt1 = num1.bit_count()\n        cnt2 = num2.bit_count()\n        res = num1\n\n        while cnt1 > cnt2:\n            res &= res - 1\n            cnt1 -= 1\n\n        while cnt1 < cnt2:\n            res |= res + 1\n            cnt1 += 1\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[12,1],"expected":8,"hidden":false},
+    {"args":[9,7],"expected":11,"hidden":false},
+    {"args":[6,3],"expected":6,"hidden":false},
+    {"args":[1,1],"expected":1,"hidden":true},
+    {"args":[1,2],"expected":1,"hidden":true},
+    {"args":[1,7],"expected":7,"hidden":true},
+    {"args":[4,1023],"expected":1023,"hidden":true},
+    {"args":[1023,4],"expected":512,"hidden":true},
+    {"args":[7,8],"expected":4,"hidden":true},
+    {"args":[8,7],"expected":11,"hidden":true},
+    {"args":[1000000000,1],"expected":536870912,"hidden":true},
+    {"args":[1,1000000000],"expected":8191,"hidden":true},
+    {"args":[1000000000,1000000000],"expected":1000000000,"hidden":true},
+    {"args":[536870912,536870911],"expected":805306367,"hidden":true},
+    {"args":[536870911,536870912],"expected":268435456,"hidden":true},
+    {"args":[65,84],"expected":67,"hidden":true},
+    {"args":[25,72],"expected":24,"hidden":true},
+    {"args":[5,19],"expected":7,"hidden":true},
+    {"args":[49,5],"expected":48,"hidden":true},
+    {"args":[33,16],"expected":32,"hidden":true},
+    {"args":[508,780],"expected":480,"hidden":true},
+    {"args":[471326,495186],"expected":471326,"hidden":true},
+    {"args":[699642631,407608742],"expected":699642630,"hidden":true},
+    {"args":[846885254,225437260],"expected":846885263,"hidden":true}
+  ]
+}

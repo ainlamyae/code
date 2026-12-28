@@ -1,0 +1,87 @@
+{
+  "id": 1790,
+  "title": "Check if One String Swap Can Make Strings Equal",
+  "difficulty": "Easy",
+  "description": [
+    "You are given two strings `s1` and `s2` of equal length. A swap picks two positions of one string and exchanges the characters there. The two positions may be the same, in which case nothing changes.",
+    "Return `true` if the strings are equal already or can be made equal with **at most one** swap in **one** of them. Otherwise return `false`."
+  ],
+  "examples": [
+    {
+      "input": "s1 = \"paper\", s2 = \"pepar\"",
+      "output": "true",
+      "explanation": "Exchanging the `a` and the `e` in either string makes them equal."
+    },
+    {
+      "input": "s1 = \"aab\", s2 = \"abb\"",
+      "output": "false",
+      "explanation": "They differ in one position only, and a swap cannot repair that."
+    },
+    {
+      "input": "s1 = \"same\", s2 = \"same\"",
+      "output": "true",
+      "explanation": "No swap is needed."
+    }
+  ],
+  "constraints": [
+    "`1 <= s1.length, s2.length <= 100`",
+    "`s1.length == s2.length`",
+    "`s1` and `s2` contain only lowercase English letters"
+  ],
+  "function": "areAlmostEqual",
+  "params": [
+    "s1",
+    "s2"
+  ],
+  "starterCode": "class Solution:\n    def areAlmostEqual(self, s1: str, s2: str) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Look only at the positions where the strings differ.",
+    "How many such positions can one swap repair?",
+    "With exactly two differences, the characters must match crosswise."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n^3)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def areAlmostEqual(self, s1: str, s2: str) -> bool:\n        if s1 == s2:\n            return True\n\n        n = len(s1)\n        chars = list(s1)\n        for i in range(n):\n            for j in range(i + 1, n):\n                chars[i], chars[j] = chars[j], chars[i]\n                if \"\".join(chars) == s2:\n                    return True\n                chars[i], chars[j] = chars[j], chars[i]\n        return False\n"
+    },
+    {
+      "name": "Frequency Count",
+      "time": "O(n)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def areAlmostEqual(self, s1: str, s2: str) -> bool:\n        count = [0] * 26\n        diff = 0\n        for a, b in zip(s1, s2):\n            count[ord(a) - ord(\"a\")] += 1\n            count[ord(b) - ord(\"a\")] -= 1\n            if a != b:\n                diff += 1\n\n        if diff != 0 and diff != 2:\n            return False\n        for c in count:\n            if c != 0:\n                return False\n        return True\n"
+    },
+    {
+      "name": "Iteration",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def areAlmostEqual(self, s1: str, s2: str) -> bool:\n        first = second = -1\n        for i in range(len(s1)):\n            if s1[i] != s2[i]:\n                if first == -1:\n                    first = i\n                elif second == -1:\n                    second = i\n                else:\n                    return False\n\n        if first == -1:\n            return True\n        if second == -1:\n            return False\n        return s1[first] == s2[second] and s1[second] == s2[first]\n"
+    }
+  ],
+  "testcases": [
+    {"args":["paper","pepar"],"expected":true,"hidden":false},
+    {"args":["aab","abb"],"expected":false,"hidden":false},
+    {"args":["same","same"],"expected":true,"hidden":false},
+    {"args":["a","a"],"expected":true,"hidden":true},
+    {"args":["a","b"],"expected":false,"hidden":true},
+    {"args":["ab","ba"],"expected":true,"hidden":true},
+    {"args":["ab","cd"],"expected":false,"hidden":true},
+    {"args":["ab","bb"],"expected":false,"hidden":true},
+    {"args":["bank","kanb"],"expected":true,"hidden":true},
+    {"args":["attack","defend"],"expected":false,"hidden":true},
+    {"args":["abc","bca"],"expected":false,"hidden":true},
+    {"args":["abcd","badc"],"expected":false,"hidden":true},
+    {"args":["abcd","abdc"],"expected":true,"hidden":true},
+    {"args":["aabb","bbaa"],"expected":false,"hidden":true},
+    {"args":["ab","bc"],"expected":false,"hidden":true},
+    {"args":["caa","aaz"],"expected":false,"hidden":true},
+    {"args":["zabcx","xabcz"],"expected":true,"hidden":true},
+    {"args":["eszycidpyopumzgdpamntyyawoixzh","eszmcidpyopumzgdpayntyyawoixzh"],"expected":true,"hidden":true},
+    {"args":["kaaauramvgnxaqhyoprhlhvhyojanrudfuxjdxkxwqnqvgjjspqmsbphxzmnvflrwyvxlcovqdyfqmlpxapbjwtssmuffqhaygrr","kaaauramvgnxaqhyoprhlhvhyojanmudfuxjdxkxwqnqvgjjspqrsbphxzmnvflrwyvxlcovqdyfqmlpxapbjwtssmuffqhaygrr"],"expected":true,"hidden":true},
+    {"args":["qlsloivrtxamzxqzeqyrgnbplsrgqnplnlarrtztkotazhufrsfczrzibvcc","qisloivrtxamzxqzeqyrgnbplsrgqnplnlarrtztkotazhufrsfczrzlbvcc"],"expected":true,"hidden":true},
+    {"args":["yyihidztfljcffiqfviuwjowkppdajmknzgidixqgtnahamebxfowqvnrhuzwqohquamvszkvunbxjegbjccjjxfnsiearbsgsof","yyihidztfljcffiqfviuwjowkppdajmknzgidixqgtnahamebxfowqvnrhuzwqohquamvszkvunbxjegbjccjjxfnsiearbsgsof"],"expected":true,"hidden":true},
+    {"args":["abababababababababababababababababababababababababababababababababababababababababababababababababab","abababababababababababababababababababababababababababababababababababababababababababababababababaa"],"expected":false,"hidden":true}
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "id": 783,
+  "title": "Minimum Distance between BST Nodes",
+  "difficulty": "Easy",
+  "description": [
+    "You are given the `root` of a binary search tree with at least two nodes and no repeated value. Return the smallest difference between the values of any two different nodes, as a positive number.",
+    "The two nodes can be anywhere in the tree; they need not be parent and child. In a binary search tree, all values in the left subtree of a node are smaller than the node's value, and all values in its right subtree are larger."
+  ],
+  "examples": [
+    {
+      "input": "root = [20,10,30,4,13]",
+      "output": "3",
+      "explanation": "The closest values are `10` and `13`."
+    },
+    {
+      "input": "root = [50,null,90,51]",
+      "output": "1",
+      "explanation": "`50` and `51` differ by `1`, although `51` is two levels below `50`."
+    }
+  ],
+  "constraints": [
+    "The tree has between `2` and `100` nodes.",
+    "`0 <= Node.val <= 10^5`",
+    "All values in the tree are distinct."
+  ],
+  "function": "minDiffInBST",
+  "params": [
+    "root"
+  ],
+  "types": {
+    "args": [
+      "TreeNode"
+    ]
+  },
+  "starterCode": "from typing import Optional\n\n\n# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def minDiffInBST(self, root: Optional[TreeNode]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "In a sorted list, where must the two closest values stand?",
+    "Which traversal of a binary search tree visits the values in increasing order?",
+    "During that traversal, remember only the previous value and compare it with the current one."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force (DFS)",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def minDiffInBST(self, root: Optional[TreeNode]) -> int:\n        def dfs(node):\n            if not node:\n                return float(\"inf\")\n            res = dfs1(root, node)\n            res = min(res, dfs(node.left))\n            res = min(res, dfs(node.right))\n            return res\n\n        def dfs1(root, node):\n            if not root:\n                return float(\"inf\")\n\n            res = float(\"inf\")\n            if root != node:\n                res = abs(root.val - node.val)\n            res = min(res, dfs1(root.left, node))\n            res = min(res, dfs1(root.right, node))\n            return res\n\n        return dfs(root)\n"
+    },
+    {
+      "name": "Inorder Traversal",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def minDiffInBST(self, root: Optional[TreeNode]) -> int:\n        arr = []\n\n        def dfs(node):\n            if not node:\n                return\n            dfs(node.left)\n            arr.append(node.val)\n            dfs(node.right)\n\n        dfs(root)\n        res = arr[1] - arr[0]\n        for i in range(2, len(arr)):\n            res = min(res, arr[i] - arr[i - 1])\n        return res\n"
+    },
+    {
+      "name": "Inorder Traversal (Space Optimized)",
+      "time": "O(n)",
+      "space": "O(n) for recursion stack",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def minDiffInBST(self, root: Optional[TreeNode]) -> int:\n        prev, res = None, float(\"inf\")\n\n        def dfs(node):\n            nonlocal prev, res\n            if not node:\n                return\n\n            dfs(node.left)\n            if prev:\n                res = min(res, node.val - prev.val)\n            prev = node\n            dfs(node.right)\n\n        dfs(root)\n        return res\n"
+    },
+    {
+      "name": "Iterative DFS (Inorder Traversal)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def minDiffInBST(self, root: Optional[TreeNode]) -> int:\n        stack, prev, res = [], None, float(\"inf\")\n        cur = root\n\n        while stack or cur:\n            while cur:\n                stack.append(cur)\n                cur = cur.left\n\n            cur = stack.pop()\n            if prev:\n                res = min(res, cur.val - prev.val)\n            prev = cur\n            cur = cur.right\n\n        return res\n"
+    },
+    {
+      "name": "Morris Traversal",
+      "time": "O(n)",
+      "space": "O(1) extra space",
+      "code": "# Definition for a binary tree node.\n# class TreeNode:\n#     def __init__(self, val=0, left=None, right=None):\n#         self.val = val\n#         self.left = left\n#         self.right = right\nclass Solution:\n    def minDiffInBST(self, root: Optional[TreeNode]) -> int:\n        prevVal = res = float(\"inf\")\n        cur = root\n\n        while cur:\n            if not cur.left:\n                if prevVal != float(\"inf\"):\n                    res = min(res, cur.val - prevVal)\n                prevVal = cur.val\n                cur = cur.right\n            else:\n                prev = cur.left\n                while prev.right and prev.right != cur:\n                    prev = prev.right\n\n                if not prev.right:\n                    prev.right = cur\n                    cur = cur.left\n                else:\n                    prev.right = None\n                    if prevVal != float(\"inf\"):\n                        res = min(res, cur.val - prevVal)\n                    prevVal = cur.val\n                    cur = cur.right\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[20,10,30,4,13]],"expected":3,"hidden":false},
+    {"args":[[50,null,90,51]],"expected":1,"hidden":false},
+    {"args":[[1,0]],"expected":1,"hidden":true},
+    {"args":[[1,null,2]],"expected":1,"hidden":true},
+    {"args":[[0,null,100000]],"expected":100000,"hidden":true},
+    {"args":[[4,2,6,1,3]],"expected":1,"hidden":true},
+    {"args":[[1,0,48,null,null,12,49]],"expected":1,"hidden":true},
+    {"args":[[90,69,null,49,89,null,52]],"expected":1,"hidden":true},
+    {"args":[[27,null,34,null,58,50,null,44]],"expected":6,"hidden":true},
+    {"args":[[100,50,150,25,97,103]],"expected":3,"hidden":true},
+    {"args":[[10,5,30,null,8,15]],"expected":2,"hidden":true},
+    {"args":[[60,30,null,10,null,3]],"expected":7,"hidden":true},
+    {"args":[[17,8,72,null,null,32,97]],"expected":9,"hidden":true},
+    {"args":[[60,48,253,null,null,230,null,194,241,107,null,null,249]],"expected":4,"hidden":true},
+    {"args":[[58,4,1829,null,null,1711,null,798,null,545,886,468,null,null,1244,null,null,912,1561,null,null,1425,1571,null,1477,null,1642]],"expected":10,"hidden":true},
+    {"args":[[19370,3349,null,1002,10401,731,3276,7097,17741,301,833,null,null,6091,7264,12491,18116,null,704,null,951,3961,null,7169,7637,11327,13831,null,18233,null,null,null,null,null,null,null,null,7565,9495,null,null,13637,17289,null,null,null,null,null,9712,null,null,14348,null,null,null,null,16246,15060]],"expected":27,"hidden":true},
+    {"args":[[97405,43607,97482,24883,94566,null,null,4525,39763,93217,96759,3876,22676,37245,40439,65640,null,96045,null,1612,null,11333,null,31816,null,null,null,55326,66547,null,null,null,null,5699,14146,29745,null,51557,65452,66228,87858,null,null,null,21456,26151,30431,48119,52990,62944,null,65829,null,77015,92148,null,22328,null,null,null,null,null,49113,51589,54304,57535,64185,null,null,71932,77201,88406,92193,22097,null,48565,51544,null,null,null,null,null,61514,null,null,66640,75782,null,87129,null,null,null,null,null,null,null,null,null,null,null,null,null,68280,null,null,87000,null,null,70728,80584,null,null,71871,77749,84824]],"expected":13,"hidden":true},
+    {"args":[[53012,45065,67341,35294,46304,60179,75732,748,43402,45361,50290,55848,67174,71826,86404,207,16940,36857,45002,45144,null,47806,50666,54185,60050,63058,null,67984,73578,79815,95603,null,null,7356,26933,35771,38048,null,null,null,null,46765,null,null,null,null,54319,59375,null,62098,66154,null,70579,72666,74710,78624,81722,88226,97059,3666,12006,26193,30094,null,null,null,38599,null,null,null,55170,56577,59598,null,null,63560,66861,69124,70793,72188,null,null,null,76606,79383,80275,83279,null,93269,95702,98847,2187,4254,9234,14350,23227,null,27405,33461,null,42205,null,null,null,null,null,null,null,65076,null,null,null,null,null,null,null,72224,null,null,null,null,null,null,81894,86069,92094,null,null,null,null,99036,1908,3097,null,null,9111,10909,14255,14967,21950,23695,null,29540,32710,35211,40895,null,null,null,null,null,null,null,84961,null,null,null,null,null,null,null,2728,null,null,null,null,null,null,null,null,null,20922,22039,null,24197,null,null,null,33451,33871,null,null,null,null,null,null,null,null,null,null,null,null,24646,33221]],"expected":10,"hidden":true},
+    {"args":[[2000,0,50000,null,1000,18000,92000,null,null,4000,20000,57000,93000,3000,7000,19000,28000,54000,90000,null,98000,null,null,6000,16000,null,null,27000,41000,53000,56000,64000,91000,94000,99000,5000,null,9000,17000,24000,null,38000,49000,52000,null,55000,null,58000,86000,null,null,null,95000,null,null,null,null,8000,13000,null,null,22000,25000,32000,39000,45000,null,51000,null,null,null,null,59000,69000,87000,null,97000,null,null,10000,15000,21000,23000,null,26000,29000,35000,null,40000,43000,46000,null,null,null,60000,66000,80000,null,89000,96000,null,null,12000,14000,null,null,null,null,null,null,null,null,31000,34000,37000,null,null,42000,44000,null,48000,null,62000,65000,67000,73000,84000,88000,null,null,null,11000,null,null,null,30000,null,33000,null,36000,null,null,null,null,null,47000,null,61000,63000,null,null,null,68000,70000,75000,82000,85000,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,71000,74000,77000,81000,83000,null,null,null,72000,null,null,76000,79000,null,null,null,null,null,null,null,null,78000]],"expected":1000,"hidden":true}
+  ]
+}

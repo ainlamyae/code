@@ -1,0 +1,108 @@
+{
+  "id": 367,
+  "title": "Valid Perfect Square",
+  "difficulty": "Easy",
+  "description": [
+    "Given a positive integer `num`, return `true` if it is a perfect square, that is, if some integer multiplied by itself gives `num`. Otherwise return `false`.",
+    "Do not use a ready-made square root function such as `math.sqrt`."
+  ],
+  "examples": [
+    {
+      "input": "num = 49",
+      "output": "true",
+      "explanation": "7 * 7 = 49."
+    },
+    {
+      "input": "num = 50",
+      "output": "false",
+      "explanation": "7 * 7 is too small and 8 * 8 is too large."
+    },
+    {
+      "input": "num = 1",
+      "output": "true",
+      "explanation": "1 * 1 = 1."
+    }
+  ],
+  "constraints": [
+    "`1 <= num <= 2^31 - 1`"
+  ],
+  "function": "isPerfectSquare",
+  "params": [
+    "num"
+  ],
+  "starterCode": "class Solution:\n    def isPerfectSquare(self, num: int) -> bool:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Trying 1, 2, 3 and so on works, but the squares grow steadily. What does that allow?",
+    "If the square of a candidate is too large, all larger candidates are out as well.",
+    "Binary search between `1` and `num` for a number whose square equals `num`."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(sqrt(n))",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPerfectSquare(self, num: int) -> bool:\n        for i in range(1, num + 1):\n            sq = i * i\n            if sq > num:\n                return False\n            if sq == num:\n                return True\n"
+    },
+    {
+      "name": "In-Built Function",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPerfectSquare(self, num: int) -> bool:\n        sqRoot = int(math.sqrt(num))\n        return sqRoot * sqRoot == num\n"
+    },
+    {
+      "name": "Binary Search",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPerfectSquare(self, num: int) -> bool:\n        l, r = 1, num\n\n        while l <= r:\n            m = l + (r - l) // 2\n            sq = m * m\n            if sq > num:\n                r = m - 1\n            elif sq < num:\n                l = m + 1\n            else:\n                return True\n\n        return False\n"
+    },
+    {
+      "name": "Math",
+      "time": "O(sqrt(n))",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPerfectSquare(self, num: int) -> bool:\n        i = 1\n        while num > 0:\n            num -= i\n            i += 2\n        return num == 0\n"
+    },
+    {
+      "name": "Newton's Method",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPerfectSquare(self, num: int) -> bool:\n        r = num\n        while r * r > num:\n            r = (r + (num // r)) // 2\n        return r * r == num\n"
+    },
+    {
+      "name": "Bit Manipulation",
+      "time": "O(1) since we iterate at most 15 times",
+      "space": "O(1)",
+      "code": "class Solution:\n    def isPerfectSquare(self, num: int) -> bool:\n        r, mask = 0, 1 << 15\n\n        while mask > 0:\n            r |= mask\n            if r > (num // r):\n                r ^= mask\n            mask >>= 1\n\n        return r * r == num\n"
+    }
+  ],
+  "testcases": [
+    {"args":[49],"expected":true,"hidden":false},
+    {"args":[50],"expected":false,"hidden":false},
+    {"args":[1],"expected":true,"hidden":false},
+    {"args":[2],"expected":false,"hidden":true},
+    {"args":[3],"expected":false,"hidden":true},
+    {"args":[4],"expected":true,"hidden":true},
+    {"args":[5],"expected":false,"hidden":true},
+    {"args":[8],"expected":false,"hidden":true},
+    {"args":[9],"expected":true,"hidden":true},
+    {"args":[14],"expected":false,"hidden":true},
+    {"args":[15],"expected":false,"hidden":true},
+    {"args":[16],"expected":true,"hidden":true},
+    {"args":[17],"expected":false,"hidden":true},
+    {"args":[24],"expected":false,"hidden":true},
+    {"args":[25],"expected":true,"hidden":true},
+    {"args":[100],"expected":true,"hidden":true},
+    {"args":[104],"expected":false,"hidden":true},
+    {"args":[121],"expected":true,"hidden":true},
+    {"args":[808201],"expected":true,"hidden":true},
+    {"args":[808200],"expected":false,"hidden":true},
+    {"args":[65536],"expected":true,"hidden":true},
+    {"args":[2147395600],"expected":true,"hidden":true},
+    {"args":[2147395599],"expected":false,"hidden":true},
+    {"args":[2147395601],"expected":false,"hidden":true},
+    {"args":[2147483647],"expected":false,"hidden":true},
+    {"args":[2147302921],"expected":true,"hidden":true},
+    {"args":[1000000000],"expected":false,"hidden":true},
+    {"args":[998001],"expected":true,"hidden":true}
+  ]
+}

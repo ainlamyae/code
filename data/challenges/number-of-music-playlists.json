@@ -1,0 +1,88 @@
+{
+  "id": 920,
+  "title": "Number of Music Playlists",
+  "difficulty": "Hard",
+  "description": [
+    "Your player holds `n` different songs. You want to put together a playlist of exactly `goal` songs, in order, so that:",
+    "- every one of the `n` songs is played at least once, and\n- a song is played again only if at least `k` other songs were played since its last time.",
+    "Return the number of different playlists, modulo `10^9 + 7`. Two playlists are different if they have different songs at some position."
+  ],
+  "examples": [
+    {
+      "input": "n = 2, goal = 3, k = 1",
+      "output": "2",
+      "explanation": "Between two plays of a song at least one other must be played, so the songs alternate: `[1,2,1]` and `[2,1,2]`."
+    },
+    {
+      "input": "n = 2, goal = 3, k = 0",
+      "output": "6",
+      "explanation": "Repeats are free, so of the 8 possible lists only `[1,1,1]` and `[2,2,2]` fail, since they leave out a song."
+    },
+    {
+      "input": "n = 3, goal = 3, k = 1",
+      "output": "6",
+      "explanation": "Each song is played exactly once, in any of `3! = 6` orders."
+    }
+  ],
+  "constraints": [
+    "`0 <= k < n <= goal <= 100`"
+  ],
+  "function": "numMusicPlaylists",
+  "params": [
+    "n",
+    "goal",
+    "k"
+  ],
+  "starterCode": "class Solution:\n    def numMusicPlaylists(self, n: int, goal: int, k: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Fill the playlist from left to right. At each position you play either a song that has not appeared yet or one that has.",
+    "It is enough to know the length so far and how many different songs were used.",
+    "With `u` different songs used, a new song can be chosen in `n - u` ways. An old one must not be among the last `k` played, which leaves `u - k` ways if that is positive."
+  ],
+  "solutions": [
+    {
+      "name": "Dynamic Programming (Top-Down)",
+      "time": "O(g * n)",
+      "space": "O(g * n)",
+      "code": "class Solution:\n    def numMusicPlaylists(self, n: int, goal: int, k: int) -> int:\n        mod = 10**9 + 7\n        dp = {}\n\n        def count(cur_goal, old_songs):\n            if cur_goal == 0 and old_songs == n:\n                return 1\n            if cur_goal == 0 or old_songs > n:\n                return 0\n            if (cur_goal, old_songs) in dp:\n                return dp[(cur_goal, old_songs)]\n\n            res = (n - old_songs) * count(cur_goal - 1, old_songs + 1)\n            if old_songs > k:\n                res += (old_songs - k) * count(cur_goal - 1, old_songs)\n            dp[(cur_goal, old_songs)] = res % mod\n            return dp[(cur_goal, old_songs)]\n\n        return count(goal, 0)\n"
+    },
+    {
+      "name": "Dynamic Programming (Bottom-Up)",
+      "time": "O(g * n)",
+      "space": "O(g * n)",
+      "code": "class Solution:\n    def numMusicPlaylists(self, n: int, goal: int, k: int) -> int:\n        mod = 10**9 + 7\n        dp = [[0] * (n + 1) for _ in range(goal + 1)]\n        dp[0][0] = 1\n\n        for cur_goal in range(1, goal + 1):\n            for old_songs in range(1, n + 1):\n                res = (dp[cur_goal - 1][old_songs - 1] * (n - old_songs + 1)) % mod\n                if old_songs > k:\n                    res = (res + dp[cur_goal - 1][old_songs] * (old_songs - k)) % mod\n                dp[cur_goal][old_songs] = res\n\n        return dp[goal][n]\n"
+    },
+    {
+      "name": "Dynamic Programming (Space Optimized)",
+      "time": "O(g * n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def numMusicPlaylists(self, n: int, goal: int, k: int) -> int:\n        mod = 10**9 + 7\n        dp = [0] * (n + 1)\n\n        for cur_goal in range(1, goal + 1):\n            prev = 1 if cur_goal == 1 else 0\n            for old_songs in range(1, n + 1):\n                res = (prev * (n - old_songs + 1)) % mod\n                if old_songs > k:\n                    res = (res + dp[old_songs] * (old_songs - k)) % mod\n                prev = dp[old_songs]\n                dp[old_songs] = res\n\n        return dp[n]\n"
+    }
+  ],
+  "testcases": [
+    {"args":[2,3,1],"expected":2,"hidden":false},
+    {"args":[2,3,0],"expected":6,"hidden":false},
+    {"args":[3,3,1],"expected":6,"hidden":false},
+    {"args":[1,1,0],"expected":1,"hidden":true},
+    {"args":[1,5,0],"expected":1,"hidden":true},
+    {"args":[2,2,0],"expected":2,"hidden":true},
+    {"args":[2,2,1],"expected":2,"hidden":true},
+    {"args":[3,4,2],"expected":6,"hidden":true},
+    {"args":[3,4,0],"expected":36,"hidden":true},
+    {"args":[3,5,1],"expected":42,"hidden":true},
+    {"args":[4,4,3],"expected":24,"hidden":true},
+    {"args":[4,9,2],"expected":1512,"hidden":true},
+    {"args":[5,12,4],"expected":120,"hidden":true},
+    {"args":[7,20,3],"expected":459917107,"hidden":true},
+    {"args":[10,10,0],"expected":3628800,"hidden":true},
+    {"args":[16,16,4],"expected":789741546,"hidden":true},
+    {"args":[20,50,19],"expected":146326063,"hidden":true},
+    {"args":[25,80,10],"expected":676768855,"hidden":true},
+    {"args":[37,50,8],"expected":32125759,"hidden":true},
+    {"args":[50,100,0],"expected":522986130,"hidden":true},
+    {"args":[99,100,98],"expected":104379182,"hidden":true},
+    {"args":[100,100,1],"expected":437918130,"hidden":true},
+    {"args":[80,100,2],"expected":681222825,"hidden":true}
+  ]
+}

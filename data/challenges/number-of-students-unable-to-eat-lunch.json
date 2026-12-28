@@ -1,0 +1,80 @@
+{
+  "id": 1700,
+  "title": "Number of Students Unable to Eat Lunch",
+  "difficulty": "Easy",
+  "description": [
+    "A cafeteria offers round sandwiches (`0`) and square ones (`1`). There are as many students as sandwiches, and each student likes only one of the two kinds.",
+    "The sandwiches lie in a pile: `sandwiches[0]` is on top. The students stand in a queue: `students[0]` is at the front, and `students[i]` is the kind that student `i` likes. At each step:",
+    "- If the student at the front likes the sandwich on top of the pile, the student takes it and leaves the queue.\n- Otherwise the student leaves the sandwich there and goes to the end of the queue.",
+    "This continues until nobody left in the queue wants the top sandwich, or the queue is empty. Return how many students remain without a sandwich."
+  ],
+  "examples": [
+    {
+      "input": "students = [0,0,1,0], sandwiches = [0,1,1,0]",
+      "output": "2",
+      "explanation": "One student takes the `0` on top and another the `1` below it. The next sandwich is a `1`, but the two students left both like `0`."
+    },
+    {
+      "input": "students = [1,0], sandwiches = [0,1]",
+      "output": "0",
+      "explanation": "The first student goes to the back once; after that everyone is served."
+    }
+  ],
+  "constraints": [
+    "`1 <= students.length, sandwiches.length <= 100`",
+    "`students.length == sandwiches.length`",
+    "`students[i]` and `sandwiches[i]` are `0` or `1`."
+  ],
+  "function": "countStudents",
+  "params": [
+    "students",
+    "sandwiches"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def countStudents(self, students: List[int], sandwiches: List[int]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Simulating the queue works. When exactly does it get stuck?",
+    "The queue can turn as often as needed, so its order has no influence on the result.",
+    "Count the students who like each kind and go down the pile until a sandwich finds no taker."
+  ],
+  "solutions": [
+    {
+      "name": "Queue",
+      "time": "O(n^2)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def countStudents(self, students: List[int], sandwiches: List[int]) -> int:\n        n = len(students)\n        q = deque(students)\n\n        res = n\n        for sandwich in sandwiches:\n            cnt = 0\n            while cnt < n and q[0] != sandwich:\n                cur = q.popleft()\n                q.append(cur)\n                cnt += 1\n\n            if q[0] == sandwich:\n                q.popleft()\n                res -= 1\n            else:\n                break\n        return res\n"
+    },
+    {
+      "name": "Iteration",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def countStudents(self, students: List[int], sandwiches: List[int]) -> int:\n        n = len(students)\n        idx = 0\n\n        res = n\n        for sandwich in sandwiches:\n            cnt = 0\n            while cnt < n and students[idx] != sandwich:\n                idx += 1\n                idx %= n\n                cnt += 1\n\n            if students[idx] == sandwich:\n                students[idx] = -1\n                res -= 1\n            else:\n                break\n        return res\n"
+    },
+    {
+      "name": "Frequency Count",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def countStudents(self, students: List[int], sandwiches: List[int]) -> int:\n        res = len(students)\n        cnt = Counter(students)\n\n        for s in sandwiches:\n            if cnt[s] > 0:\n                res -= 1\n                cnt[s] -= 1\n            else:\n                break\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[0,0,1,0],[0,1,1,0]],"expected":2,"hidden":false},
+    {"args":[[1,0],[0,1]],"expected":0,"hidden":false},
+    {"args":[[0],[0]],"expected":0,"hidden":true},
+    {"args":[[0],[1]],"expected":1,"hidden":true},
+    {"args":[[1],[1]],"expected":0,"hidden":true},
+    {"args":[[1,1,0,0],[0,1,0,1]],"expected":0,"hidden":true},
+    {"args":[[1,1,1,0,0,1],[1,0,0,0,1,1]],"expected":3,"hidden":true},
+    {"args":[[0,0,0],[1,0,0]],"expected":3,"hidden":true},
+    {"args":[[0,0,0],[0,0,1]],"expected":1,"hidden":true},
+    {"args":[[1,1,1],[0,1,1]],"expected":3,"hidden":true},
+    {"args":[[0,1],[1,1]],"expected":1,"hidden":true},
+    {"args":[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]],"expected":0,"hidden":true},
+    {"args":[[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0]],"expected":1,"hidden":true},
+    {"args":[[1,0,0,1,1,1,0,0],[1,1,0,1,0,1,1,0]],"expected":2,"hidden":true},
+    {"args":[[1,0,0,1,1,0,0,1,1,0,1,1,0,0,1],[1,1,1,1,1,0,1,0,1,0,0,1,1,0,0]],"expected":3,"hidden":true},
+    {"args":[[0,1,0,0,1,0,0,0,0,0,1,1,0,1,1,0,0,0,1,1,0,0,0,1,1,1,1,0,0,0,1,1,0,0,0,0,0,1,0,0],[0,1,1,0,0,1,0,0,0,0,0,0,0,1,1,0,0,1,0,1,1,1,0,0,0,1,1,1,1,0,0,0,0,0,1,0,0,1,1,1]],"expected":2,"hidden":true},
+    {"args":[[0,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,0,1,1,1,0,1,1,1,0,1,0,1,1,1,0,0,1,1,1,1,1,1,1,1,1,0,0,1,0,1,0,0,1,1,1,0,1,0,0,1,1,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,0,0,1,1,1,0,0,1,0,1,1,0,1,0,1,1,0,1,0,1],[0,1,1,1,0,0,0,0,1,0,1,1,1,0,0,0,1,0,0,1,0,1,1,1,0,0,0,1,1,0,0,1,0,1,1,0,1,1,0,1,1,1,1,0,1,0,1,0,0,1,1,1,1,0,1,1,0,1,0,1,1,1,0,0,0,1,1,0,0,0,0,0,1,0,1,1,1,1,0,1,0,0,0,1,1,1,1,0,0,1,1,0,0,0,1,1,1,1,0,1]],"expected":33,"hidden":true},
+    {"args":[[1,0,1,0,1,0,1,0,0,1,0,1,0,0,0,1,1,0,0,1,0,1,0,1,1,0,0,0,0,0,0,1,1,1,0,0,1,1,0,0,0,0,0,1,1,1,1,1,0,1,0,1,1,1,1,1,0,1,1,0,1,1,0,0,0,1,0,0,1,1,1,1,1,0,0,0,1,0,1,1,0,0,1,0,0,1,0,0,1,0,0,0,0,0,0,0,1,1,1,0],[0,1,0,0,1,0,1,0,1,0,0,0,1,0,0,1,0,0,0,0,1,0,0,1,0,1,1,1,1,0,0,1,0,1,1,1,1,0,1,1,1,1,0,0,0,1,1,0,1,0,1,0,0,0,0,0,1,0,0,0,1,1,1,0,1,0,0,0,0,0,1,0,0,1,0,1,0,1,1,1,1,1,0,0,1,0,1,1,1,1,0,0,0,0,0,1,0,1,0,0]],"expected":2,"hidden":true}
+  ]
+}

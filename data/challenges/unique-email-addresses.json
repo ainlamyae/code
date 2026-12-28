@@ -1,0 +1,75 @@
+{
+  "id": 929,
+  "title": "Unique Email Addresses",
+  "difficulty": "Easy",
+  "description": [
+    "An email address has a **local name**, the character `@`, and a **domain name**, for example `ann@mail.com`. Mail is delivered by these rules, which apply to the local name only:",
+    "- Dots `.` are ignored, so `a.nn@mail.com` and `ann@mail.com` reach the same mailbox.\n- Everything from the first `+` to the `@` is ignored, so `ann+shop@mail.com` also reaches `ann@mail.com`.",
+    "The domain name is always taken literally, dots included. Both rules can apply to one address.",
+    "One message is sent to every address in the array `emails`. Return the number of different mailboxes that receive mail."
+  ],
+  "examples": [
+    {
+      "input": "emails = [\"j.doe@post.com\",\"jdoe+news@post.com\",\"jdoe@po.st.com\"]",
+      "output": "2",
+      "explanation": "The first two both reach `jdoe@post.com`. The third has another domain, because dots in the domain matter."
+    },
+    {
+      "input": "emails = [\"x@a.com\",\"y@a.com\",\"x@b.com\"]",
+      "output": "3",
+      "explanation": "All three mailboxes differ."
+    }
+  ],
+  "constraints": [
+    "`1 <= emails.length <= 100`",
+    "`1 <= emails[i].length <= 100`",
+    "`emails[i]` contains only lowercase English letters, `'+'`, `'.'` and `'@'`, with exactly one `'@'`.",
+    "Local and domain names are not empty.",
+    "A local name does not start with `'+'`.",
+    "Every domain name ends with `\".com\"` and has at least one character before it."
+  ],
+  "function": "numUniqueEmails",
+  "params": [
+    "emails"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def numUniqueEmails(self, emails: List[str]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "Give every address a standard form, so that two addresses reach the same mailbox exactly when their forms are equal.",
+    "Split at the `@`. Cut the local name at its first `+` and remove its dots; leave the domain alone.",
+    "Collect the standard forms in a set. Keep the two parts separated so that different addresses cannot be confused."
+  ],
+  "solutions": [
+    {
+      "name": "Built-In Functions",
+      "time": "O(n * m)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def numUniqueEmails(self, emails: List[str]) -> int:\n        unique = set()\n\n        for e in emails:\n            local, domain = e.split('@')\n            local = local.split(\"+\")[0]\n            local = local.replace(\".\", \"\")\n            unique.add((local, domain))\n        return len(unique)\n"
+    },
+    {
+      "name": "Iteration",
+      "time": "O(n * m)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def numUniqueEmails(self, emails: List[str]) -> int:\n        unique = set()\n\n        for e in emails:\n            i, local = 0, \"\"\n            while e[i] not in [\"@\", \"+\"]:\n                if e[i] != \".\":\n                    local += e[i]\n                i += 1\n\n            while e[i] != \"@\":\n                i += 1\n            domain = e[i + 1:]\n            unique.add((local, domain))\n        return len(unique)\n"
+    }
+  ],
+  "testcases": [
+    {"args":[["j.doe@post.com","jdoe+news@post.com","jdoe@po.st.com"]],"expected":2,"hidden":false},
+    {"args":[["x@a.com","y@a.com","x@b.com"]],"expected":3,"hidden":false},
+    {"args":[["a@b.com"]],"expected":1,"hidden":true},
+    {"args":[["a@b.com","a@b.com"]],"expected":1,"hidden":true},
+    {"args":[["a.b@c.com","ab@c.com"]],"expected":1,"hidden":true},
+    {"args":[["a+b@c.com","a+d@c.com","a@c.com"]],"expected":1,"hidden":true},
+    {"args":[["ab@c.com","a@bc.com"]],"expected":2,"hidden":true},
+    {"args":[["a@b.c.com","a@bc.com"]],"expected":2,"hidden":true},
+    {"args":[["a.+x@c.com","a+.x@c.com","a@c.com"]],"expected":1,"hidden":true},
+    {"args":[["test.email+alex@leetcode.com","test.e.mail+bob.cathy@leetcode.com","testemail+david@lee.tcode.com"]],"expected":2,"hidden":true},
+    {"args":[["a+b+c@d.com","ab@d.com","abc@d.com"]],"expected":3,"hidden":true},
+    {"args":[["m.y+c.at@z.com","my@z.com","m.y@z.com","myc.at@z.com"]],"expected":2,"hidden":true},
+    {"args":[["a+x@x.com","b+x@x.com","ab@x.com"]],"expected":3,"hidden":true},
+    {"args":[["aa.a++@y.com","ba+@x.com","ba+.b@x.y.com","aaaa@x.y.com","ab+ab@y.com","bb.bb+@y.com"]],"expected":6,"hidden":true},
+    {"args":[["aab.a@x.y.com","b+b..+@x.y.com","ba+b++@x.y.com","a.a+@x.y.com","a+.@y.com","aa.+b@x.com","ab@x.y.com","a..+.@x.y.com","abb+a@y.com","bb++.+@y.com","a.+abb@x.y.com","a.@x.com","aa@y.com","ab.a@x.y.com","a.ab@x.com","bb..+.@y.com","ba@y.com","b+b.@x.com","bb+aba@y.com","ab@y.com"]],"expected":17,"hidden":true},
+    {"args":[["bb+ba+@x.y.com","ba.bb@x.com","ba@y.com","b+.@x.com","aab+ba@y.com","aab+@x.y.com","aa+.+@x.com","b+.abb@y.com","a+b.@x.y.com","a.+ba@x.y.com","ab@x.com","ab....@y.com","b.@x.com","ba.@x.com","b+@x.com","aa+a@x.y.com","aa...a@y.com","ba@y.com","aaa+aa@x.com","a+ba+b@x.y.com","aa+@y.com","b.+.ab@x.y.com","ba@x.com","b.++.+@x.com","a+a.@x.com","b.bb@y.com","a.a@y.com","aa.b+@y.com","ab..@x.com","ba@x.com","ab@y.com","aaaa@x.y.com","a.++@x.com","a.abbb@x.com","ba.b@x.com","aa.bb.@y.com","ab@y.com","a+.++@x.com","bb.+@x.com","baa.bb@x.com","b++b@x.y.com","a+a@x.com","b+bb.+@x.y.com","b+.@x.y.com","baa@x.y.com","bb.@y.com","b.b+aa@x.y.com","bb.@y.com","aa++.+@x.y.com","aaa.a.@x.y.com"]],"expected":27,"hidden":true},
+    {"args":[["aa+@x.com","b+b.+@x.com","ba+@x.y.com","b.@y.com","aab+a@x.com","abb.@x.com","a..+@x.com","b+ab+@x.com","ba@x.com","a.ba..@y.com","b.aa++@y.com","b+.+a+@y.com","aa.b++@x.y.com","b+b@y.com","a++.a@y.com","aa+b@x.y.com","bbaa@y.com","b.b+.@y.com","aa.a+@x.com","b+@x.com","aba+..@x.com","a..@x.com","a.+ab.@x.y.com","bb++@x.com","b.b.@x.y.com","a+@y.com","b.b@x.com","a+b.+b@x.com","a..+b@x.com","aaab@y.com","babaa@x.y.com","aa+@x.y.com","b.ab@x.com","ab+++@x.com","a.+@x.y.com","b+.@y.com","babaaa@x.com","b+.b@y.com","aaa@y.com","aa+.ba@y.com","ba@x.y.com","aba.a+@x.com","a+@x.y.com","ab++@y.com","bbba@x.y.com","a+a.@x.y.com","bb+a.a@y.com","ab@x.com","aaaa+@x.y.com","b.@x.com","aa+b++@x.com","b.@y.com","aa+a@x.y.com","bb.+@x.com","b+@x.com","a.++@x.com","aa.bb@y.com","b.a+.b@x.y.com","a.@x.y.com","b....@y.com","aab...@x.y.com","a.++.@x.y.com","ba@x.com","a+.b..@x.y.com","b.+.b@x.com","abba@x.com","baa.ab@y.com","aaabb+@x.com","b.bb+@x.com","b.b+a@y.com","ba+@x.y.com","b+@x.y.com","b.@y.com","a.a@x.y.com","a..+@x.y.com","b.+.b+@x.y.com","ab.a+a@y.com","b.aaa@x.com","b+..@x.y.com","b++a@y.com","b+b@x.com","a.b.@y.com","b.+.+.@y.com","a++aa@x.com","aba@x.com","b+a@y.com","aa@y.com","ab+.aa@x.y.com","b.@x.y.com","b+a@x.com","aa+.+@y.com","a+ab+b@x.com","b.+b.@y.com","a.@x.y.com","b+@y.com","a..@x.y.com","abb.b@y.com","ab+..+@x.y.com","b+b+@y.com","b.b@x.y.com"]],"expected":40,"hidden":true}
+  ]
+}

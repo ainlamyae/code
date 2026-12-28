@@ -1,0 +1,112 @@
+{
+  "id": 1930,
+  "title": "Unique Length 3 Palindromic Subsequences",
+  "difficulty": "Medium",
+  "description": [
+    "Given a string `s`, count the **different** palindromes of length 3 that are subsequences of `s`.",
+    "A palindrome reads the same in both directions, so with three characters it has the form `xyx`, where `x` and `y` may be equal. A subsequence is obtained by deleting characters without changing the order of the rest. A palindrome that can be obtained in several ways counts once."
+  ],
+  "examples": [
+    {
+      "input": "s = \"level\"",
+      "output": "3",
+      "explanation": "The palindromes are `lel`, `lvl` and `eve`."
+    },
+    {
+      "input": "s = \"xyz\"",
+      "output": "0",
+      "explanation": "No character is repeated, so there is no matching pair of ends."
+    },
+    {
+      "input": "s = \"aaaa\"",
+      "output": "1",
+      "explanation": "`aaa` can be picked in four ways but counts once."
+    }
+  ],
+  "constraints": [
+    "`3 <= s.length <= 10^5`",
+    "`s` consists of lowercase English letters."
+  ],
+  "function": "countPalindromicSubsequence",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def countPalindromicSubsequence(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The palindrome is fixed by its outer letter and its middle letter. How many combinations are there at most?",
+    "For a given outer letter, which two of its positions leave the most choice for the middle?",
+    "For each letter, count the different characters between its first and its last occurrence."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force (Recursion)",
+      "time": "O(2^n)",
+      "space": "O(n + m)",
+      "note": "may exceed the recursion limit",
+      "code": "class Solution:\n    def countPalindromicSubsequence(self, s: str) -> int:\n        res = set()\n\n        def rec(i, cur):\n            if len(cur) == 3:\n                if cur[0] == cur[2]:\n                    res.add(cur)\n                return\n            if i == len(s):\n                return\n            rec(i + 1, cur)\n            rec(i + 1, cur + s[i])\n\n        rec(0, \"\")\n        return len(res)\n"
+    },
+    {
+      "name": "Brute Force",
+      "time": "O(n^3)",
+      "space": "O(m)",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def countPalindromicSubsequence(self, s: str) -> int:\n        res = set()\n\n        for i in range(len(s) - 2):\n            for j in range(i + 1, len(s) - 1):\n                for k in range(j + 1, len(s)):\n                    if s[i] != s[k]:\n                        continue\n                    res.add(s[i] + s[j] + s[k])\n        return len(res)\n"
+    },
+    {
+      "name": "Sequential Matching for Each Palindrome",
+      "time": "O(n * m)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def countPalindromicSubsequence(self, s: str) -> int:\n        res = 0\n        for ends in range(ord('a'), ord('z') + 1):\n            for mid in range(ord('a'), ord('z') + 1):\n                seq = chr(ends) + chr(mid) + chr(ends)\n                idx, found = 0, 0\n                for c in s:\n                    if seq[idx] == c:\n                        idx += 1\n                        if idx == 3:\n                            found = 1\n                            break\n                res += found\n        return res\n"
+    },
+    {
+      "name": "Iterate On Middle Characters",
+      "time": "O(26 * n)",
+      "space": "O(m)",
+      "code": "class Solution:\n    def countPalindromicSubsequence(self, s: str) -> int:\n        res = set()\n        left = set()\n        right = collections.Counter(s)\n\n        for i in range(len(s)):\n            right[s[i]] -= 1\n            if right[s[i]] == 0:\n                right.pop(s[i])\n\n            for j in range(26):\n                c = chr(ord('a') + j)\n                if c in left and c in right:\n                    res.add((s[i], c))\n            left.add(s[i])\n\n        return len(res)\n"
+    },
+    {
+      "name": "Prefix Count",
+      "time": "O(26 * n)",
+      "space": "O(26 * n)",
+      "code": "class Solution:\n    def countPalindromicSubsequence(self, s: str) -> int:\n        n = len(s)\n        prefix = [[0] * 26 for _ in range(n + 1)]\n        firstIndex = [-1] * 26\n        lastIndex = [-1] * 26\n\n        for i in range(n):\n            j = ord(s[i]) - ord('a')\n            if firstIndex[j] == -1:\n                firstIndex[j] = i\n            lastIndex[j] = i\n            prefix[i + 1] = prefix[i][:]\n            prefix[i + 1][j] += 1\n\n        res = 0\n        for ends in range(26):\n            if firstIndex[ends] == -1 or firstIndex[ends] == lastIndex[ends]:\n                continue\n            l, r = firstIndex[ends], lastIndex[ends]\n            for mid in range(26):\n                if prefix[r][mid] - prefix[l + 1][mid] > 0:\n                    res += 1\n        return res\n"
+    },
+    {
+      "name": "First And Last Index",
+      "time": "O(26 * n)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def countPalindromicSubsequence(self, s: str) -> int:\n        res = 0\n\n        for i in range(26):\n            c = chr(ord('a') + i)\n            l, r = s.find(c), s.rfind(c)\n            if l == -1 or l == r:\n                continue\n\n            mids = set()\n            for j in range(l + 1, r):\n                mids.add(s[j])\n            res += len(mids)\n\n        return res\n"
+    },
+    {
+      "name": "First And Last Index (Optimal)",
+      "time": "O(26 * n)",
+      "space": "O(1) since we have at most 26 different characters",
+      "code": "class Solution:\n    def countPalindromicSubsequence(self, s: str) -> int:\n        firstIndex = [-1] * 26\n        lastIndex = [-1] * 26\n\n        for i in range(len(s)):\n            j = ord(s[i]) - ord('a')\n            if firstIndex[j] == -1:\n                firstIndex[j] = i\n            lastIndex[j] = i\n\n        res = 0\n        for ends in range(26):\n            if firstIndex[ends] == -1 or firstIndex[ends] == lastIndex[ends]:\n                continue\n            l, r = firstIndex[ends], lastIndex[ends]\n            mask = 0\n            for i in range(l + 1, r):\n                c = ord(s[i]) - ord('a')\n                if mask & (1 << c):\n                    continue\n                mask |= (1 << c)\n                res += 1\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["level"],"expected":3,"hidden":false},
+    {"args":["xyz"],"expected":0,"hidden":false},
+    {"args":["aaaa"],"expected":1,"hidden":false},
+    {"args":["aba"],"expected":1,"hidden":true},
+    {"args":["abc"],"expected":0,"hidden":true},
+    {"args":["aaa"],"expected":1,"hidden":true},
+    {"args":["aab"],"expected":0,"hidden":true},
+    {"args":["aabca"],"expected":3,"hidden":true},
+    {"args":["adc"],"expected":0,"hidden":true},
+    {"args":["bbcbaba"],"expected":4,"hidden":true},
+    {"args":["abba"],"expected":1,"hidden":true},
+    {"args":["abcabc"],"expected":6,"hidden":true},
+    {"args":["zzyzz"],"expected":2,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyz"],"expected":0,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz"],"expected":650,"hidden":true},
+    {"args":["abcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcba"],"expected":325,"hidden":true},
+    {"args":["abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba"],"expected":2,"hidden":true},
+    {"args":["bacadddd"],"expected":2,"hidden":true},
+    {"args":["badaddeafdcfbe"],"expected":19,"hidden":true},
+    {"args":["dkaaauramvgnxaqhyoprhlhvhyojanrudfuxjdxk"],"expected":144,"hidden":true},
+    {"args":["xwqnqvgjjspqmsbphxzmnvflrwyvxlcovqdyfqmlpxapbjwtssmuffqhaygrrhmqlsloivrtxamzxqzeqyrgnbplsrgqnplnlarrtztkotazhufrsfczrzib"],"expected":557,"hidden":true},
+    {"args":["ccaoaihidtfljcffiqfijokppdajmkngidiqgtnahamebfoqnrhqohqamsknbjegbjccjjfnsiearbsgsoftqbmgldgsnsgpdmjqpaktmjafgksekngidmrlrprhcbceffrgiktqilkkdjhtpesrdkbncmeekdtsmcsrhsciljsrdoidbjatacndbghsnfdofhfdnmrjripkdgkbaajtkomkmccktodigtrplifrgjghlcicocskhmjbkfksjhkdrtstchhahmcirccaajlppedqkcqffeekjdqtjegerbktrgfjnrfbhiconriroroamkfipansablseseeiimsmftchpafqkqohhkpphnkrtihbcqlfqgjjjrlfotcdtqsmfeingsbpmlmqfrbqcidicetcohmnmfkoetpgdntrndjihmragqosaathigfjergijsiofrlpndgsmgjdadsarjecqlsjnqlqkadooljrmkspdmmgraitqgotqnjfotqglqamsnmktscphjanemifctalinrjeoipfoqbiqdsnclcoafqfcmitjgqghkiccqloqrbfjrilthmrmfpitkhithatmknhigcfsosetioqfeeoljmhdgjcdhmkpdfbbtagbpqtokidtfdhmhpomfhhjorsmgoikpsdgcbaapkmsjgmfeaamerbsmiecojabrbqebidncgapeigomkiihhbssflntrqblrnrgrncitcifdebgnbbcqpqldkberboemoaqicikcjbmbikeimdjdnhqrgkkqmspdeoqrsqrajfglmqkdnlescbjrknjklikqqaqdekkkscoipolmcsbebqpsihskllmjotkrqfaeihsedfntbdridgicsqccgfqnaslpjhgtphnolrgpcingarmqpcmtqssnbloagjardjqkrsrjqnrqntsjojeqoserfiansblnmjaccamioilpkmodpleneafilesjniqjninkpgpmnccegehadiepdmfacntbrgrnlbdrndiifpbgcmdojqpmdtpdemtgfqinrjprgtkpdalibrojdhqiihneeignrtbrtqeniipjipgpltphkftfsorebqkqegktppkdeeihcrbsfdhsgqsjnkaajthchikitqmadklediesblccdjkhiqblacemlhdkiaqkdletimcstqpsnrmjhjrebtqdfhgnirairiqipemdlcrlrrqsatjoeecsegpkljfemomdteijtaraemrdoantnilnmtobdpbabdseqqlrislphthdrlfdbknlibtnnmljkohtqebkdqfrpkdsapgmfmhdhkkhoplpgnomrdspieeamndacfomqjeeqdiaomhrmarhnffkhcrrffmsaqgnhbqgqtrchmodsbmcrdpbqhaajoinfterkroqnrfmmgpileisiftclkeiiilmisoaeeihgcsrtgrnhseromgccebammnesterrchmejgmlfhjelprjcqjgoajtsdtloitbbkfeddnshgqqmdgmqesiadgsmprthibfrqhninmipdefraobpgmrkhdcbnogftqgqmqlghlsckbobtfejpbsqcsmcmqsjmilpbrpanjsketsrictlnmqassdbsqadkklrblscpcrokqrafklgesesdmkqnlkitlbchimrjstccfincejrihgdipbqjgrcrkkjqebolbaknfrbsqnfghdsesqdiogbloktlhaapbfirbahcqfbqggojhpqlkmcgtfgtjsntplapadstnskkcngqptsrqptsotpfiqjsmtriijatboolhqogpkemnbdlairbjmakkjsbgckdcejntkhafqsljjmnqocgnhtbthhhmmgtejlajopfealnrkqpktdsjrinajcpdqhtinlhbdtqqqfejbcgabnacbabrkkatargpgijsrqihfgmbhrobkkndasfqcfghfjdbkecoehbjlbscoghfdbgbdchjiqnhbigkllotmmcnhpkftdhcnirjklnollkmpqalejfjserefoeefctihlkfipjcnerlodekcfprbbgllqlqlkdfmbitgbhjksmhlbhjsagdehlqiefhcjsqqrtrnosqpfqlgncigheegafplfblcthgcogtkfsagkprbblprlepcqksjtkscpkncickafkhkiijpnajfjbdnntgilspsjtifkeldmlqsgmoephbhccbqqpspkqfspmamrrofsslbllohrjcolgfeoblskfsppashtbofqgmodkiefkeftqjhrnooqrjfqtqjsgjeakdnmqftoorolgbcddrmeomfpoqsbsgsopmjlftifarbcrhokokdmboinokqdfmrntpqekeletghgoeddnboelrkimampojjsmkjfdpfoeodrdrkkprkskrsokpmrgfhrgthbktbknalllttngjhkmmfamltthhctkmgjdnalcnedrfkemnkrqiggffrfedosqenektktealfhhpspbcerpsegleilcmpaqoghgajbiqgcddmkdosqpienllmnnlrggcehhahmotosdbfqabninehlnksbqoeqlsbldhdnealeejapapcsncprtqdermtrnhqmpkodcgstlddldgdscaqnhcjptbsnrjmbtaitpohikporbiqfoojssfkqmnrtmphjacepdlijrjedqeobopskrleargitcojaiqasmddkttsoctpqksbgfbtdbdrqjgfrehgcqlsnitejshctibantjpnncfgbnnllqefhhblcokghieqmdptapjijgembmoraehpdjtngqkdhhpsdfplttnmrnamenebjmtndgtiptniqdkerriardloidjecnmapsermphqambntchbocjtblbccbsjljcrptlkflqhkthhgjjrkjsapihehfcimgefrtckmgfbogmd"],"expected":400,"hidden":true},
+    {"args":["ababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababcdefghijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijijij"],"expected":8,"hidden":true}
+  ]
+}

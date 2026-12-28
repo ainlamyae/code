@@ -1,0 +1,78 @@
+{
+  "id": 773,
+  "title": "Sliding Puzzle",
+  "difficulty": "Hard",
+  "description": [
+    "A small sliding puzzle has two rows with three places each. Five places hold the tiles `1` to `5` and one place is empty, written as `0`. In one move, a tile that is directly above, below, left or right of the empty place slides into it, so the two swap places.",
+    "The puzzle is solved when the board is `[[1,2,3],[4,5,0]]`.",
+    "Return the smallest number of moves that solve the given `board`, or `-1` if it cannot be solved."
+  ],
+  "examples": [
+    {
+      "input": "board = [[1,2,3],[0,4,5]]",
+      "output": "2",
+      "explanation": "Slide `4` to the left, then `5`."
+    },
+    {
+      "input": "board = [[1,2,3],[5,4,0]]",
+      "output": "-1",
+      "explanation": "Only `4` and `5` are swapped compared with the solved board, and no series of moves can put this right."
+    }
+  ],
+  "constraints": [
+    "`board.length == 2`",
+    "`board[i].length == 3`",
+    "`0 <= board[i][j] <= 5`",
+    "All values in `board` are different."
+  ],
+  "function": "slidingPuzzle",
+  "params": [
+    "board"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def slidingPuzzle(self, board: List[List[int]]) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "How many different boards exist at all?",
+    "See each board as a node and each move as an edge. The fewest moves are then a shortest path without weights.",
+    "Write the board as a string of six characters so that it can be stored in a set, list the neighbours for each of the six positions of `0`, and run a breadth first search."
+  ],
+  "solutions": [
+    {
+      "name": "Breadth-First Search (BFS)",
+      "time": "O((m * n)! * (m * n))",
+      "space": "O((m * n)! * (m * n))",
+      "code": "class Solution:\n    def slidingPuzzle(self, board: List[List[int]]) -> int:\n        from collections import deque\n\n        start = \"\".join(str(x) for row in board for x in row)\n        target = \"123450\"\n        adj = [[1, 3], [0, 2, 4], [1, 5], [0, 4], [1, 3, 5], [2, 4]]\n\n        queue = deque([start])\n        visited = {start}\n        moves = 0\n\n        while queue:\n            for _ in range(len(queue)):\n                state = queue.popleft()\n                if state == target:\n                    return moves\n                zero = state.index(\"0\")\n                for j in adj[zero]:\n                    chars = list(state)\n                    chars[zero], chars[j] = chars[j], chars[zero]\n                    nxt = \"\".join(chars)\n                    if nxt not in visited:\n                        visited.add(nxt)\n                        queue.append(nxt)\n            moves += 1\n\n        return -1\n"
+    },
+    {
+      "name": "Bidirectional BFS with Solvability Check",
+      "time": "O((m * n)! * (m * n))",
+      "space": "O((m * n)! * (m * n))",
+      "code": "class Solution:\n    def slidingPuzzle(self, board: List[List[int]]) -> int:\n        tiles = [x for row in board for x in row]\n        start = \"\".join(str(x) for x in tiles)\n        target = \"123450\"\n        if start == target:\n            return 0\n\n        non_zero = [x for x in tiles if x != 0]\n        inversions = sum(\n            non_zero[i] > non_zero[j]\n            for i in range(len(non_zero))\n            for j in range(i + 1, len(non_zero))\n        )\n        if inversions % 2 == 1:\n            return -1\n\n        adj = [[1, 3], [0, 2, 4], [1, 5], [0, 4], [1, 3, 5], [2, 4]]\n        front = {start}\n        back = {target}\n        visited = {start, target}\n        moves = 0\n\n        while front and back:\n            if len(front) > len(back):\n                front, back = back, front\n            moves += 1\n            next_front = set()\n            for state in front:\n                zero = state.index(\"0\")\n                for j in adj[zero]:\n                    chars = list(state)\n                    chars[zero], chars[j] = chars[j], chars[zero]\n                    nxt = \"\".join(chars)\n                    if nxt in back:\n                        return moves\n                    if nxt not in visited:\n                        visited.add(nxt)\n                        next_front.add(nxt)\n            front = next_front\n\n        return -1\n"
+    }
+  ],
+  "testcases": [
+    {"args":[[[1,2,3],[0,4,5]]],"expected":2,"hidden":false},
+    {"args":[[[1,2,3],[5,4,0]]],"expected":-1,"hidden":false},
+    {"args":[[[1,2,3],[4,5,0]]],"expected":0,"hidden":true},
+    {"args":[[[1,2,3],[4,0,5]]],"expected":1,"hidden":true},
+    {"args":[[[1,2,0],[4,5,3]]],"expected":1,"hidden":true},
+    {"args":[[[4,1,2],[5,0,3]]],"expected":5,"hidden":true},
+    {"args":[[[3,2,4],[1,5,0]]],"expected":14,"hidden":true},
+    {"args":[[[4,5,0],[1,2,3]]],"expected":21,"hidden":true},
+    {"args":[[[1,2,3],[0,5,4]]],"expected":-1,"hidden":true},
+    {"args":[[[0,1,2],[3,4,5]]],"expected":15,"hidden":true},
+    {"args":[[[2,3,5],[0,4,1]]],"expected":-1,"hidden":true},
+    {"args":[[[0,1,2],[4,5,3]]],"expected":3,"hidden":true},
+    {"args":[[[2,5,4],[3,0,1]]],"expected":-1,"hidden":true},
+    {"args":[[[5,1,2],[0,4,3]]],"expected":-1,"hidden":true},
+    {"args":[[[5,3,4],[0,1,2]]],"expected":12,"hidden":true},
+    {"args":[[[2,3,1],[4,5,0]]],"expected":14,"hidden":true},
+    {"args":[[[4,2,5],[1,0,3]]],"expected":19,"hidden":true},
+    {"args":[[[5,3,0],[2,1,4]]],"expected":-1,"hidden":true},
+    {"args":[[[4,5,1],[0,2,3]]],"expected":10,"hidden":true},
+    {"args":[[[3,5,4],[0,2,1]]],"expected":14,"hidden":true},
+    {"args":[[[1,0,2],[3,4,5]]],"expected":14,"hidden":true},
+    {"args":[[[0,1,4],[3,5,2]]],"expected":15,"hidden":true},
+    {"args":[[[5,4,1],[0,3,2]]],"expected":10,"hidden":true}
+  ]
+}

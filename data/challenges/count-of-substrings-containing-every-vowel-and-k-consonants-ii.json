@@ -1,0 +1,88 @@
+{
+  "id": 3306,
+  "title": "Count of Substrings Containing Every Vowel and K Consonants II",
+  "difficulty": "Medium",
+  "description": [
+    "You are given a string `word` of lower-case English letters and a non-negative integer `k`. The vowels are `a`, `e`, `i`, `o` and `u`; every other letter is a consonant.",
+    "Count the substrings of `word` that contain each of the five vowels at least once **and** exactly `k` consonants in total. Repeated consonants count each time they occur.",
+    "Return the number of such substrings. Substrings at different positions are counted separately."
+  ],
+  "examples": [
+    {
+      "input": "word = \"baeioub\", k = 1",
+      "output": "2",
+      "explanation": "`baeiou` and `aeioub` have all the vowels and one consonant. The whole word has two consonants, and `aeiou` has none."
+    },
+    {
+      "input": "word = \"aeiouu\", k = 0",
+      "output": "2",
+      "explanation": "Both `aeiou` and `aeiouu` qualify, because vowels may repeat."
+    },
+    {
+      "input": "word = \"aeiob\", k = 0",
+      "output": "0",
+      "explanation": "The letter `u` is missing."
+    }
+  ],
+  "constraints": [
+    "`5 <= word.length <= 2 * 10^5`",
+    "`word` consists of lower-case English letters",
+    "`0 <= k <= word.length - 5`"
+  ],
+  "function": "countOfSubstrings",
+  "params": [
+    "word",
+    "k"
+  ],
+  "starterCode": "class Solution:\n    def countOfSubstrings(self, word: str, k: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "\"Exactly `k`\" is hard to follow with one window. Which easier count could you use twice?",
+    "With all vowels present and **at least** `k` consonants, a substring stays valid when it grows.",
+    "For each right end, count the starts that give all vowels and at least `k` consonants. Do the same for `k + 1` and subtract."
+  ],
+  "solutions": [
+    {
+      "name": "Sliding Window (Next Consonant Array)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def countOfSubstrings(self, word: str, k: int) -> int:\n        n = len(word)\n        vowelMap = {'a': 0, 'e': 1, 'i': 2, 'o': 3, 'u': 4}\n\n        nextConsonant = [n] * n\n        nextIdx = n\n        for i in range(n - 1, -1, -1):\n            nextConsonant[i] = nextIdx\n            if word[i] not in vowelMap:\n                nextIdx = i\n\n        vowels = [0] * 5\n        uniqueVowels = 0\n        consonants = 0\n        l = 0\n        res = 0\n\n        for r in range(n):\n            v = vowelMap.get(word[r], -1)\n            if v != -1:\n                if vowels[v] == 0:\n                    uniqueVowels += 1\n                vowels[v] += 1\n            else:\n                consonants += 1\n\n            while consonants > k:\n                lv = vowelMap.get(word[l], -1)\n                if lv != -1:\n                    vowels[lv] -= 1\n                    if vowels[lv] == 0:\n                        uniqueVowels -= 1\n                else:\n                    consonants -= 1\n                l += 1\n\n            while uniqueVowels == 5 and consonants == k:\n                res += nextConsonant[r] - r\n                lv = vowelMap.get(word[l], -1)\n                if lv != -1:\n                    vowels[lv] -= 1\n                    if vowels[lv] == 0:\n                        uniqueVowels -= 1\n                else:\n                    consonants -= 1\n                l += 1\n\n        return res\n"
+    },
+    {
+      "name": "Sliding Window (At Least K)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def countOfSubstrings(self, word: str, k: int) -> int:\n        vowelMap = {'a': 0, 'e': 1, 'i': 2, 'o': 3, 'u': 4}\n        n = len(word)\n\n        def atLeast(m: int) -> int:\n            vowels = [0] * 5\n            uniqueVowels = 0\n            consonants = 0\n            l = 0\n            res = 0\n\n            for r in range(n):\n                v = vowelMap.get(word[r], -1)\n                if v != -1:\n                    if vowels[v] == 0:\n                        uniqueVowels += 1\n                    vowels[v] += 1\n                else:\n                    consonants += 1\n\n                while uniqueVowels == 5 and consonants >= m:\n                    res += n - r\n                    lv = vowelMap.get(word[l], -1)\n                    if lv != -1:\n                        vowels[lv] -= 1\n                        if vowels[lv] == 0:\n                            uniqueVowels -= 1\n                    else:\n                        consonants -= 1\n                    l += 1\n\n            return res\n\n        return atLeast(k) - atLeast(k + 1)\n"
+    },
+    {
+      "name": "Sliding Window (Three Pointers)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def countOfSubstrings(self, word: str, k: int) -> int:\n        vowelMap = {'a': 0, 'e': 1, 'i': 2, 'o': 3, 'u': 4}\n        last = [-1] * 5\n        l1 = l2 = 0\n        c1 = c2 = 0\n        res = 0\n\n        for r, ch in enumerate(word):\n            v = vowelMap.get(ch, -1)\n            if v != -1:\n                last[v] = r\n            else:\n                c1 += 1\n                c2 += 1\n\n            while c1 > k:\n                if word[l1] not in vowelMap:\n                    c1 -= 1\n                l1 += 1\n\n            if k > 0:\n                while c2 >= k:\n                    if word[l2] not in vowelMap:\n                        c2 -= 1\n                    l2 += 1\n\n            upper = r if k == 0 else l2 - 1\n            rightBound = min(upper, min(last))\n            if rightBound >= l1:\n                res += rightBound - l1 + 1\n\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["baeioub",1],"expected":2,"hidden":false},
+    {"args":["aeiouu",0],"expected":2,"hidden":false},
+    {"args":["aeiob",0],"expected":0,"hidden":false},
+    {"args":["aeiou",0],"expected":1,"hidden":true},
+    {"args":["aeioe",0],"expected":0,"hidden":true},
+    {"args":["uoiea",0],"expected":1,"hidden":true},
+    {"args":["ieaouqqieaouqq",1],"expected":3,"hidden":true},
+    {"args":["bcdfghj",2],"expected":0,"hidden":true},
+    {"args":["aeioubcd",3],"expected":1,"hidden":true},
+    {"args":["aeioubcd",2],"expected":1,"hidden":true},
+    {"args":["bbaeioubb",2],"expected":3,"hidden":true},
+    {"args":["aaeeiioouu",0],"expected":4,"hidden":true},
+    {"args":["aeiouaeiou",0],"expected":21,"hidden":true},
+    {"args":["aeibou",1],"expected":1,"hidden":true},
+    {"args":["aeibou",0],"expected":0,"hidden":true},
+    {"args":["iqeaouqi",2],"expected":3,"hidden":true},
+    {"args":["euaiaoooboeaoaoouabo",2],"expected":8,"hidden":true},
+    {"args":["ibceuaiaaabuaobeobauecooueiebecoiaocubae",5],"expected":69,"hidden":true},
+    {"args":["uebcouudcadoccibbedeicbdadauciioaoocbbduaciocadbocdbcbabdaoiieuaeeadauoueibueiiu",20],"expected":64,"hidden":true},
+    {"args":["xiuudbddeaucbcoueuxozcaoaciaidxcxoxdoxaczbcauioaueeuuiczuiaxazozdizxacobeozczodecuxdabzcuaiobzibcouecxbxdxoeaeiiixoubzxubbbeuozdizxebaceciibezzcezxozeubuzxedueauazaeceaoozciedioieccxuxudbeobaaauzbdcbceebzdeuozxdbuixouoobeuedezbocuabibzuobexzzzeooaoceuxeeaaubddiexbexiiiibuexzuioixabzxoiucxiaouedcxuxdxdacbiudaczaabziziiuuczcizeodaixbxdoobddocbxzuoaexbixouuuxbidzeezxzciiucozadcbcxixaxeueueizedocccibdizdoeczxceuuocxaoxdzaazouoiuixouuzudixbdceozcoueaezaxuiexbzucxbxbaeddbuxcbzdeccoxauzxodzxcuidzxobxaczccbzzedouacicuiezabucxuidudidxauxezcebedaixiecuzuoxoobueexbdxxaiuxubzocxciduzbouzoazcbcouoeizdzizudxiiidbucoeoueeocbdeiaazaoadxzdbuezieocoddciooudxzcodubdzeoeaaadbczuociiaacixazcuieduaaxaxiaueceoadiuodcbuuooazzibczxxabxcxoxceuzeuieiaocaaexdxbebaixadicdaxueubeuacaubiuceuecoxxobbxczdeidxxzxxauiobcxbecbizeauxbcubbubxxaxeibbbzeduddbcezaiaxdzuozbbbcudzbxxiaiuozieiczaexueouezxeeoixcazbduoozdocdbxodeucoaxcxdeczxzzcabdaouaxeuxbxzxuxcxxczzuduixdzixiuaczabccuaeeacudubdbcdedbiciaiubizucuxucucbdodcceeioioaeuideciaeczaxoxcbaexceuuidaoeceduxdcezdeiczoixucxudxozbdeabuaxdueoxuuociiuocxzaxzxicuuduudodbzdobizizdxiaxbxiobzddbeiiuoexazieozoxzucbaauzoeoubuzxcaebbieuizabeeeubouxabaeicboebuaxbebizucezzxdzcxcuouxiazxeioocuxauxuxudicebexbxxxzazudiieziodbbuiicdceziuuzaxaicxedaczcubcczdaedaaaezixxbxuzbdozoexbieabcbuazcccbubdozxiabexixdbezadocicoeobboddbdocdcxezduiiacceaeidcxuiixeuadcoxcaxociiboexxiiczaxocoaxoxzxeocdezacexedaxoaauducizixbxdxcxiccodubiuzuizebbiuuubcuzdaiiuooezxzoxcozixdcoeeiaacccizzixxeociuocbiouibdxuexuodauzzezbduzaabiieeczooxxceocxizuaeozcdxzouaixxocuccudeiixadadocxboeeacdoizxoxcxboobzebadaziiudazxezcecxzucubdaxdacuzbizzxuezbccxazzeazxaebbbxabzedexdbxxaibboizizecbxcbbuzbaeoucxuzzeeiuceiuxuooeudaxuoxexbbuxiadbaabcixazxciooezizxeudoabdbzboaadaiuxaaoexiaxooduodxbbceoziozuzczdbadaezzczbbecoxdzzxxdzzdzdiuxuzczxuuuazaddboxdodbiccaebauxaucabbuzaoebeeiuczboaixzbuuccxdeocozazoooccoziubauddiiabcxbxdbzezuxucauedexozucboaezxxxiiuaeoaacaeaaaxbbazaxodouuzxxuoiocaoxdabbceazixeiooiueabiedioaubazedooieaoaeeouuxcoauobbbdzccecodbizeoecuxubbcdbbbcdxabiuiuzixiidiiiezuobbiuduecixbdeibeidxaaobbxbxbbeicauzoaoubzcobaouzaoeiobxuiioeuzxxxzxcdzxdixboceuooiioaidbiabezooedozbizaobdxaabdxbidexbzuzbzedbceuebaibobuuudcauiuaecczoubzdzuzuibibecbxzocdidoaoeeaxxdzdbxizdcacxxdizzbabbdoxuedboiidabzbizddazozadixocdebuiibiizxuoxcddxxuixzxuzouiabeccxizddxdboaeeexcidciddxzazozddcubizuiaxaexodbdbecaducdbxeicxczdxibibizooodieecadibxbucacdduuzcbuiedididexexbbdxbzbxzdbdcxoioxozoabzabcabbbzzcouobcciacbzzooezbcouecabeciexibiccbxxuooiixiiedzxicibzbziabioodzdaeixdziobiubecdaxdoooauauxoeeecbedzxduicbbcccbxooeiooaocdzdzeaixaacuciobcbzaxdixbzabeoeciabiiuadadezcedxzxeixczxcoxcdbdeeozzbeebeoezeaxcoeudzazcxucazauzddoubddxauxidduzzibxccxzcdouaeidebuuxuiexidaddzbxbiaxouzeduauxazceebzzzdezdxbzaoiazeaexxuoixiooexbzcuziuzoezuaaczudcceioaccbbxiiooabedboouixcedzaduuuoicacdxaiodeuzcoxbeoodzeidbzzccxcaciciauczceozudzcuxebixxuaxebdueuieccadzixcdoxacaczeoadeuzabaeeazubuexdzbbibxobzooouuxbuzaduoioieucoiixzebcoiadoceuouxdbeeeoexdxdaz",30],"expected":5835,"hidden":true},
+    {"args":["ixczeoaouozuuubuuaaaxaoebxueoeoaoiaxazoxizaoieaibezzuocazubuzcczzzxueixciozazabiobcacxzeaizczczuaooucuzauozzzioeoxiacuaieacxioxecoeibzxxzbcoxucbcoceibeacxaxeoxbzebauzbiicuxoxcazueuuaebzioueixbcxxexeaaauauuizxbaxboobaaxzociioecaibaxzziacouzxoaccczcuxbaexcicizzzziucxubxczcuobzzzouaeuciuuxaixeoiecaieexzxaauazxobxebbccueoxzbcccuiiabbcebiiezoxobziouiiccxbazeaboiocxzucbxbeaizxieaeaiuoxczzuuzcecxoebiacaubaxbazbcaxecceaazcbicaiuzcixuuaczcibixczizecucxauiucueuaeexixooaoeeeaeaucibeacoizxibczibzeaauexeaauzuuxceouizzabxeciuebuobizoaoxbicbcxeuazuzboooocbuaxzicxezueoecciexzoioubbbuiaouxzabaiouoecbboeacbbcbucubecoxbuaezaiozxuccaecioxcxecixouzauuiuzuxicbzbouauzuxuuiuubiucxxicaeobazuacebiabobzcozeabaxaiuocuiaaxczecucaobcxozebciozxeccouauaueiuxcueuaxiuzoiaczazuacbeuioeiczaocaazciaccoioexzzbuozucouuiubuzoozaeouiboiaocuuoucaaixcubcbouuuxibicaeuexoxuaubaxcccbxoccueeibbccecacoeoxciioebbzxicxiazooieuzaabuoauiieicuieoicoczxiexooeiooizuebebzuixczzoizeccboxzcbiaabxixbbixozxzuoioueeoczouxacoauuocaxbcoeizaciazxxbzcaccozazaobaixixiiuzcezeecxboazcoxoioozbuxzooueaabezixzecizaibbxocxecbauobbaexcuiuobboaaaixbauzueoaicbuxaceucoozcuaaixibeozziiciboiieiauubaiaexccuiccbxbuxiuauoaxaaexaoiccouioiebbeezoobzzxecbiiebixexcoeeubcbbczeocbzxbexbaouciouzaiuaeueizxoxcaixbzucecizocxebzziaooaboozzczcioaozzaizeaizuobbieucbazaxabuucucxueaeceoeaoxeobouuxxzzoxceaeuxouciccxooxauuxxbeeoxcocaiccbzieziaozzxuuxiaxcbcbouoxxucuuxeebxuzozboiiuocaccoieeixcoucuauiecuuczaieizxceabbuauxabuzouuiuzbzeaiicbbxiuauazaczxazceeacexobacxzboaixxuczecxzzueaciboexbebeobiibeouzexxzxcbzzxiiaiuiioioxiexzzccczzcxuxiocauixoicxaboiuxbieceeaaeeizuaocbuboicebecxbzeaaicooeixzabuuixaauiabaiueouxxoeiuaoiioxeaobiueeuocuziuiuzeuzeoxceacxauxxbioxzozzoicobxoaoebeaocbcxxxxbaouizecobeaoocouuboaouuieabicxxeobaeoiociccbeazxbubbbaecuuazxuaxbcxzzoizacuoboeiccuieuouixcaiuziicaxzxzaceucxezccauauubzaizaobeiucziezxzecbixcbuxzeziaeobxziiicaebuubbuccxxbbciixuucxauzxbxixixiobezbiccuuoaxbeuxcxacuxzibioceebixzxzixiaocbuxuaceoabcuoucbxbuebauoeuaubecxuzubixaecxbaxoibioxiubooaxuxxxbcceobabeczxbioeuxxxbxzexuzeiceiceczoiazeeebezbccecxucxczixxcebuiuaeiaabbaicxaczcecaaiozxcbiuiiziiooaoxzxbxczacocuazbezocuizxzbueebcxbczxxczaaxboeabeixeoixeiuxbioauxzzxuoauxiooiueuicuixcebboazixiucibbuaiouoaaaxuozeeioiaciixbaxzbuizzaoexxozbeuiucueaabziabiaaauoauxxbeoibebiboxcxbeooeoeuzbeebozuueicoxioececiouuzxceebxxcobiuboacubeiobxbaaxixxzouuiuebobboecocizzecacicbzciezooxxcbuzazzuaczciiuecexcaxeeobcbbuociocaooibieocazbzbbcobceoxibbexzccuexxiuazbcobxbxzaioeouboixbbaiczbbzcuzuxeaezuuoczoouecczuuxecooxezbzeaeboxeoaxiexeaixixcxuauzeezzbaozziacaibczexubocxecuaeuocaceeoeczxzuzaixxbizeouzaxxiibcxuxbceaozoobczeeaoboozizeziauubbcboaxiicaiaubocoococcaiaoeauizcbiiizixexiuubxoaoouocuobxcoxzzbaoozicezecczcxeoacozoczzzxbecuzbbiczooeoeucoxuacbcxcoauoiibzuxcubbuoxcbaoeiobizxcuacbibeococzzexoeiceczoxxzeiabaxixcooaboxuizxzzcaioauceiacuziuiiuzouxozoaocbbcaceixibuiaxxbbbzzozioceouuzxbxaxxiacciuzcocaoxbbxueazbiiabxoaaaxxxcocieouuoaeocuxuuexiubuzbauouxzzoabxeecbuaizubbciaxbioxiczceuexicxieazzxzioaz",700],"expected":3283,"hidden":true},
+    {"args":["beibuoieoeoeoeoaaiaibueueuubaaoebeobaeiiubabauoooaaoooeeaooaouaauuiuoeuuaobiuaabaaaaibeiabaabiaaaiaeeobboabiouaueiuaiaioaibooiaeoeaiiieabaioioauaeaaiiebbaeeeuabbiauuabaaueeeaaaaaeabaiaieaeboaiaoauuaauaiueobaaaooboouiueuioiiuooaoeabeabaaaaaubibbiuaboaouaibuouauuubaiieuaobiuibaaoeaooiaubeabeuboebuaouaeaaouaaubaooaaaboeiaubouuoaiiouaeeiaeaaaboaoiaouaaiaeobubioauboouaoeaeaoaoeoiouoeieboibboioaeoebabueaobiuaioubbubueueaoeiaaiooaiuaeauebaeaeiaaaieiibaooiaiaiooubeoobaabbiaaubaiaeobiebauuauioauaiebuieeaeuaboooaooioooaaiaiooaauueoubioaoabiaabbaieooebaeobubiaiaooiaieiubboooauaiabeibaaoeaiuiiuuuuaiaeiuiiiauuaoaaiiaabbuuiaiuiiabeabaiuiaboauaoibeaoaiuaiaeaueoeaooeeaiaauububoiuuiebibaiaebaeaeaaaabaabaeeioooiaiooiauoaobaioiaoaobbooeibiobuuaaibaaoaubeaeiibboaobeuuaeauboeaubooaebaubaaieaboaeuaiiibuaaoibuuiuueeeaeubouuebabibaueaeauaeuouuueaoeoaiuaabaoaiaaeaoaiaiboaoeuibaeuaauaauiaaabebbbaaoaaouaabuiuaoieabeeoiabooaeaiiuaaaoeiabaaaouaabauboeooaooaiabaaiabubioaaaeabbouaiboaeebbubooaeoaaoaeeoauaieoeobabuoaaeiaaiabiuubiiooabbiauuabbbuaueoueaabbuuiabaoeeuoabioaiaioiiauaeeauaioiiaboaaebueiubabuuabeoeuoboeauueioiibiaaaooioiaaaibibeauuiouueoioobaoaaiieobeaaiabaabebaabeoaabubaieaaboaoeoaaeuiaeoubauboaaeuoaauiaeooueaabuuuboeioiiaeeaeeoiaiaiiabiuaoaeebibeubeaeuuaubbobaobuabbiaeboouubaaubouabeaubiebuuauaoaauebbaauaaabbuoaoobouuoauiibuaoaoauabeiaabooieeaieiiiieuuaiauuoeeoaaiaiaiboouiaaoabobaiiuouuaaaooiauoiaabaubbieaauieaoaaeeuauioeieuoauabooaubuaoaiabaiaaiaoeouiubuabooiabbubeeauaoaiaboieoaaieaoeuiabeiaaeobaboauabiioaieooauoiiuuuboobiebiiaaoboaaaeuabiiuaaeoeaabaoauaaiababibeebuaboaieubbabbuuaaueaaaouaioaoaauboaboiuuiuaeibabuoibuoueaoueaeuobaeaaeeauoieuaaoeeeabebiebbaaiiiaboiiiaibouauoiiaaoaauaieebbbbubbaebaeeaueiieuebuuauuaeiuaabobeboibaaouuaauaabaauuaaiueauuaiuboabaobaubaaaeaiooaueieaoeeeoeaaauiaeeeoooeaoaabieboeoaeobeiooeaaoauoauaueiieoubobbuueeiiaioiaoaeooauaaaeieueaebbuauabuibeoaeaaaaiiuoaiaouaaeauoiaobuaauaooiaobuaaeubbbaeauuuiiaauuibaiuebaaoaaaoueoaboeaaoaiabebaobbaueabaaeoibeobuuaoaueoobaauoubeoeoauaioaeobobbeuboiiiebiauaabbabeaauboouaoeabbbobiiauaibbuobeuoeuaaebaeiiauaiuibaaouabauuauaouuooaaaibeabiebiuaiaaaaaaaiubiieauaiaiueeaouiououaaeeeaaaieeuobiiuuuabuobauabeaieuubaaeabeoabieoabeaiiaaoaoaabaeoaoiiobuiuoeiieoebaaoueobbauieiubauaaiuaiaouaaoauioaoibeuoiaioeabuoebooabbbueeobbebaabiabbeauuaauuaiaiioiauaiaaeiaaouuaauuaaaaiuabioeeebaeeoueuaeibbbaaauaiubbaaiooibboaeoiabbiaaoauubeiaeeoiaoueabaaaibaoobbiuaobaoauuuuiaaboabaaaoaououbaouiuaieeauuabaauaaueaauaauaibbeeaaaobaiaeooababouaeaouoiiaobaeuebooouobubeauoebbeioeouoiaaabaeoiuieeoauabboouioiaobbeuieueaaauaiauibubeeaeiaaouoiubobaieoaeabaoaiaieaabbaaiueeoouabeaububbauabaabbbueiueaaaibboaaabiaoobobeoeaueoooeabbaabeaaaaiaebuibaiaaoeuauaueeeaoeuauoiuabiubiobaaabaaabaeaiauaaeaobaabobaeoauaoubaeaobuibuiaoiaaieoeeiauaaiubebbauaiaoiauboaebeeaiiaoabaioiaaauiuooaoeabaaobuuieueuaaouiauiobaabbooeuabbaiaaioiaauieaaaoiaaeiboauiueeubebiaueoaaaauiaaebbuaeuaabueaiaeooaioiaooaioieiiiiiaiebuuaaabiibaauiuooeabbaouaiubboaieuiaouoaieibiuiuuaouuouo",1],"expected":7452,"hidden":true}
+  ]
+}

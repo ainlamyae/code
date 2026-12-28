@@ -1,0 +1,82 @@
+{
+  "id": 2379,
+  "title": "Minimum Recolors to Get K Consecutive Black Blocks",
+  "difficulty": "Easy",
+  "description": [
+    "A row of blocks is given as the string `blocks`, where `'W'` is a white block and `'B'` a black one. In one operation you repaint a single white block black.",
+    "Return the smallest number of operations after which the row contains at least one run of `k` neighbouring black blocks. If such a run is already there, return `0`."
+  ],
+  "examples": [
+    {
+      "input": "blocks = \"WBWWBBWB\", k = 4",
+      "output": "1",
+      "explanation": "The last four blocks are `BBWB`. Repainting the one white block among them gives four black blocks in a row."
+    },
+    {
+      "input": "blocks = \"BWBBB\", k = 3",
+      "output": "0",
+      "explanation": "The row already ends with three black blocks."
+    },
+    {
+      "input": "blocks = \"WWW\", k = 2",
+      "output": "2",
+      "explanation": "Any two neighbours are both white."
+    }
+  ],
+  "constraints": [
+    "`n == blocks.length`",
+    "`1 <= n <= 100`",
+    "`blocks[i]` is `'W'` or `'B'`",
+    "`1 <= k <= n`"
+  ],
+  "function": "minimumRecolors",
+  "params": [
+    "blocks",
+    "k"
+  ],
+  "starterCode": "class Solution:\n    def minimumRecolors(self, blocks: str, k: int) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "The final run occupies some window of exactly `k` neighbouring blocks. What does it cost to turn one given window black?",
+    "The cost of a window is its number of white blocks, so look for the window with the fewest.",
+    "When the window moves one step, only one block enters and one leaves. Update the count rather than recounting."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n * k)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minimumRecolors(self, blocks: str, k: int) -> int:\n        res = len(blocks)\n        for i in range(len(blocks) - k + 1):\n            count_w = 0\n            for j in range(i, i + k):\n                if blocks[j] == 'W':\n                    count_w += 1\n            res = min(res, count_w)\n        return res\n"
+    },
+    {
+      "name": "Sliding Window",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minimumRecolors(self, blocks: str, k: int) -> int:\n        count_w = 0\n        for i in range(k):\n            if blocks[i] == 'W':\n                count_w += 1\n\n        res = count_w\n        for i in range(k, len(blocks)):\n            if blocks[i - k] == 'W':\n                count_w -= 1\n            if blocks[i] == 'W':\n                count_w += 1\n            res = min(res, count_w)\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":["WBWWBBWB",4],"expected":1,"hidden":false},
+    {"args":["BWBBB",3],"expected":0,"hidden":false},
+    {"args":["WWW",2],"expected":2,"hidden":false},
+    {"args":["W",1],"expected":1,"hidden":true},
+    {"args":["B",1],"expected":0,"hidden":true},
+    {"args":["WB",2],"expected":1,"hidden":true},
+    {"args":["BB",2],"expected":0,"hidden":true},
+    {"args":["WBW",3],"expected":2,"hidden":true},
+    {"args":["WBWBWB",2],"expected":1,"hidden":true},
+    {"args":["BWWWB",4],"expected":3,"hidden":true},
+    {"args":["BBWWWWBB",5],"expected":3,"hidden":true},
+    {"args":["WWWBBBWWW",3],"expected":0,"hidden":true},
+    {"args":["WWWWWWWB",1],"expected":0,"hidden":true},
+    {"args":["BBBBWWWW",6],"expected":2,"hidden":true},
+    {"args":["WBWWWWWWBW",4],"expected":3,"hidden":true},
+    {"args":["WWWWWWBWBWWBWBWWWWWB",9],"expected":5,"hidden":true},
+    {"args":["BWWBWWBWBWWWBWWWBWWWWWBBWWBBWWBWBBB",15],"expected":7,"hidden":true},
+    {"args":["WBBWWWBWBWBWWWBWWBWWBBBBWWWBBWWBWWWBWWWWBBBBWBWWBWWWBBWWBWBW",30],"expected":16,"hidden":true},
+    {"args":["WWBBBBWWBBWBBWWWWWBBWBWWWWWWBBBBWWBWWBWBBWWBWWBWWWWWWWWWBWWWWWWWBWBWBBWWBWWWWWWWWWWWWWBBWBWWWWWWWBWW",7],"expected":2,"hidden":true},
+    {"args":["BBBWBWBBBWWBBWWBBWBBWWBWWWWWWWWWBWWBWWWBWBWBWWBBBWWWWWWBBWBWWWBWWBWWWBWWWWWWBWWWWWBWWBWBBWBWWBWWWWWB",50],"expected":28,"hidden":true},
+    {"args":["WWWBBWWWWWWWBBWWBBWWWWWWWWWWBBWWBBWBWWWWBBWWWWWWWBBWWWWWWWBWWWWWBWWBWWWBWBWBWWWWBWWWWWBBWWWWWWWWBWWW",100],"expected":75,"hidden":true},
+    {"args":["WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",60],"expected":60,"hidden":true}
+  ]
+}

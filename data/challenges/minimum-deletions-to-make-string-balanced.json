@@ -1,0 +1,84 @@
+{
+  "id": 1653,
+  "title": "Minimum Deletions to Make String Balanced",
+  "difficulty": "Medium",
+  "description": [
+    "You are given a string `s` that contains only the letters `a` and `b`. It is **balanced** if no `b` stands anywhere before an `a`, so all `a` come first and all `b` after them. Strings with only one kind of letter, and the empty string, are balanced too.",
+    "Return the smallest number of characters you have to delete from `s` to make it balanced."
+  ],
+  "examples": [
+    {
+      "input": "s = \"baab\"",
+      "output": "1",
+      "explanation": "Deleting the first `b` leaves `aab`."
+    },
+    {
+      "input": "s = \"babab\"",
+      "output": "2",
+      "explanation": "Deleting the first two `b` leaves `aab`. One deletion is not enough."
+    },
+    {
+      "input": "s = \"aabb\"",
+      "output": "0",
+      "explanation": "The string is balanced already."
+    }
+  ],
+  "constraints": [
+    "`1 <= s.length <= 10^5`",
+    "`s[i]` is `a` or `b`"
+  ],
+  "function": "minimumDeletions",
+  "params": [
+    "s"
+  ],
+  "starterCode": "class Solution:\n    def minimumDeletions(self, s: str) -> int:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "In the result there is a border: only `a` on its left and only `b` on its right. What does a given border cost?",
+    "For each border, count the `b` before it and the `a` after it.",
+    "In one pass: when an `a` appears after some `b`, either delete this `a` or delete all `b` seen so far."
+  ],
+  "solutions": [
+    {
+      "name": "Greedy (Stack)",
+      "time": "O(n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def minimumDeletions(self, s: str) -> int:\n        stack = []\n        deletions = 0\n\n        for c in s:\n            if c == 'a' and stack and stack[-1] == 'b':\n                stack.pop()\n                deletions += 1\n            else:\n                stack.append(c)\n\n        return deletions\n"
+    },
+    {
+      "name": "Prefix and Suffix Counting (Two Pass)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minimumDeletions(self, s: str) -> int:\n        a_right = s.count('a')\n        b_left = 0\n        res = a_right\n\n        for c in s:\n            if c == 'a':\n                a_right -= 1\n            else:\n                b_left += 1\n            res = min(res, b_left + a_right)\n\n        return res\n"
+    },
+    {
+      "name": "Dynamic Programming (Space-Optimized One Pass)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def minimumDeletions(self, s: str) -> int:\n        deletions = 0\n        b_count = 0\n\n        for c in s:\n            if c == 'b':\n                b_count += 1\n            else:\n                deletions = min(deletions + 1, b_count)\n\n        return deletions\n"
+    }
+  ],
+  "testcases": [
+    {"args":["baab"],"expected":1,"hidden":false},
+    {"args":["babab"],"expected":2,"hidden":false},
+    {"args":["aabb"],"expected":0,"hidden":false},
+    {"args":["a"],"expected":0,"hidden":true},
+    {"args":["b"],"expected":0,"hidden":true},
+    {"args":["ab"],"expected":0,"hidden":true},
+    {"args":["ba"],"expected":1,"hidden":true},
+    {"args":["aababbab"],"expected":2,"hidden":true},
+    {"args":["bbaaaaabb"],"expected":2,"hidden":true},
+    {"args":["bbbaaa"],"expected":3,"hidden":true},
+    {"args":["bbbbaa"],"expected":2,"hidden":true},
+    {"args":["bbaaaa"],"expected":2,"hidden":true},
+    {"args":["aaaa"],"expected":0,"hidden":true},
+    {"args":["babababababababababababababababababababababababababababababa"],"expected":30,"hidden":true},
+    {"args":["abababababababababababababababababababababababababababababab"],"expected":29,"hidden":true},
+    {"args":["aaaaaaaaaaaaaaaaaaaabaaaaaaaaaaaaaaaaaaaa"],"expected":1,"hidden":true},
+    {"args":["bbbbbbbbbbbbbbbbbbbbabbbbbbbbbbbbbbbbbbbb"],"expected":1,"hidden":true},
+    {"args":["aababbbbaababba"],"expected":5,"hidden":true},
+    {"args":["bbaabaaaababaabbabaabbabaababbabbbbababbabbabaabbbababbaaaaa"],"expected":26,"hidden":true},
+    {"args":["abbbbbabaababbabbbbbabbaaaaabaaaabababaabbaaababbbbbbaabbbbabababaaabaaabbabaabbbabaaabaabbabbaaaabaababaabababbbabbbaaababbababbbaaaaaaaabbbbbbababaabababaababaaabbbabbaabaaabaaaabaabaaaabbbbbbaabaaabbbbbbaabbababbbaabaabababababbababbabaaaaaababaaaabbbbaabaaaaabbabaaaabaabbaaababbbbbabbabbabaabaaabbbbaaabaabbaabbbabbbaaabaabbbbabaabaabbaabbbbaaababaaababbbabbabaabbabbabaabaaabaabaabbbbabbbaababaaaabaabbbbbaabbbbbbbabbaababbbabababbbbababababbaaabbbbabbbabababababaaaabbbaaabbaabbaabbbabbabbbaba"],"expected":231,"hidden":true},
+    {"args":["abbbabaaababbaaabbbbaaabaaabbbaaaaaaabbbbaaaababbbaaabbbabbbbaaaaaabbbbabaaaabaabbaabbaaaaababaaabababbbbbaaaabbabbabababaaaaabaaabbabaaababbababbabababbabbababaabbbbaababaabbbabbaaabbbbbbbbaaabbbabbbbbbaaaabbabbbbbbbaaabaaaabaabaabaaaaababbbaababbbababbaabbabbabbaabaabbbbbbbbabaabababbbbaaaabbbbbbbbbabbabaaabbabbbbbbbbbabbbaaaaaaaabababaaabaabbaababbabaaababbbbabaabaabbbbabbaabbabbaabbabaababaabbbbbbbabbbabaabaabaabbbbaaabaaaaaaabbbaabaaabbbbaabbaabaabaaabbababaaabbaabbabababbabbbbabaaaaaabbabbbbababababbaaaaabbbbaabbbaabbaaabababbbbbbbaabaaaaabbbbaaabaaabbbbabbbbbbbaaabaabbaabababaaabbabbbbabbbabbaaabbaaaabbbaaababbabaabaabaaaabaabaaaaabbaabaabaaaabbbbaabbbabbabbbabbaabbabbbbbbbaaabaaaabaabbaaaaaabbbaaaabababbaababbbababababbbaabaaaabaabaababaaabbabaaabbbbbbaaaabababbaaaabbaaabbaabababaaabbaababbbbbbababbbababbbaaaaabbbabababbaabbaaaabbbbbbbaaabbbaaabbaabbaaabbabaabbbaabbaabbaabaaaaaabbaabbbbaaabaabaaaaaaaabbabbbbaaaabbbbabaabbbababbbbabbbbbbaabbbababbabbaabababbabbbaaabaaabbbaaabbbbbbaabaaaaabbaabbabbbaaabbbbbabbbababaabbbaaaaabaaaaabaaaaabbaaababbbaaabaababbbaaaaaaaabaabaabaaabbaabaaaaaaaaaabbbaababbbbbbababbaaaabbbbbbbbbbbbabababaaabaaaababbabbbababbaabaabaaabbbbbaababaaabbbabaabaaaaabbaaaabbbbabababaaaaaaabbaabaaaababaaabbaabbbababbbabbbababaababbbbbbababaabbabbbbbabababbabbabaaaaaabbbabbabbababbbababbaaababbabbaaabaabbabbaabaababbbbababaababbabbbbaaaaababbabbaabbbbbabaaaaabbbbababbbbbaabbbababaaaabaaabababbbbabbbbbbbbaabababaabbbbbbbbbaaaaaababbabbbbababbbaabbaaabbababababaaababbbbaaaaaaabababbaabaaabbaaabaababbabbabaaaababaaaabbabbbabbbbbbbaaaaaaaabbbaaaaabbbaabbbabababaaabaabaabababababaabbabbbbaaabaabaaaaabaabbabbbaabbbabbbbababbbabbbbbabaaababbbbaaababbbbaaababbababaabbabbaaaaaaabaaaaaabbbabaabaabbbbbaaaabbbbaaaaababbaababababbbbaababbaaababbabaaabaabbbbbababaabbbaabbbbababaabbbabaabbababbaababaaabababaaaabbbabbbababaaabbbbabbaaaaabbaaaabbaaababababbbaaaaabbaabbaaaababbbbbbaaabaaabbbaaaaaaaabaabaaaaaaababababbbbbbbaabbaaaabaabbabbaaabbbaaabbbabaaaaabaabbaaaabbaababaaabbbbbabbbbbabaabaabbabaabbababbaabbbabbababbaabaabaabbbbbabaaaababbabbabbaabaababaaaabaababaababbaabbbbbbbaabbabaabbbbbbbbbababaabbabbbaabaaaabaaaabbaabababbabbbbbaabbbbbbaaabbbabaaaababaabaabbbbaaabaaabbbbbbbaaabaaaaaababbbbbabbaabaababbabbabbababbaaabbabaabbabbbabbababbaabbbbababbbabaaababaaaaaaaaaabbabaabaababbabaaababaaabbbbbaabaabbabababbabaaaabbabbbbababbaaaabbbababbabaaabbaabaaabbbbbaaabbabaaabaabbbaaabbbbbbbbbababbbaaaaabbbbaabaabbbababababbabbbabbbababbbbbabbbabbbbabaaababababaababbaaababaababbaaabbabbbaabbbaabbaababbabababaabbbbabababaaabababbabaaaabaabaabaabbaaaabbbabbabbabbbaaaaababaaaabbbabbaaabbbbbbabbbbababaabababbabbabbbbbbabbbaaabbbbababaaabbaaaabbbabbaaaaaabaabbaabaaaabbaaaababbaabaaaaaaabababbabbaaabbbabbbaaabbabbbababbaaabaaababbabaabbababbbaaaabaabbbbabbaaaabaababaabbaaabbbaababaaaabbbaabaaabaababaaabbbabbabbababbaabbbababbaaaaabbabbaaaabbbbababbaabbaaababaaaababaaaaaabbbaaaabbbbabbbbbbbababaabaaabaaabbabaaaabbaaaabbabbaaabababbaaabbbbbbaabbbbabbaabbaabaabaabaababbaabbbbabaabbabaaaaabaabbaaaaaaaaababbaabbbaababbbbbbbbaaabaaaaabaababbbbabbaaabbabbabbbaababbbbbaaabbabaabbbaaaaabbbbaabbbbbababbbbbbbaabbbabaaabababbaaaaabbabbbabaabbbbaaaabbaabbbabbabbabbabbaaaabbbbababaabbabaaababababbbaaabbbbabbbaababaabbabaabaabaababbbbbbaaaabaaaaabaabbbbbbbbaabababaabbabaabbbaabaaaaaaabaabbbbaabababbbaaaabaaaababbbabaabaabaabaabbbaaabaaaaabaaababaababbabababaabbaabbabbbbaabaaababbaaaabaaabbbbbbbbaabaababaaaababbbaaabbaaababbbaabaaaaababbbaabbbbbbaabbbabbabbbbaaabbabaaabbbaabababbaabaababbababbbabbababbbaaaabaabbaababbabbbbbaaaaabbaaabaabbbbbbbbbbbbbaabbbbbabbbbababaabababbbbaabbabbbbabbbabaabaababbabaaabbbbbabaaabbbabbbbbbababaababbabbbbbabaabbbabaabaababbaaabbbbbbbbaabababbbaaabbbbbbabbaabaababaaaaaababbbabbbbbbabbbabbabaaaaabbaabbabbabaaaabbbabaaaaaaaabbbbbababbabaabbabbbaabbbbbbbbaabbaaabaabaaabaabbbaaabbbbaabbaaaabababbabbabbaaababbabbbaaabaaaabbaaaaaaabaabbabbbaaaabbabababbbaaabaabaaaabaabbbbaaababababbbbaaaaaabbaababbaababaaababaabbbbaabbbbababbaabbbaaabbbaababbabbabababbaababaabababbbaaaabbbbbababbaabababbabaaabbbbbabaabaaaabaaababbbbabbaababbabbbbabbababbabbbbaaaaabbaabbbaabbbbbbbaaabbabaababbbbbabaababaaababaaabaabaaababbbbabaabaaaabaabbabbbabbabbaabababaaaabbbaabbbaaababbaabbbbbbbaaaaabbaaaabaaaaaabbbbbbaabaabaaabbabaababbaaaaaababbaaaabababbbbaaaababbabbbabbaaaabaabbbbaaabaabbbabbbbabaaaaabbabbabbbbbaabaaabbbbbbbbabbbaaaaababbbabbabaabababaaabababbaaabababbaaababbabbaaaabbaaabbabaababbaaaabbbbabaababbaabbbbbaaabaabbbbbabbaabbabbabaabbbbbaabaaabbaaaabbbbabaaabbaaaabbbbbababbbbababbaabbaabbbaabbbbaabbaababbabababbaaabaaabbbbbbbaababbbaabbabbbaaaabbaaaabbabaaaaaabbbaaabaaababbababbabababbabbabbbbaabbaabaabbbabbbabaaaabbbaaaaabaababbababaaaaabbaaabbbbbababaaaaaabbaaabaabbbabbaababababbaabaaaaaaaabbaabbabbbabaaaabaaababbaababaabbbbbbbabbabababbbabbaababababababbaaabbbbabababbaabaaababbbaabaabbbbbabaabaababaabbaabaaabbbabbabababbbaababbaababbbababbbbbaaaabbaababbbabaabbaaabbaababababbabbabaabbbbababababaaaaaaabbbbabbaaabbaabb"],"expected":2449,"hidden":true}
+  ]
+}

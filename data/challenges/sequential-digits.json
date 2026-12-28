@@ -1,0 +1,93 @@
+{
+  "id": 1291,
+  "title": "Sequential Digits",
+  "difficulty": "Medium",
+  "description": [
+    "An integer has **sequential digits** if each digit is exactly one larger than the digit before it, as in `45` or `2345`. After `9` no digit can follow, so `890` does not qualify.",
+    "Return all integers with sequential digits in the range from `low` to `high`, both included, sorted in increasing order. The list may be empty."
+  ],
+  "examples": [
+    {
+      "input": "low = 50, high = 250",
+      "output": "[56,67,78,89,123,234]",
+      "explanation": "Two-digit candidates from 50 on are `56`, `67`, `78` and `89`. Of the three-digit ones only `123` and `234` are not larger than 250."
+    },
+    {
+      "input": "low = 90, high = 120",
+      "output": "[]",
+      "explanation": "The next such number after `89` is `123`."
+    }
+  ],
+  "constraints": [
+    "`10 <= low <= high <= 10^9`"
+  ],
+  "function": "sequentialDigits",
+  "params": [
+    "low",
+    "high"
+  ],
+  "starterCode": "from typing import List\n\n\nclass Solution:\n    def sequentialDigits(self, low: int, high: int) -> List[int]:\n        pass\n",
+  "timeLimitMs": 5000,
+  "hints": [
+    "How many integers with sequential digits are there in total below `10^9`? It is far fewer than the range suggests.",
+    "Such a number is completely determined by its first digit and its length.",
+    "All of them are pieces of the string `123456789`. Go through the lengths from short to long and through the start positions from left to right, and keep those within the range."
+  ],
+  "solutions": [
+    {
+      "name": "Brute Force",
+      "time": "O(n)",
+      "space": "O(1)",
+      "note": "may exceed the time limit",
+      "code": "class Solution:\n    def sequentialDigits(self, low: int, high: int) -> List[int]:\n        res = []\n\n        for num in range(low, high + 1):\n            s = str(num)\n            flag = True\n            for i in range(1, len(s)):\n                if ord(s[i]) - ord(s[i - 1]) != 1:\n                    flag = False\n                    break\n            if flag:\n                res.append(num)\n\n        return res\n"
+    },
+    {
+      "name": "Simulation",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def sequentialDigits(self, low: int, high: int) -> List[int]:\n        res = []\n        low_digit, high_digit = len(str(low)), len(str(high))\n\n        for digits in range(low_digit, high_digit + 1):\n            for start in range(1, 10):\n                if start + digits > 10:\n                    break\n                num = start\n                prev = start\n                for i in range(digits - 1):\n                    num = num * 10\n                    prev += 1\n                    num += prev\n                if low <= num <= high:\n                    res.append(num)\n        return res\n"
+    },
+    {
+      "name": "Breadth First Search",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def sequentialDigits(self, low: int, high: int) -> List[int]:\n        res = []\n        queue = deque(range(1, 10))\n\n        while queue:\n            n = queue.popleft()\n            if n > high:\n                continue\n            if low <= n <= high:\n                res.append(n)\n            ones = n % 10\n            if ones < 9:\n                queue.append(n * 10 + (ones + 1))\n\n        return res\n"
+    },
+    {
+      "name": "Depth First Search",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def sequentialDigits(self, low: int, high: int) -> List[int]:\n        res = []\n\n        def dfs(num):\n            if num > high:\n                return\n            if low <= num <= high:\n                res.append(num)\n            last_digit = num % 10\n            if last_digit < 9:\n                dfs(num * 10 + (last_digit + 1))\n\n        for i in range(1, 10):\n            dfs(i)\n\n        return sorted(res)\n"
+    },
+    {
+      "name": "Sliding Window",
+      "time": "O(1)",
+      "space": "O(1)",
+      "code": "class Solution:\n    def sequentialDigits(self, low: int, high: int) -> List[int]:\n        nums = \"123456789\"\n        res = []\n        for d in range(2, 10):\n            for i in range(9 - d + 1):\n                num = int(nums[i: i + d])\n                if num > high:\n                    break\n                if low <= num <= high:\n                    res.append(num)\n        return res\n"
+    }
+  ],
+  "testcases": [
+    {"args":[50,250],"expected":[56,67,78,89,123,234],"hidden":false},
+    {"args":[90,120],"expected":[],"hidden":false},
+    {"args":[10,10],"expected":[],"hidden":true},
+    {"args":[12,12],"expected":[12],"hidden":true},
+    {"args":[10,99],"expected":[12,23,34,45,56,67,78,89],"hidden":true},
+    {"args":[89,123],"expected":[89,123],"hidden":true},
+    {"args":[90,122],"expected":[],"hidden":true},
+    {"args":[100,300],"expected":[123,234],"hidden":true},
+    {"args":[1000,13000],"expected":[1234,2345,3456,4567,5678,6789,12345],"hidden":true},
+    {"args":[10,1000000000],"expected":[12,23,34,45,56,67,78,89,123,234,345,456,567,678,789,1234,2345,3456,4567,5678,6789,12345,23456,34567,45678,56789,123456,234567,345678,456789,1234567,2345678,3456789,12345678,23456789,123456789],"hidden":true},
+    {"args":[123456789,123456789],"expected":[123456789],"hidden":true},
+    {"args":[123456790,1000000000],"expected":[],"hidden":true},
+    {"args":[8910,12344],"expected":[],"hidden":true},
+    {"args":[789,1234],"expected":[789,1234],"hidden":true},
+    {"args":[790,1233],"expected":[],"hidden":true},
+    {"args":[58,155],"expected":[67,78,89,123],"hidden":true},
+    {"args":[12345678,23456789],"expected":[12345678,23456789],"hidden":true},
+    {"args":[6789,6789],"expected":[6789],"hidden":true},
+    {"args":[500,5000],"expected":[567,678,789,1234,2345,3456,4567],"hidden":true},
+    {"args":[67890,100000000],"expected":[123456,234567,345678,456789,1234567,2345678,3456789,12345678,23456789],"hidden":true},
+    {"args":[1000000000,1000000000],"expected":[],"hidden":true},
+    {"args":[99999,1234567],"expected":[123456,234567,345678,456789,1234567],"hidden":true}
+  ]
+}
