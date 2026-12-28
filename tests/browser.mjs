@@ -24,13 +24,14 @@ const challenge = (slug) => JSON.parse(readFileSync(join(ROOT, "data/challenges"
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".ico": "image/x-icon", ".py": "text/plain",
   ".webmanifest": "application/manifest+json" };
-const server = createServer((req, res) => {
+const serve = (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^[\\/]+/, "") || "index.html";
   const file = join(ROOT, path);
   if (!file.startsWith(ROOT) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { "Content-Type": TYPES[extname(file)] || "application/octet-stream", "Cache-Control": "no-store" });
   createReadStream(file).pipe(res);
-});
+};
+const server = createServer(serve);
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const SITE = process.env.SITE || `http://127.0.0.1:${server.address().port}/`;
 
@@ -77,10 +78,17 @@ async function openTab(check) {
   });
   await cdp("Page.enable");
   await cdp("Runtime.enable");
+  await cdp("Network.enable");
+  await cdp("Network.setBlockedURLs", { urls: ["*://accounts.google.com/*", "*://apis.google.com/*"] });   // see google-stub.js
   // the size of a small laptop, also in full screen
   await cdp("Emulation.setDeviceMetricsOverride", { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
   const t = {
     errors, cdp, check, browserContextId,
+    // Signs in to the pretend Google of google-stub.js; `sheet` false is before a file was chosen.
+    async google(sheet = true) {
+      await cdp("Page.addScriptToEvaluateOnNewDocument", { source: readFileSync(join(ROOT, "tests/google-stub.js"), "utf8") +
+        (sheet ? `;localStorage.setItem("code_spreadsheet_id", "test-file");` : "") });
+    },
     async eval(expression) {
       const r = await cdp("Runtime.evaluate", { expression: `(async () => { const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], shown = (s) => !!$(s) && $(s).getClientRects().length > 0, cm = $(".CodeMirror")?.CodeMirror; return (${expression}); })()`,
         awaitPromise: true, returnByValue: true, userGesture: true });
@@ -171,29 +179,46 @@ const GROUPS = {
     await t.until(`shown("#practiceBox")`);
     t.check("the roadmap has 18 categories and 250 problems", await t.eval(`$$("#roadmap .count").length === 18 && $$("#roadmap .count").reduce((n, e) => n + parseInt(e.textContent), 0) === 250`));
     await t.click(`#roadmap a[href*="category=graphs"]`);
-    await t.until(`shown("#categoryBox")`);
+    await t.until(`shown("#problemsCard") && ((r) => r.top >= 0 && r.top < 120)($("#problemsCard").getBoundingClientRect())`);
+    t.check("the practice page is two windows as on the coding page: the roadmap, and right of it the problems", await t.eval(`(() => {
+      const look = (e, keys) => { const c = getComputedStyle(e); return keys.map((k) => c[k]).join(); };
+      const [a, b] = [...$("#practiceBox").children], ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      return a.contains($("#roadmap")) && b.id === "problemsCard" && rb.left - ra.right === 8 && ra.top === rb.top && ra.height === rb.height &&
+        [a, b].every((w) => look(w, ["backgroundColor", "borderRadius"]) === look($("#editorPane"), ["backgroundColor", "borderRadius"]) && look(w.querySelector(".box-head"), ["height", "backgroundColor", "borderBottom", "padding"]) === look($("#editorBar"), ["height", "backgroundColor", "borderBottom", "padding"]));
+    })()`));
+    const size = (width, height) => t.cdp("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false }), maps = [];
+    for (const [width, height] of [[1366, 768], [1920, 1080], [2560, 1440]]) {
+      await size(width, height);
+      maps.push(await t.eval(`(() => { const w = (e) => Math.round($(e).getBoundingClientRect().width); return { map: w("#roadmap"), card: w("#roadmapCard"), problems: w("#problemsCard"), fits: $("#problemsView").scrollWidth <= $("#problemsView").clientWidth && $("#roadmapView").scrollWidth <= $("#roadmapView").clientWidth }; })()`));
+      await t.shot("practice-" + width);
+    }
+    await size(1366, 768);
+    t.check("the roadmap fills its window at every size, and the table keeps its room", maps.every((m) => m.card - m.map === 24) && maps[1].map > maps[0].map * 1.8 && maps[2].map > maps[1].map && maps.every((m) => m.fits && m.problems >= 880));
     t.check("a category lists its problems", await t.eval(`$("#categoryTitle").textContent === "Graphs" && $$("#problemList tbody tr").length === parseInt($("#categorySummary").textContent)`));
     await t.click("#problemList .row-name");
     await t.until(`!!$("#desc h1") && !shown("#gate")`);
     t.check("a problem opens with its own address and title", await t.page() === "code-problem" && await t.eval(`document.title.startsWith($("#desc h1").textContent)`));
     const length = await t.eval("history.length");
     await t.click("#problemBack");
-    await t.until(`shown("#categoryBox")`);
+    await t.until(`shown("#problemsCard") && ((r) => r.top >= 0 && r.top < 120)($("#problemsCard").getBoundingClientRect())`);
     t.check("‹ Back returns to the list without adding history", await t.eval("history.length") === length);
     await t.eval("(history.back(), true)");
-    await t.until(`shown("#practiceBox")`);
+    await t.until(`location.search === "?page=code-practice" && ((r) => r.top >= 0 && r.top < 120)($("#roadmapCard").getBoundingClientRect())`);
     await t.eval("(history.forward(), true)");
-    await t.until(`shown("#categoryBox")`);
+    await t.until(`shown("#problemsCard") && ((r) => r.top >= 0 && r.top < 120)($("#problemsCard").getBoundingClientRect())`);
     t.check("the browser's Back and Forward move through the pages", true);
     await t.open("?page=nonsense");
     await t.until(`shown("#modeBox")`);
     t.check("an unknown page opens the dial", await t.page() === "mode");
-    await t.open("?page=code-category&category=nonsense");
+    await t.open("?page=code-category&category=graphs");
+    await t.until(`shown("#problemsCard")`);
+    t.check("the old category address opens the same category", await t.eval(`location.search === "?page=code-practice&category=graphs" && $("#categoryTitle").textContent === "Graphs"`));
+    await t.open("?page=code-practice&category=nonsense");
     await t.until(`shown("#practiceBox")`);
     t.check("an unknown category opens the roadmap", await t.page() === "code-practice");
     await t.problem(97, "Interleaving String");
     await t.click("#problemBack");
-    await t.until(`shown("#categoryBox")`);
+    await t.until(`shown("#problemsCard") && ((r) => r.top >= 0 && r.top < 120)($("#problemsCard").getBoundingClientRect())`);
     t.check("‹ Back after a direct link opens the problem's category", await t.eval(`location.search.includes("2-d-dynamic-programming")`));
   },
 
@@ -212,10 +237,12 @@ const GROUPS = {
     t.check("a solution opens in the editor", await t.code() === code[1]);
     t.check("a solution is not saved as your code", await t.eval(`localStorage.getItem("code:interleaving-string")`) === mine);
     await t.type("changed");
+    const aged = await t.eval(`(() => { const k = Object.keys(localStorage).find((k) => k.startsWith("practice-start:")); localStorage.setItem(k, Date.now() - 300000); return k; })()`);
     await t.click("#resetBtn");
     t.check("one click on Reset changes nothing", await t.code() === "changed" && await t.eval(`$("#resetBtn").textContent`) === "Click again to reset");
     await t.click("#resetBtn");
     t.check("a second click restores the solution", await t.code() === code[1] && await t.eval(`$("#resetBtn").textContent`) === "Reset");
+    t.check("and the timer starts again, also after a reload", await t.eval(`/^00:0[0-2]$/.test($("#timer").textContent) && Date.now() - localStorage.getItem("${aged}") < 5000`));
     await t.choose("0");
     await t.choose("");
     t.check("My Code brings your code back", await t.code() === mine);
@@ -238,6 +265,46 @@ const GROUPS = {
     t.check("practice lets you select the statement", (await t.eval("getSelection().toString()")).trim().length > 3);
     t.check("practice lets you copy and right-click it", await t.eval(`["copy", "contextmenu", "dragstart"].every((e) => $("#desc p").dispatchEvent(new Event(e, { bubbles: true, cancelable: true })))`));
     t.check("the editor allows paste in practice", await t.eval(`cm.getWrapperElement().dispatchEvent(new Event("contextmenu", { bubbles: false, cancelable: true }))`));
+  },
+
+  async typing(t) {   // the editor's colors, font and typing (editor.json)
+    const { colors, typing } = JSON.parse(readFileSync(join(ROOT, "tests/editor.json"), "utf8"));
+    const HEX = { k: "c586c0", a: "569cd6", f: "dcdcaa", t: "4ec9b0", v: "9cdcfe", n: "b5cea8", s: "ce9178", e: "d7ba7d", r: "d16969", c: "6a9955", "!": "f44747", ".": "d4d4d4" };
+    const lines = colors.filter((_, i) => i % 2 === 0), want = colors.filter((_, i) => i % 2 === 1);
+    await t.problem(97, "Interleaving String");
+    await t.type(lines.join("\n"));
+    const got = await t.eval(`(() => {
+      const HEX = ${JSON.stringify(HEX)}, letter = Object.fromEntries(Object.entries(HEX).map(([k, v]) => [v, k])), seen = {}, probe = document.createElement("span");
+      $(".CodeMirror-code").append(probe);
+      const color = (type) => seen[type] ??= (probe.className = (type || "").split(" ").map((c) => c && "cm-" + c).join(" "), letter[getComputedStyle(probe).color.match(/\\d+/g).slice(0, 3).map((n) => (+n).toString(16).padStart(2, "0")).join("")] || "?");
+      const out = []; cm.eachLine((l) => { const n = cm.getLineNumber(l); out.push(cm.getLineTokens(n, true).map((k) => [...k.string].map((c) => c.trim() ? color(k.type) : " ").join("")).join("")); });
+      probe.remove(); return out; })()`);
+    const wrong = want.map((w, i) => got[i] === w ? "" : `\n    ${lines[i]}\n    ${w}  wanted\n    ${got[i]}  here`).filter(Boolean);
+    t.check(`${want.length} lines have their colors` + wrong.join(""), !wrong.length);
+    t.check("the code has its font", await t.eval(`((s) => s.fontFamily.startsWith("Consolas") && s.fontSize === "13px" && s.lineHeight === "18px")(getComputedStyle($("pre.CodeMirror-line")))`));
+    await t.eval("(cm.focus(), true)");
+    const KEY = { "<": ["Backspace", 8], ">": ["Tab", 9], "«": ["Tab", 9, 8], "\n": ["Enter", 13] }, bad = [];
+    for (const [before, keys, after] of typing) {
+      const ends = [before.indexOf("|"), before.lastIndexOf("|")];
+      if (ends[1] > ends[0]) ends[1]--;
+      await t.eval(`(cm.setValue(${JSON.stringify(before.replaceAll("|", ""))}), cm.setSelection(cm.posFromIndex(${ends[0]}), cm.posFromIndex(${ends[1]})), true)`);
+      for (const k of keys) {
+        if (KEY[k]) await t.key(KEY[k][0], KEY[k][2] || 0, KEY[k][1]);
+        else await t.cdp("Input.dispatchKeyEvent", { type: "keyDown", key: k, text: k }).then(() => t.cdp("Input.dispatchKeyEvent", { type: "keyUp", key: k }));
+      }
+      const now = await t.eval(`(() => { const v = cm.getValue(), a = cm.indexFromPos(cm.getCursor("from")), b = cm.indexFromPos(cm.getCursor("to")); return v.slice(0, a) + "|" + (b > a ? v.slice(a, b) + "|" : "") + v.slice(b); })()`);
+      if (now !== after) bad.push("\n    " + [before, keys, after, now].map((x) => JSON.stringify(x)).join("  "));
+    }
+    t.check(`${typing.length} ways of typing do what they should (before, keys, wanted, here)` + bad.join(""), !bad.length);
+    await t.type("x = foo(a, [1])\n");
+    await t.eval("(cm.setCursor(0, 8), true)");
+    t.check("the bracket at the cursor and its partner are marked", await t.eval(`$$(".bracket-match").map((e) => e.textContent).join("")`) === "()");
+    await t.eval("(cm.setCursor(1, 0), true)");
+    t.check("the current line's number is brighter", await t.eval(`$$(".current-line .CodeMirror-linenumber").map((e) => e.textContent).join()`) === "2");
+    await t.type("    " + "word ".repeat(80));
+    t.check("a long line wraps at its indentation", await t.eval(`((p) => p.offsetHeight > 18 && p.style.paddingLeft === -parseFloat(p.style.textIndent) + "px")($("pre.CodeMirror-line")) && cm.getScrollInfo().width <= cm.getScrollInfo().clientWidth`));
+    t.check("each pane's name has its sign", await t.eval(`["#descTab", "#codeTab", '[data-tab="cases"]', '[data-tab="result"]'].every((q) => ((s) => s.maskImage.startsWith("url(") && s.height === "14px" && parseFloat(s.width) > 10)(getComputedStyle($(q), "::before")))`));
+    await t.shot("leetcode");
   },
 
   async running(t) {
@@ -334,7 +401,7 @@ const GROUPS = {
     await t.click("#boardDone");
     await t.click("#cheatBtn");
     await t.click("#problemBack");
-    await t.until(`shown("#categoryBox")`);
+    await t.until(`shown("#problemsCard") && ((r) => r.top >= 0 && r.top < 120)($("#problemsCard").getBoundingClientRect())`);
     await t.click("#problemList tbody tr:nth-child(1) .row-name");
     await t.until(`!shown("#gate") && $("#desc h1")?.textContent !== "Two Sum"`);
     t.check("another problem opens on its description", await t.eval(`shown("#desc") && !shown("#cheatSheet") && shown("#cheatBtn")`));
@@ -357,66 +424,80 @@ const GROUPS = {
   },
 
   async search(t) {
+    await t.open("?page=code-practice&category=sliding-window");
+    await t.until(`$("#categoryTitle").textContent === "Sliding Window"`);
+    t.check("a long name is cut on one line, with its numeral and the whole name when pointed at", await t.eval(`(() => {
+      const rows = $$("#problemList tbody tr"), long = rows.map((r) => r.querySelector(".row-name")).filter((a) => a.title.length > 34);
+      const heights = new Set(rows.map((r) => Math.round(r.getBoundingClientRect().height)));
+      return long.length > 0 && rows.every((r) => { const text = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, a = text(r.querySelector(".row-name span")), b = text(r.querySelector(".category")); return Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 0.6; }) && long.every((a) => a.textContent === a.title && a.firstChild.scrollWidth > a.firstChild.clientWidth && a.firstChild.clientWidth <= 200) && Math.max(...heights) - Math.min(...heights) <= 1;
+    })()`));
+    await t.shot("long-names");
     await t.open("?page=code-practice");
     await t.until(`shown("#roadmap")`);
     const type = async (text, first) => {
       await t.eval(`($("#searchBox").focus(), $("#searchBox").select(), true)`);
       await t.cdp("Input.insertText", { text });
-      await t.until(`$("#searchList .row-name")?.textContent === ${JSON.stringify(first)}`);
+      await t.until(`$("#problemList .row-name")?.textContent === ${JSON.stringify(first)}`);
     };
-    const names = () => t.eval(`$$("#searchList .row-name").map((a) => a.textContent)`);
+    const names = () => t.eval(`$$("#problemList .row-name").map((a) => a.textContent)`);
     await type("two sum", "Two Sum");
-    t.check("a name finds its problems, in place of the map", (await names()).includes("Two Sum II - Input Array Is Sorted") && await t.eval(`!shown("#roadmap") && document.activeElement === $("#searchBox")`));
+    t.check("a name finds its problems, in the problems card", (await names()).includes("Two Sum II - Input Array Is Sorted") && await t.eval(`shown("#roadmap") && $("#problemsCard .filter").contains($("#searchBox")) && document.activeElement === $("#searchBox")`));
     await type("1863", "Sum of All Subset XOR Totals");
     t.check("a number finds its problem", (await names()).length === 1);
     await type("pow x", "Pow(x, n)");
     await type("3 SUM", "3Sum");
     t.check("spaces, capitals and signs do not matter", true);
     await t.eval(`($("#searchBox").value = "tree", $("#searchBox").dispatchEvent(new Event("input")), true)`);
-    await t.until(`$$("#searchList .row-name").length > 5 && $$("#searchList .row-name").every((a) => /tree/i.test(a.textContent))`);
+    await t.until(`$$("#problemList .row-name").length > 5 && $$("#problemList .row-name").every((a) => /tree/i.test(a.textContent))`);
     const all = (await names()).length;
-    await t.filter("#searchFilter", "Difficulty", "Hard");
-    t.check("the Difficulty menu narrows the results", await t.eval(`$$("#searchList .diff").length > 0 && $$("#searchList td.diff").every((e) => e.textContent === "Hard")`) && (await names()).length < all);
+    await t.filter("#categoryFilter", "Difficulty", "Hard");
+    t.check("the Difficulty menu narrows the results", await t.eval(`$$("#problemList .diff").length > 0 && $$("#problemList td.diff").every((e) => e.textContent === "Hard")`) && (await names()).length < all);
     t.check("the search is in the address", await t.eval(`location.search`) === "?page=code-practice&search=tree&difficulty=Hard");
     await t.shot("search");
-    await t.filter("#searchFilter", "Type", "trees");
-    t.check("the Type menu narrows the results and keeps the focus", await t.eval(`$$("#searchList td.category").length > 0 && $$("#searchList td.category").every((e) => e.textContent === "Trees") && document.activeElement.getAttribute("aria-label") === "Type"`));
+    await t.filter("#categoryFilter", "Type", "trees");
+    t.check("the Type menu narrows the results and keeps the focus", await t.eval(`$$("#problemList td.category").length > 0 && $$("#problemList td.category").every((e) => e.textContent === "Trees") && document.activeElement.getAttribute("aria-label") === "Type"`));
     t.check("a narrowed search keeps the roadmap's canonical address", await t.eval(`$("link[rel=canonical]").href.endsWith("?page=code-practice")`));
-    await t.filter("#searchFilter", "Type", "");
+    await t.filter("#categoryFilter", "Type", "");
     const list = await names();
-    await t.click("#searchList tbody tr:nth-child(1) td.diff");
+    await t.click("#problemList tbody tr:nth-child(1) td.diff");
     await t.until(`!shown("#gate") && $("#desc h1")?.textContent === ${JSON.stringify(list[0])}`);
     await t.click("#problemBack");
-    await t.until(`shown("#searchList")`);
+    await t.until(`shown("#problemList")`);
     t.check("‹ Back returns to the same results", JSON.stringify(await names()) === JSON.stringify(list) && await t.eval(`$("#searchBox").value`) === "tree");
     await t.eval("(setTimeout(() => location.reload()), true)"); await sleep(400);
-    await t.until(`shown("#searchList") && $$("#searchList .row-name").length === ${list.length}`);
+    await t.until(`shown("#problemList") && $$("#problemList .row-name").length === ${list.length}`);
     t.check("a reload shows the same results", true);
     await t.eval(`($("#searchBox").value = "zzzz", $("#searchBox").dispatchEvent(new Event("input")), true)`);
-    await t.until(`$("#searchList").textContent === "No problem found."`);
+    await t.until(`$("#problemList").textContent === "No problem found."`);
     await t.eval(`($("#searchBox").value = "<img src=x onerror=console.error(1)>", $("#searchBox").dispatchEvent(new Event("input")), true)`);
     await sleep(300);
+    await t.filter("#categoryFilter", "Difficulty", "");
     await t.eval(`($("#searchBox").value = "", $("#searchBox").dispatchEvent(new Event("input")), true)`);
-    await t.until(`shown("#roadmap") && !shown("#searchView")`);
-    t.check("an empty box brings the map back", await t.eval("location.search") === "?page=code-practice");
+    await t.until(`$$("#problemList tbody tr").length === 250`);
+    t.check("an empty box brings every problem back", await t.eval("location.search") === "?page=code-practice");
+    await t.open("?page=code-practice&search=tree&category=tries");
+    await t.until(`$$("#problemList .row-name").length > 0`);
+    t.check("a search opened by its address keeps its category and is scrolled to", await t.eval(`$("#searchBox").value === "tree" && $$("#problemList .row-name").length < 4 && $$("#problemList td.category").every((e) => e.textContent === "Tries") && ((r) => r.top >= 0 && r.top < 120)($("#problemsCard").getBoundingClientRect())`));
+    await t.open("?page=code-practice");
+    await t.until(`$$("#problemList tbody tr").length === 250`);
     // a key pressed just before a problem is opened must not change the problem's address
     await type("two sum", "Two Sum");
-    await t.eval(`($("#searchBox").value = "two", $("#searchBox").dispatchEvent(new Event("input")), $("#searchList .row-name").click(), true)`);
+    await t.eval(`($("#searchBox").value = "two", $("#searchBox").dispatchEvent(new Event("input")), $("#problemList .row-name").click(), true)`);
     await sleep(400);
     t.check("opening a problem while typing stays on it", await t.page() === "code-problem");
-    await t.open("?page=code-category&category=graphs");
-    await t.until(`shown("#categoryBox")`);
+    await t.open("?page=code-practice&category=graphs");
+    await t.until(`shown("#problemsCard") && ((r) => r.top >= 0 && r.top < 120)($("#problemsCard").getBoundingClientRect())`);
     await t.filter("#categoryFilter", "Difficulty", "Easy");
     t.check("a category list can be filtered", await t.eval(`$$("#problemList td.diff").length > 0 && $$("#problemList td.diff").every((e) => e.textContent === "Easy")`));
     await t.filter("#categoryFilter", "Difficulty", "");
     t.check("All Difficulties shows every problem again", await t.eval(`$$("#problemList tbody tr").length === parseInt($("#categorySummary").textContent)`));
-    t.check("a filtered page keeps its canonical address", await (async () => { await t.filter("#categoryFilter", "Difficulty", "Hard"); return t.eval(`$("link[rel=canonical]").href.endsWith("?page=code-category&category=graphs")`); })());
+    t.check("a filtered page keeps its canonical address", await (async () => { await t.filter("#categoryFilter", "Difficulty", "Hard"); return t.eval(`$("link[rel=canonical]").href.endsWith("?page=code-practice&category=graphs")`); })());
     await t.filter("#categoryFilter", "Difficulty", "");
     await t.filter("#categoryFilter", "Type", "");
-    t.check("All Types lists all 250 problems, with a line at each of the 17 changes of category", await t.eval(`location.search === "?page=code-category" && $("#categoryTitle").textContent === "Problems" && $$("#problemList tbody tr").length === 250 && $$("#problemList .category-start").length === 17`));
+    t.check("All Types lists all 250 problems, with a line at each of the 17 changes of category", await t.eval(`location.search === "?page=code-practice" && $("#categoryTitle").textContent === "Problems" && $$("#problemList tbody tr").length === 250 && $$("#problemList .category-start").length === 17`));
     await t.shot("all-problems");
     await t.filter("#categoryFilter", "Type", "trees");
-    t.check("one type has no lines", await t.eval(`location.search === "?page=code-category&category=trees" && $("#categoryTitle").textContent === "Trees" && $$("#problemList .category-start").length === 0`));
+    t.check("one type has no lines", await t.eval(`location.search === "?page=code-practice&category=trees" && $("#categoryTitle").textContent === "Trees" && $$("#problemList .category-start").length === 0`));
   },
 
   async phone(t) {
@@ -432,10 +513,12 @@ const GROUPS = {
     t.check("the roadmap is a list of 18 categories", await t.eval(`$$("#roadmapList a").length === 18 && !shown("#roadmap")`));
     await t.click("#roadmapList a:nth-child(11)");
     await t.until(`shown("#problemList")`); await fits("a problem list", "list");
+    t.check("on a phone the list is below the roadmap and is scrolled to", await t.eval(`Math.abs($("#problemsCard").getBoundingClientRect().top - $("#practiceBox").getBoundingClientRect().top) <= 1`));
     t.check("a problem shows its difficulty and links", await t.eval(`(() => { const r = $("#problemList tbody tr").getBoundingClientRect(); return $$("#problemList tbody tr:first-child .diff, #problemList tbody tr:first-child .row-link").every((e) => e.getBoundingClientRect().right <= r.right); })()`));
-    await t.open("?page=code-category"); await t.until(`shown("#problemList")`); await fits("the list of all problems", "all");
-    await t.open("?page=code-practice&search=two"); await t.until(`shown("#searchList")`); await fits("the search", "search");
+    await t.open("?page=code-practice"); await t.until(`shown("#problemList")`); await fits("the list of all problems", "all");
+    await t.open("?page=code-practice&search=two"); await t.until(`shown("#problemList")`); await fits("the search", "search");
     await t.open("?page=code-rules"); await t.until(`shown("#rules")`); await fits("the rules", "rules");
+    t.check("the rules' button is clear of the window's edge", await t.eval(`$("#rulesCard").getBoundingClientRect().right - $("#confirmBtn").getBoundingClientRect().right >= 8`));
 
     const p = challenge("sum-of-all-subset-xor-totals"), only = (id) => t.eval(`["left", "editorHost", "resultPane"].filter((i) => shown("#" + i)).join() === ${JSON.stringify(id)}`);
     await t.problem(1863, p.title); await fits("the problem", "problem");
@@ -471,6 +554,7 @@ const GROUPS = {
     t.check("an unknown report's address says so and stays", await t.eval(`$("#report h1").textContent === "Report not found" && !shown("#downloadBtn") && location.search.endsWith("&report=20260101-000000")`));
     await t.open("?page=code-rules&challenge=621");
     await t.until(`shown("#rules")`);
+    t.check("a challenge named in the link shows the rules alone", await t.eval(`!shown("#wheelCard") && $("#confirmBtn").textContent === "I Agree and Begin"`));
     t.check("the rules name everything that is counted as cheating", await t.eval(`["copy", "paste", "leave this window", "counts as cheating"].every((w) => $("#rules li:last-child").textContent.includes(w))`));
     await t.shot("rules");
     await t.click("#confirmBtn");
@@ -625,19 +709,283 @@ const GROUPS = {
     await t.until(`shown("#modeBox")`);
     await t.click(".dial-label:nth-child(2)");
     await t.click("#modeBtn");
-    await t.until(`shown("#rules")`);
+    await t.until(`shown("#rules") && $("#wheelCard").classList.contains("waiting")`);
+    t.check("the rules are left of the wheel, on one page", await t.eval(`((a, b) => a.right < b.left && a.top === b.top && a.height === b.height)($("#rulesCard").getBoundingClientRect(), $("#wheelCard").getBoundingClientRect())`));
+    t.check("each is a window as on the coding page, its button at the right of its bar", await t.eval(`(() => {
+      const look = (e, keys) => { const c = getComputedStyle(e); return keys.map((k) => c[k]).join(); };
+      const bar = ["height", "backgroundColor", "borderBottom", "padding"], panel = ["backgroundColor", "borderRadius"];
+      return [["#rulesCard", "#confirmBtn"], ["#wheelCard", "#beginBtn"]].every(([w, b]) => {
+        const box = $(w), head = box.querySelector(".box-head"), r = $(b).getBoundingClientRect(), h = head.getBoundingClientRect();
+        return look(head, bar) === look($("#editorBar"), bar) && look(box, panel) === look($("#editorPane"), panel) && head.contains($(b)) && h.right - r.right < 60 && r.height === 28;
+      });
+    })()`));
+    const color = (id) => t.eval(`((c) => c.backgroundColor + " " + c.opacity)(getComputedStyle($("#${id}")))`), green = await color("submitBtn"), grey = await color("resetBtn");
+    t.check("the button to click is Submit's green, the other Reset's grey", green !== grey && await color("confirmBtn") === green && await color("beginBtn") === grey);
+    // what the wheel writes, from here on
+    await t.eval(`(() => { const p = CanvasRenderingContext2D.prototype, f = p.fillText; window.wheelText = []; p.fillText = function (s, ...a) { wheelText.push(s); return f.call(this, s, ...a); }; return true; })()`);
+    await t.eval(`(history.pushState(null, "", "?page=mode"), dispatchEvent(new PopStateEvent("popstate")), history.pushState({ prev: "?page=mode" }, "", "?page=code-rules"), dispatchEvent(new PopStateEvent("popstate")), true)`);
+    await t.until(`wheelText.length > 0`);
+    await sleep(100);
+    t.check("before the rules are agreed to, no challenge is named", await t.eval(`wheelText.every((s) => s === "?") && !$("#wheelResult").textContent && $("#beginBtn").disabled && !/=\\d/.test(location.search)`));
+    await t.shot("rules-and-wheel");
+    await t.eval(`(wheelText.length = 0, true)`);
     await t.click("#confirmBtn");
-    await t.until(`shown("#wheelBox")`);
-    t.check("the wheel spins before Begin is offered", await t.eval(`$("#beginBtn").disabled`));
+    await t.until(`wheelText.length > 0`);
+    t.check("the names appear as it spins, and Begin waits", await t.eval(`wheelText.every((s) => s.length > 1) && $("#beginBtn").disabled && $("#confirmBtn").disabled`));
     await t.until(`!$("#beginBtn").disabled`, 10000);
     const pick = await t.eval(`$("#wheelResult").textContent`);
+    await t.shot("wheel-picked");
+    t.check("once the wheel stops, Begin is the green one", await color("beginBtn") === green && await color("confirmBtn") === grey);
+    t.check("it is still the same page", await t.page() === "code-rules" && await t.eval(`shown("#rulesCard")`));
     await t.click("#beginBtn");
     await t.until(`!$("#gate") && $("#desc h1")?.textContent === ${JSON.stringify(pick)}`);
     t.check("Begin opens the challenge the wheel picked", await t.page() === "code-assessment");
     await t.eval("(setTimeout(() => location.reload()), true)");
     await sleep(500);
-    await t.until(`shown("#wheelBox") && !$("#beginBtn").disabled`, 20000);
+    await t.until(`shown("#wheelCard") && !$("#beginBtn").disabled`, 20000);
     t.check("a reload keeps the pick", await t.eval(`$("#wheelResult").textContent`) === pick);
+    await t.open("?page=code-selection");
+    await t.until(`shown("#rules")`);
+    t.check("the wheel's old address opens the page", await t.page() === "code-rules");
+  },
+
+  async google(t) {
+    await t.google();
+    await t.open("?page=code-practice&category=arrays-hashing");
+    await t.until(`shown("#signin-btn")`);
+    t.check("signed out, the lists are as before and the key glows", await t.eval(`$$("#problemList th").length === 6 && !$("#problemList [data-log]") && getComputedStyle($("#signin-btn")).animationName === "key-glow"`));
+    await t.shot("google-signed-out");
+    const right = (bar) => t.eval(`(() => { const a = $("#header-actions").getBoundingClientRect(), b = $("${bar}").getBoundingClientRect(); return b.right - a.right < 20 && a.right <= innerWidth; })()`);
+    t.check("the key is at the right end of the page's bar", await right("#problemsCard .box-head"));
+    await t.click("#signin-btn");
+    await t.until(`shown("#account-menu-btn") && $$("#problemList th").length === 7`);
+    t.check("a click signs in, asking for consent the first time", await t.eval(`testCalls.includes("signIn consent") && !shown("#signin-btn")`));
+    const row = (name) => t.eval(`$$("#problemList tbody tr").find((r) => r.querySelector(".row-name").textContent === ${JSON.stringify(name)})?.innerText.replace(/\\s+/g, " ")`);
+    const two = await row("Two Sum");
+    t.check("a solved problem has ✅, its first date and its count: " + two, /^✅ \d\d-\d\d-\d\d ×2 Arrays & Hashing Two Sum/.test(two) && await t.eval(`!!$("#problemList .today-row [data-edit]") && $("#problemList .today-row .solved").title.includes("hash map · again")`));
+    await t.shot("google-list");
+    t.check("the card's row is Status, Type, search, Difficulty, and the counts are below the table", await t.eval(`[...$("#categoryFilter").children].map((e) => e.id || e.getAttribute("aria-label")).join() === "Status,Type,searchBox,Difficulty" && $("#problemsCard .problem-list").nextElementSibling.id === "categorySummary"`));
+    t.check("each menu and the search box is as wide as its column", await t.eval(`(() => {
+      const [number, solved, type, name, difficulty] = $$("#problemList th").map((e) => e.getBoundingClientRect());
+      const over = [[number, solved], [type, type], [name, name], [difficulty, difficulty]];
+      return [...$("#categoryFilter").children].every((e, i) => { const r = e.getBoundingClientRect(); return Math.abs(r.left - over[i][0].left) < 1.5 && Math.abs(r.right + 8 - over[i][1].right) < 1.5 && e.scrollWidth <= e.clientWidth + 1; });
+    })()`));
+    t.check("the columns are Solved, Type, Problem, Difficulty, Duration", await t.eval(`$$("#problemList th").map((e) => e.textContent).filter(Boolean).join() === "Solved,Type,Problem,Difficulty,Duration"`));
+    const cardTop = () => t.eval(`Math.round($("#problemsCard").getBoundingClientRect().top - $("#practiceBox").getBoundingClientRect().top) || 0`);
+    t.check("the open category stays at the top when the progress cards appear above it: " + await cardTop(), Math.abs(await cardTop()) <= 12);
+    await t.filter("#categoryFilter", "Status", "Solved");
+    const summary = () => t.eval(`$("#categorySummary").textContent`), minutes = (s) => { const [h, m] = s.match(/\((\d+:\d+)/)[1].split(":"); return h * 60 + +m; };
+    t.check("the counts are of the solved ones: " + await summary(), /^Solved 1 \(\d+:\d\d\) · Easy 1 \(\d+:\d\d\)$/.test(await summary()));
+    await t.filter("#categoryFilter", "Status", "Unsolved");
+    await t.filter("#categoryFilter", "Difficulty", "Medium");
+    const left = await summary(), listed = await t.eval(`$$("#problemList td.minutes").map((e) => e.textContent.split(":")).reduce((n, [h, m]) => n + h * 60 + +m, 0)`);
+    t.check("Unsolved and Medium: the counts are what is left to do: " + left, left.startsWith("Unsolved " + await t.eval(`$$("#problemList tbody tr").length`) + " (") && minutes(left) === listed && !/Easy|Hard/.test(left) && await t.eval(`((r) => r.height > 0 && r.bottom <= innerHeight)($("#categorySummary").getBoundingClientRect())`));
+    await t.shot("google-unsolved");
+    await t.filter("#categoryFilter", "Difficulty", "");
+    await t.filter("#categoryFilter", "Status", "Solved");
+    t.check("a shorter list does not move the page", Math.abs(await cardTop()) <= 12);
+    t.check("Solved shows only those, in the address too", await t.eval(`$$("#problemList tbody tr").length === 1 && location.search.includes("status=Solved")`));
+
+    await t.click("#account-menu-btn");
+    await t.filter("#categoryFilter", "Status", "Solved");
+    t.check("the menu stays open when the page is drawn again", await t.eval(`shown("#account-menu-dropdown")`));
+    t.check("the menu has the name, the email and its items", await t.eval(`["Test Person", "test@example.com", "Updated ", "Refresh data", "Clear cache", "Works offline", "Rename spreadsheet", "Switch spreadsheet", "Open in Google Sheets", "Sign out"].every((s) => $("#account-menu-dropdown").innerText.includes(s))`));
+    t.check("the menu is inside the window", await t.eval(`((r) => r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight)($("#account-menu-dropdown").getBoundingClientRect())`));
+    await t.shot("google-menu");
+    await t.key("Escape");
+    t.check("Esc closes it", await t.eval(`!shown("#account-menu-dropdown")`));
+
+    await t.open("?page=code-practice&category=tries");
+    await t.until(`shown("#progressCards")`);
+    t.check("a category opened by its address is at the top once the solves are loaded", Math.abs(await cardTop()) <= 12);
+    await t.open("?page=code-practice");
+    await t.until(`shown("#progressCards")`);
+    t.check("still signed in after a reload, with the progress", await t.eval(`$("#leetcode-progress-meter-callout").textContent === "2/250" && $("#leetcode-time-meter-elapsed").textContent === "70 days" && $("#categorySummary").textContent.startsWith("Solved 2/250 (") && !$("#roadmapCard").textContent.includes("Solved")`));
+    const ring = () => t.eval(`$("#solvedCount").textContent + $("#solvedOf").textContent + " " + $("#solvedLeft").textContent`);
+    const point = (at, type) => t.eval(`($(${JSON.stringify(at)}).dispatchEvent(new PointerEvent(${JSON.stringify(type)})), true)`);
+    t.check("Solved Problems has the ring, and a box per difficulty", await ring() === "2/250 248 left" && await t.eval(`$$(".solved-level").map((e) => e.textContent).join()`) === "Easy1/60,Medium1/155,Hard0/35");
+    t.check("its three parts fill three quarters of a circle", await t.eval(`(() => { const n = $$(".ring-track").map((e) => parseFloat(e.style.strokeDasharray)); return n.length === 3 && Math.abs(n[0] + n[1] + n[2] + 11.8 - 197.92) < 0.1 && Math.abs(n[1] / n[0] - 155 / 60) < 0.01 && $$(".ring-fill")[2].style.opacity === "0"; })()`));
+    t.check("Solved Problems, Progress and Daily Progress are cards of one width in the left window", await t.eval(`(() => { const [a, b, c] = ["solvedCard", "leetcode-progress-meter", "dailyCard"].map((id) => $("#" + id).getBoundingClientRect()); return a.bottom < b.top && b.bottom < c.top && a.width === b.width && b.width === c.width && c.right < $("#problemsCard").getBoundingClientRect().left; })()`));
+    for (const width of [1920, 2560, 3840]) {
+      await t.cdp("Emulation.setDeviceMetricsOverride", { width, height: 1080, deviceScaleFactor: 1, mobile: false });
+      t.check(`at ${width}px Solved Problems and Progress fill the row, half each`, await t.eval(`(() => {
+        const r = (e) => $(e).getBoundingClientRect(), all = r("#progressCards"), a = r("#solvedCard"), b = r("#leetcode-progress-meter"), near = (x, y) => Math.abs(x - y) < 1;
+        return near(all.width, r("#roadmapCard").width) && near(a.left, all.left) && near(b.right, all.right) && near(a.width, b.width) && a.top === b.top && near(r(".solved-levels").right, a.right - parseFloat(getComputedStyle($("#solvedCard")).paddingRight));
+      })()`));
+      await t.shot("cards-" + width);
+    }
+    await t.cdp("Emulation.setDeviceMetricsOverride", { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
+    await point(".solved-level.Medium", "pointerenter");
+    t.check("pointing at Medium turns the ring into it", await ring() === "1/155 154 left" && await t.eval(`$(".ring-track.Easy").style.opacity === "0" && Math.abs(parseFloat($(".ring-track.Medium").style.strokeDasharray) - 197.92) < 0.1`));
+    await sleep(500);
+    await t.shot("google-ring-medium");
+    await point(".solved-level.Medium", "pointerleave");
+    await point("#solvedRing", "pointerenter");
+    t.check("pointing at the ring shows the percentage", await ring() === "0.80% 248 left");
+    await point("#solvedRing", "pointerleave");
+    t.check("and it returns", await ring() === "2/250 248 left");
+    await sleep(500);
+    t.check("the heatmap has a cell a day, and today's solve", await t.eval(`$$("#leetcode-heatmap > span").length >= 21 && $$("#leetcode-heatmap > span").at(-1).textContent === "1" && $$("#leetcode-heatmap .heat-graded").length === 3`));
+    t.check("each month of the heatmap starts in a column of its own", await t.eval(`(() => {
+      const cells = $$("#leetcode-heatmap > span"), months = $$("#leetcode-heatmap-months > span");
+      const firsts = cells.filter((c) => /^\\d\\d-\\d\\d-01:/.test(c.title));
+      return months.length >= 3 && firsts.length === months.length && firsts.slice(1).every((c) => +c.style.gridColumnStart === +cells[cells.indexOf(c) - 1].style.gridColumnStart + 1);
+    })()`));
+    t.check("the roadmap shows counts and bars", await t.eval(`$('#roadmap a[href*="two-pointers"] .count').textContent.startsWith("1/13 (0:10/") && $$("#roadmap .roadmap-track").length === 18 && $$("#roadmap .roadmap-fill").length === 2`));
+    await t.shot("google-roadmap");
+
+    // log, edit, delete, undo
+    await t.problem(217, "Contains Duplicate");
+    await t.until(`shown("#logBtn")`);
+    t.check("on the coding page the picture is right of My Code", await right("#editorBar") && await t.eval(`$("#header-actions").getBoundingClientRect().left >= $("#solutionSelect").getBoundingClientRect().right`));
+    await t.shot("google-problem");
+    await t.python();
+    await t.type("class Solution:\n    def hasDuplicate(self, nums):\n        return len(set(nums)) < len(nums)\n    containsDuplicate = hasDuplicate\n");
+    t.check("own code is accepted", (await t.run("#submitBtn")).startsWith("Accepted"));
+    const sheet = () => t.eval(`JSON.parse(localStorage.getItem("test-sheet"))`);
+    await t.until(`$("#undo-toast-message").textContent === "Accepted. Saved to your spreadsheet."`);
+    let rows = await sheet();
+    const mine = await t.code();
+    t.check("an accepted Submit saves the date and the code, in a new last column", rows.length === 6 && rows[5][0] === "Contains Duplicate" && /^\d{4}-\d\d-\d\d$/.test(rows[5][1]) && rows[0][10] === "My Code" && rows[5][10] === mine && rows[5][8] === "" && rows[1][8] === "x" && rows[0][7] === "Duration");
+    await t.shot("google-saved");
+    await t.type(mine + "# again\n");
+    await t.eval(`($("#undo-toast-message").textContent = "", true)`);
+    await t.run("#submitBtn");
+    await t.until(`$("#undo-toast-message").textContent === "Accepted. Saved to your spreadsheet."`);
+    t.check("a second one the same day changes its row", (await sheet()).length === 6 && (await sheet())[5][10] === mine + "# again\n");
+    await t.type("my own draft");
+    await t.until(`!!$('#solutionSelect [label="My Code in the spreadsheet"] option')`);
+    await t.choose(await t.eval(`$('#solutionSelect [label="My Code in the spreadsheet"] option').value`));
+    t.check("the My Code menu opens the saved code", (await t.code()) === mine + "# again\n");
+    await t.shot("google-saved-open");
+    await t.choose("");
+    t.check("and the draft is kept", (await t.code()) === "my own draft");
+    await t.choose("0");
+    await t.run("#submitBtn");
+    await sleep(300);
+    t.check("a solution from the menu is not saved as a solve", (await sheet())[5][10] === mine + "# again\n" && (await sheet()).length === 6);
+
+    // the form
+    await t.click("#logBtn");
+    await t.until(`shown("#leetcode-modal")`);
+    t.check("the form is filled from the problem", await t.eval(`$("#leetcode-problem").value === "Contains Duplicate" && $("#leetcode-category").value === "Arrays & Hashing" && $("#leetcode-difficulty").value === "Easy" && $("#leetcode-link").value.endsWith("/contains-duplicate/") && +$("#leetcode-minutes").value > 0`));
+    await t.shot("google-form");
+    await t.click("#leetcode-cancel-btn");
+    await t.open("?page=code-practice&category=arrays-hashing");
+    await t.until(`$$("#problemList [data-edit]").length === 2`);
+    const button = (name, kind) => t.eval(`($$("#problemList tbody tr").find((r) => r.querySelector(".row-name").textContent === ${JSON.stringify(name)}).querySelector("[data-${kind}]").click(), true)`);
+    await button("Contains Duplicate", "edit");
+    await t.until(`shown("#leetcode-modal")`);
+    await t.eval(`($("#leetcode-notes").value = "edited", true)`);
+    await t.click('#leetcode-form [type="submit"]');
+    await t.until(`!shown("#leetcode-modal")`);
+    rows = await sheet();
+    t.check("Edit changes its own row", rows.length === 6 && rows[5][9] === "edited" && rows[5][10].endsWith("# again\n"));
+    await t.eval("(window.confirm = () => true)");
+    await button("Contains Duplicate", "delete");
+    await t.until(`$$("#problemList [data-edit]").length === 1`);
+    t.check("Delete removes it", (await sheet()).length === 5);
+    await t.click("#undo-toast-btn");
+    await t.until(`$$("#problemList [data-edit]").length === 2`);
+    t.check("Undo brings it back", (await sheet())[5][9] === "edited" && (await sheet())[5][10].endsWith("# again\n"));
+
+    await t.click("#account-menu-btn");
+    await t.click("#signout-btn");
+    await t.until(`shown("#signin-btn") && $$("#problemList th").length === 6`);
+    t.check("Sign out clears the solves, the token and the file, and leaves the token valid for other apps", await t.eval(`!["code_token", "code_spreadsheet_id", "code_account_hint"].some((k) => localStorage.getItem(k)) && !testCalls.includes("revoke")`));
+  },
+
+  async account(t) {
+    // no file chosen yet
+    await t.google(false);
+    await t.open("?page=mode");
+    await t.until(`shown("#signin-btn")`);
+    await t.click("#signin-btn");
+    await t.until(`shown("#file-gate")`);
+    await t.shot("google-file-gate");
+    t.check("without a file it asks for the Ledger spreadsheet", await t.eval(`shown("#select-sheet-btn") && shown("#get-template-btn")`));
+    await t.click("#file-gate-close-btn");
+    t.check("and can be closed", await t.eval(`!shown("#file-gate") && shown("#account-menu-btn")`));
+    // a file already chosen on the same site is used
+    await t.eval(`(localStorage.setItem("ledger_spreadsheet_id", "test-file"), true)`);
+    await t.phone();
+    await t.open("?page=code-practice");
+    await t.until(`shown("#progressCards")`);
+    const wide = () => t.eval(`document.documentElement.scrollWidth <= innerWidth && ["#practiceBox", "#roadmapView", "#problemsView"].every((e) => $(e).scrollWidth <= $(e).clientWidth)`);
+    t.check("on a phone the file chosen in Ledger opens, and the cards fit", await wide());
+    await t.shot("google-phone-roadmap");
+    await t.open("?page=code-practice&category=arrays-hashing");
+    await t.until(`$$("#problemList [data-edit]").length === 1`);
+    await t.shot("google-phone-list");
+    await t.open("?page=code-problem&problem=1");
+    await t.until(`shown("#logBtn")`);
+    t.check("on a phone the coding page's bar has the picture", await t.eval(`((r) => r.width > 0 && r.right <= innerWidth)($("#account-menu-btn").getBoundingClientRect())`));
+    await t.shot("google-phone-problem");
+    await t.eval("(window.beforeClear = true)");
+    await t.click("#account-menu-btn");
+    await t.click("#clear-cache-btn");
+    await t.until(`!window.beforeClear && shown("#logBtn") && shown("#account-menu-btn")`);
+    t.check("Clear cache loads the app again, still signed in", await t.eval(`shown("#account-menu-btn")`));
+    // an assessment has no account icon
+    await t.open("?page=code-rules&challenge=1");
+    await t.until(`shown("#confirmBtn")`);
+    await t.click("#confirmBtn");
+    await t.until(`!$("#gate") && !!$("#desc h1")`);
+    const began = () => t.eval(`localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith("start:")))`), start = await began();
+    await sleep(50);
+    await t.click("#resetBtn"); await t.click("#resetBtn");
+    t.check("Reset leaves an assessment's timer alone", !!start && await began() === start && await t.eval(`$("#resetBtn").textContent`) === "Reset");
+    t.check("an assessment has neither the icon nor Log", await t.eval(`!shown("#header-actions") && !shown("#logBtn")`));
+  },
+
+  // Works offline: on a server of its own, which is then stopped.
+  async offline(t) {
+    const own = createServer(serve);
+    await new Promise((r) => own.listen(0, "127.0.0.1", r));
+    const site = `http://127.0.0.1:${own.address().port}/`;
+    const open = async (address) => { await t.cdp("Page.navigate", { url: site + address }); await t.until(`location.href.startsWith("${site}") && document.readyState === "complete"`, 30000); };
+    try {
+      await t.google();
+      await open("?page=code-practice");
+      await t.until(`shown("#signin-btn")`);
+      await t.click("#signin-btn");
+      await t.until(`shown("#progressCards")`);
+      await t.click("#account-menu-btn");
+      await t.click("#offline-switch");
+      await t.until(`$("#undo-toast-message").textContent === "Works offline is on."`, 90000);
+      t.check("the app, every problem and Python are kept", await t.eval(`(await (await caches.open("code-app")).keys()).length > 300`));
+      own.closeAllConnections();
+      await new Promise((r) => own.close(r));
+      await t.eval(`(localStorage.setItem("test-no-google", "1"), true)`);
+
+      await open("?page=code-problem&problem=1");
+      await t.until(`$("#desc h1")?.textContent === "Two Sum" && !!cm && shown("#logBtn")`, 30000);
+      await t.python();
+      await t.choose("0");
+      t.check("offline, a problem opens and its code runs", (await t.run("#submitBtn")).startsWith("Accepted"));
+      await open("?page=code-practice");
+      await t.until(`shown("#progressCards")`);
+      t.check("offline, the solves are there", await t.eval(`$("#leetcode-progress-meter-callout").textContent === "2/250" && $("#last-updated").textContent.startsWith("Offline copy of ")`));
+      await open("?page=code-practice&category=arrays-hashing");
+      await t.until(`!!$('[data-log="contains-duplicate"]')`);
+      await t.eval(`($('[data-log="contains-duplicate"]').click(), true)`);
+      await t.until(`shown("#leetcode-modal")`);
+      await t.click('#leetcode-form [type="submit"]');
+      await t.until(`$$("#problemList [data-edit]").length === 2`);
+      t.check("a solve logged offline waits on the device", await t.eval(`JSON.parse(localStorage.getItem("test-sheet")).length === 5 && $("#offline-send-btn").textContent === "1 solve to send"`));
+
+      await new Promise((r) => own.listen(Number(new URL(site).port), "127.0.0.1", r));
+      await t.eval(`(localStorage.removeItem("test-no-google"), true)`);
+      await open("?page=code-practice&category=arrays-hashing");
+      await t.until(`JSON.parse(localStorage.getItem("test-sheet")).length === 6 && $("#offline-send-btn").hidden`);
+      const sent = await t.eval(`JSON.parse(localStorage.getItem("test-sheet"))[5]`);
+      t.check("online again, it is sent once", sent[0] === "Contains Duplicate" && await t.eval(`JSON.parse(localStorage.getItem("code_offline_solves")).length === 0`));
+      await t.until(`$("#undo-toast-message").textContent === "Sent to your sheet: 1 solve."`);
+      await t.click("#account-menu-btn");
+      await t.click("#offline-switch");
+      await t.until(`$("#undo-toast-message").textContent === "Works offline is off."`);
+      t.check("switched off, nothing is left", await t.eval(`(await caches.keys()).length === 0 && !(await navigator.serviceWorker.getRegistrations()).length`));
+    } finally { own.closeAllConnections(); own.close(); }
   },
 
   async data(t) {
