@@ -4,6 +4,7 @@ export const state = {
   challengeName: "",       // its name, the file name
   practiceProblem: null,   // the manifest's entry of the problem open in practice
   solution: null,          // the solution in the editor, or null for your own code
+  savedCodes: [],          // practice, signed in: your accepted code from the spreadsheet, [{ name, code, slug, mine }]
   preloaded: null,         // the challenge an assessment has loaded behind its rules
   assessing: false,        // set once the rules are confirmed
 };

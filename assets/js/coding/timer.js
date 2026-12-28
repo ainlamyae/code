@@ -3,7 +3,7 @@ import { $, store } from "../core/utils.js";
 
 // One clock for the page; each problem keeps its own start time under `key`, so a practice
 // problem ("practice-start:<slug>") never shares a clock with an assessment ("start:<name>").
-let timerStart = 0, timerTick = null;
+let timerStart = 0, timerTick = null, timerKey = "";
 export function startTimer(key) {
   let start = Number(store.get(key));
   // no saved start, or one older than 12 hours (an earlier session): begin now
@@ -12,6 +12,7 @@ export function startTimer(key) {
     store.set(key, String(start));
   }
   timerStart = start;
+  timerKey = key;
   const el = $("timer"), pad = (n) => String(n).padStart(2, "0");
   const tick = () => {
     const s = Math.max(0, Math.floor((Date.now() - timerStart) / 1000));
@@ -21,4 +22,9 @@ export function startTimer(key) {
   tick();
   if (!timerTick) timerTick = setInterval(tick, 1000);
   return start;
+}
+// Counts from 00:00 again: Reset, in practice.
+export function restartTimer() {
+  store.set(timerKey, "");
+  startTimer(timerKey);
 }

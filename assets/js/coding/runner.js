@@ -56,9 +56,9 @@ async function execute(code, cases) {
 }
 
 /* ---------- run / submit ---------- */
-// Called with the outcome of every Submit; an assessment keeps them for its report.
-let submitListener = null;
-export function onSubmit(listener) { submitListener = listener; }
+// Called with the outcome of every Submit: an assessment keeps them for its report, practice offers to log a solve.
+const submitListeners = [];
+export function onSubmit(listener) { submitListeners.push(listener); }
 
 // Resolves to the outcome, or nothing when it did not run.
 export async function run(mode) {
@@ -66,6 +66,7 @@ export async function run(mode) {
   keepFullscreen();   // Run/Submit is a user gesture
   const cases = state.problem.testcases.filter((t) => mode === "submit" || !t.hidden);
   const code = getCode();   // as it is now, even if it is edited during the run
+  const own = !state.solution || !!state.solution.mine;   // not a solution opened from the menu
   setBusy(true);
   showTab("result");
   showPane("result");
@@ -74,7 +75,7 @@ export async function run(mode) {
   try { r = await execute(code, cases.map((c) => ({ args: c.args, expected: c.expected }))); }
   catch (e) { r = { compileError: "Could not start Python: " + e.message, outcomes: [] }; startWorker(); }
 
-  const out = { mode, code, cases, outcomes: [], status: "Accepted", failIdx: -1, ms: 0 };
+  const out = { mode, code, own, cases, outcomes: [], status: "Accepted", failIdx: -1, ms: 0 };
   if (r.compileError) { out.status = "Compile Error"; out.message = r.compileError; }
   else {
     cases.forEach((c, i) => {
@@ -92,7 +93,7 @@ export async function run(mode) {
   }
   setBusy(false);
   showResults(out);
-  if (mode === "submit" && submitListener) submitListener(out);
+  if (mode === "submit") submitListeners.forEach((listener) => listener(out));
   return out;
 }
 // Busy state is a class, not the disabled attribute: disabling the button that was just

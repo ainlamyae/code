@@ -18,7 +18,7 @@ function aiQuestion() {
     parts.push("Constraints:\n" + state.problem.constraints.map((c) => "- " + plain(c)).join("\n"));
   }
   const block = "```python\n" + code + "\n```";
-  if (state.solution) parts.push(`A Python solution (${state.solution.name}):\n${block}`,
+  if (state.solution && !state.solution.mine) parts.push(`A Python solution (${state.solution.name}):\n${block}`,
     "Explain step by step how this solution works, why it is correct, and its time and space complexity.");
   else if (!code || code === state.problem.starterCode.trim()) parts.push(`Starter code:\n${block}`,
     "I have not started yet. Explain the problem and guide me to an approach with hints, without giving the full solution at first.");
