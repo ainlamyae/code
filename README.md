@@ -269,7 +269,7 @@ The harness has these in scope for the candidate's code: `typing`, `collections`
 ├── site.webmanifest            web app manifest
 ├── robots.txt                  crawler rules
 ├── sitemap.xml                 sitemap: the home page and every practice page but the assessment challenges
-├── LICENSE                     MIT license, and the notices for third-party material
+├── LICENSE                     license and notices
 ├── README.md
 ├── .editorconfig
 ├── .gitignore
@@ -370,4 +370,4 @@ Contributions are welcome, especially new challenges.
 
 ## License
 
-Released under the [MIT License](LICENSE), which also lists the third-party material.
+See [LICENSE](LICENSE).
