@@ -2,11 +2,11 @@
 
    Both modes are taken in steps, and every step has an address of its own:
 
-     code assessment  ?page=mode  ->  ?page=code-rules     ->  ?page=code-selection                ->  ?page=code-assessment&challenge=<id>  ->  ?page=code-report&challenge=<id>&report=<time>
-     code practice    ?page=mode  ->  ?page=code-practice  ->  ?page=code-category&category=<slug>  ->  ?page=code-problem&problem=<id>
+     code assessment  ?page=mode  ->  ?page=code-rules  ->  ?page=code-assessment&challenge=<id>  ->  ?page=code-report&challenge=<id>&report=<time>
+     code practice    ?page=mode  ->  ?page=code-practice  ->  ?page=code-practice&category=<slug>  ->  ?page=code-problem&problem=<id>
 
-   The roadmap also takes &search=<text> with &category=<slug>, and it and a category
-   &difficulty=<name>: what they show. ?page=code-category alone lists every problem.
+   The practice page takes &category=<slug>, &difficulty=<name> and, signed in, &status=<Solved or
+   Unsolved>: what its problem list shows, or the results of &search=<text>.
    Every page of a mode starts with the mode's name, so another mode can add its own pages.
 
    Each step is a new history entry, so the browser's Back and Forward, the ‹ Back at the top left
@@ -16,15 +16,15 @@
    the roadmap.
 
    An assessment cannot be resumed from an address alone, because full screen needs a click:
-   ?page=code-selection&challenge=… shows the wheel at rest on this tab's pick, with "Begin"; any
-   other selection or assessment address opens the rules, keeping the challenge. Back or Forward during an
-   assessment reloads the page at that address. */
+   ?page=code-rules&challenge=… shows the wheel at rest on this tab's pick, with "Begin", or, for a
+   challenge named in a link, the rules alone; an assessment address opens that page. Back or
+   Forward during an assessment reloads the page at that address. */
 import { challengeToKey, keyToChallenge } from "./catalog.js";
 import { state } from "./state.js";
 
 export function href(page, params = {}) {
   const q = new URLSearchParams({ page });
-  for (const k of ["category", "problem", "search", "difficulty"]) if (params[k]) q.set(k, params[k]);
+  for (const k of ["category", "problem", "search", "difficulty", "status"]) if (params[k]) q.set(k, params[k]);
   if (params.challenge) q.set("challenge", challengeToKey(params.challenge));
   if (params.report) q.set("report", params.report);
   return "?" + q.toString();
@@ -32,7 +32,7 @@ export function href(page, params = {}) {
 export function readAddress() {
   const q = new URLSearchParams(location.search);
   return { page: q.get("page"), category: q.get("category"), problem: q.get("problem"), search: q.get("search"),
-    difficulty: q.get("difficulty"), challenge: keyToChallenge(q.get("challenge")), report: q.get("report") };
+    difficulty: q.get("difficulty"), status: q.get("status"), challenge: keyToChallenge(q.get("challenge")), report: q.get("report") };
 }
 // A new history entry remembers the address it was opened from, for ‹ Back.
 export function pushAddress(url) {

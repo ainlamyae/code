@@ -65,21 +65,103 @@
       </div>
     </div>
   </div>
-  <div id="practiceBox" class="gatebox" hidden>
-    <div class="box-head"><a class="btn back" href="?page=mode">Back</a><h2>Roadmap</h2><span class="spacer"></span><input id="searchBox" class="field" type="search" placeholder="Search name or number" aria-label="Search all problems by name or number" autocomplete="off" spellcheck="false"></div>
-    <div class="box-body center" id="roadmapView">
-      <svg id="roadmap" role="group" aria-label="NeetCode 250 roadmap: categories in the order to learn them"></svg>
-      <nav id="roadmapList" aria-label="Categories in the order to learn them"></nav>
+  <div id="practiceBox" class="windows" hidden>
+    <section class="gatebox">
+    <div class="box-head"><a class="btn back" href="?page=mode">Back</a><h2 class="sign" id="practiceTab">Code Practice</h2><span class="spacer"></span></div>
+    <div class="box-body" id="roadmapView">
+      <!-- signed in: the solves of the account's spreadsheet -->
+      <div id="progressCards" hidden>
+        <div class="card" id="solvedCard">
+          <h3>Solved Problems</h3>
+          <!-- filled by progress.js -->
+          <div class="solved-box">
+            <div class="solved-ring" id="solvedRing">
+              <svg viewBox="0 0 100 100" aria-hidden="true"></svg>
+              <div class="solved-center"><div><span id="solvedCount"></span><span id="solvedOf"></span></div><div class="solved-label">Solved</div></div>
+              <div class="solved-left" id="solvedLeft"></div>
+            </div>
+            <div class="solved-levels" id="solvedLevels"></div>
+          </div>
+        </div>
+        <div class="card progress-meter" id="leetcode-progress-meter">
+          <h3>Progress</h3>
+          <div class="progress-meter-track-wrap">
+            <span class="progress-meter-callout" id="leetcode-progress-meter-callout"></span>
+            <div class="progress-meter-track">
+              <div class="progress-meter-fill"></div>
+            </div>
+          </div>
+          <div class="progress-meter-stats">
+            <span class="progress-meter-stat">
+              <span id="leetcode-progress-meter-done" class="progress-meter-pct">—</span>
+              <span class="progress-meter-stat-label">solved</span>
+            </span>
+            <span class="progress-meter-stat">
+              <span id="leetcode-progress-meter-remaining" class="progress-meter-pct">—</span>
+              <span class="progress-meter-stat-label">left</span>
+            </span>
+          </div>
+
+          <!-- Solved problems' video hours out of all 250. -->
+          <div class="progress-meter time-progress-meter" id="leetcode-minutes-meter">
+            <div class="progress-meter-track">
+              <div class="progress-meter-fill"></div>
+            </div>
+            <div class="progress-meter-stats">
+              <span class="progress-meter-stat">
+                <span id="leetcode-minutes-meter-done" class="progress-meter-pct">—</span>
+                <span class="progress-meter-stat-label">watched</span>
+              </span>
+              <span class="progress-meter-stat">
+                <span id="leetcode-minutes-meter-remaining" class="progress-meter-pct">—</span>
+                <span class="progress-meter-stat-label">to watch</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="progress-meter time-progress-meter" id="leetcode-time-meter">
+            <div class="progress-meter-track">
+              <div class="progress-meter-fill"></div>
+            </div>
+            <div class="progress-meter-stats">
+              <span class="progress-meter-stat">
+                <span id="leetcode-time-meter-elapsed" class="progress-meter-pct">—</span>
+                <span class="progress-meter-stat-label">elapsed</span>
+              </span>
+              <span class="progress-meter-stat">
+                <span id="leetcode-time-meter-remaining" class="progress-meter-pct">—</span>
+                <span class="progress-meter-stat-label">ahead</span>
+                <span id="leetcode-time-meter-eta" class="progress-meter-goal"></span>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="dailyCard">
+          <h3>Daily Progress</h3>
+          <div class="heatmap-box">
+            <div class="table-responsive" id="leetcode-heatmap-scroll">
+              <div class="leetcode-heatmap" id="leetcode-heatmap"></div>
+              <div class="leetcode-heatmap-months" id="leetcode-heatmap-months"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="roadmapCard">
+        <h3>Roadmap</h3>
+        <svg id="roadmap" role="group" aria-label="NeetCode 250 roadmap: categories in the order to learn them"></svg>
+        <nav id="roadmapList" aria-label="Categories in the order to learn them"></nav>
+      </div>
     </div>
-    <div class="list-view" id="searchView" hidden>
-      <div class="filter"><span id="searchFilter" role="group" aria-label="Filters"></span><span class="hint" id="searchSummary" aria-live="polite"></span></div>
-      <div class="problem-list"><table id="searchList" class="list"></table></div>
-    </div>
-  </div>
-  <div id="categoryBox" class="gatebox" hidden>
-    <div class="box-head"><a class="btn back" href="?page=code-practice">Back</a><h2 id="categoryTitle"></h2><span class="spacer"></span><span class="hint" id="categorySummary"></span></div>
-    <div class="filter"><span id="categoryFilter" role="group" aria-label="Filters"></span></div>
-    <div class="problem-list"><table id="problemList" class="list"></table></div>
+    </section>
+    <!-- the problems of the category chosen on the roadmap, or all of them, and the search -->
+    <section class="gatebox" id="problemsCard">
+      <div class="box-head"><h2 class="sign" id="categoryTitle" tabindex="-1"></h2><span class="spacer"></span></div>
+      <div class="box-body" id="problemsView">
+        <div class="filter"><span id="categoryFilter" role="group" aria-label="Filters"><input id="searchBox" class="field" type="search" placeholder="Search name or number" aria-label="Search problems by name or number" autocomplete="off" spellcheck="false"></span></div>
+        <div class="problem-list"><table id="problemList" class="list"></table></div>
+        <p class="hint" id="categorySummary" aria-live="polite"></p>
+      </div>
+    </section>
   </div>
   <div id="rules" class="gatebox" hidden>
     <div class="box-head"><a class="btn back" href="?page=mode">Back</a><h2>Code Assessment Rules and Agreement</h2><span class="spacer"></span><button class="btn primary" id="confirmBtn">I Agree and Begin</button></div>

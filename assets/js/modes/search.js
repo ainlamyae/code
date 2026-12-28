@@ -1,16 +1,15 @@
-/* The roadmap page's search box: the problems whose name or LeetCode number matches, from every
-   category, in place of the map. The search is part of the address, so Back returns to it. */
+/* The problems card's search box: the problems whose name or LeetCode number matches, narrowed by
+   the card's menus. The search is part of the address, so Back returns to it. */
 import { PRACTICE } from "../core/catalog.js";
 import { go, href, readAddress } from "../core/router.js";
 import { $ } from "../core/utils.js";
-import { countBy, drawFilter, drawList, withDifficulty } from "./problem-list.js";
 
 const WAIT = 200;   // ms after the last key; browsers limit how often an address may change
 const box = $("searchBox");
 
 // "Pow(x, n)" is found by "pow x", "3Sum" by "3 sum", and problem 1863 by "18"
 const words = (s) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
-function find(query) {
+export function find(query) {
   const asked = words(query), joined = asked.join("");
   if (!joined) return [];
   // the exact number first, then names that start with the query, then the rest in list order
@@ -21,28 +20,15 @@ function find(query) {
   }).map((p) => [rank(p), p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
 }
 
-let shown = null;
-export function showSearch(search, category, difficulty) {
-  const query = search || "";
-  if (box.value !== query) box.value = query;
-  const searching = !!query.trim();
-  $("roadmapView").hidden = searching;
-  $("searchView").hidden = !searching;
-  const key = [query, category || "", difficulty || ""].join("\n");
-  if (!searching || shown === key) { if (!searching) shown = null; return; }   // coming back keeps the scroll position
-  shown = key;
-  const found = find(query).filter((p) => !category || p.category === category);
-  drawFilter($("searchFilter"), category, difficulty, (chosen) => href("code-practice", { search: query, ...chosen }));
-  $("searchSummary").textContent = countBy(found);
-  drawList($("searchList"), withDifficulty(found, difficulty), true);
-}
+// The box shows the address's search; the problems card lists what it finds.
+export function showSearch(query) { if (box.value !== query) box.value = query; }
 
 let wait = null;
 function search() {
   clearTimeout(wait);
-  const { page, category, difficulty } = readAddress();
+  const { page, category, difficulty, status } = readAddress();
   if (page !== "code-practice") return;   // a problem was opened before the wait was over
-  go(href("code-practice", { search: box.value, ...(box.value.trim() ? { category, difficulty } : {}) }), true);
+  go(href("code-practice", { search: box.value.trim() && box.value, category, difficulty, status }), true);
 }
 box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(search, WAIT); });
 box.addEventListener("keydown", (e) => { if (e.key === "Enter") search(); });

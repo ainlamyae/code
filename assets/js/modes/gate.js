@@ -12,8 +12,7 @@ const PAGES = {
   "code-rules":     { box: "rules",       title: () => "Code Assessment Rules – " + TITLE,     up: () => href("mode") },
   "code-selection": { box: "wheelBox",    title: () => "Challenge Selection – " + TITLE,       up: () => href("code-rules") },
   "code-report":    { box: "reportBox",   title: () => "Assessment Report – " + TITLE,         up: () => href("mode") },
-  "code-practice":  { box: "practiceBox", title: () => "Roadmap – Code Practice – " + TITLE,   up: () => href("mode") },
-  "code-category":  { box: "categoryBox", title: (c) => c + " – Code Practice – " + TITLE,     up: () => href("code-practice") },
+  "code-practice":  { box: "practiceBox", title: (c) => (c || "Roadmap") + " – Code Practice – " + TITLE, up: () => href("mode") },
 };
 
 // The canonical address (and og:url): a practice page's own address, as sitemap.xml lists it;
@@ -23,8 +22,8 @@ const SITE = document.querySelector('link[rel="canonical"]').href;
 const ROBOTS = document.querySelector('meta[name="robots"]').content;
 export function setCanonical(indexed, hidden) {
   const q = new URLSearchParams(location.search);
-  if (q.get("page") === "code-practice") q.delete("category");   // the search's Type
-  q.delete("search"); q.delete("difficulty");   // the same page, showing less of it
+  if (q.has("search")) q.delete("category");   // the search's Type
+  q.delete("search"); q.delete("difficulty"); q.delete("status");   // the same page, showing less of it
   const url = indexed && !hidden ? SITE + "?" + q : SITE;
   document.querySelector('link[rel="canonical"]').href = url;
   document.querySelector('meta[property="og:url"]').content = url;
@@ -51,16 +50,15 @@ export function showGate(page, params, titleArg) {
   for (const k in PAGES) $(PAGES[k].box).hidden = k !== page;
   placeAccount(topRightBar(box));
   document.title = PAGES[page].title(titleArg);
-  setCanonical(page === "code-practice" || (page === "code-category" && !!params.category));   // the list of all is not in sitemap.xml
+  setCanonical(page === "code-practice");
   const back = box.querySelector(".back");
   if (back) back.setAttribute("href", PAGES[page].up());
-  const name = page + ((page === "code-category" && params.category) || "");   // not the search, so typing keeps the focus
-  if (shownPage !== null && shownPage !== name) {
+  if (shownPage !== null && shownPage !== page) {   // not at a search or another category, so the focus stays
     const h = box.querySelector("h2");
     h.tabIndex = -1;
     h.focus({ preventScroll: true });
   }
-  shownPage = name;
+  shownPage = page;
 }
 // The coding page takes over: in practice the gate is kept for ‹ Back, in an assessment it is removed.
 export function hideGate() {

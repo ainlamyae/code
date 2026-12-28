@@ -200,7 +200,7 @@ def check_data():
     locs = [n.firstChild.data.strip() for n in sitemap.getElementsByTagName("loc")]
     site = locs[0] if locs else ""
     want = [site, site + "?page=code-practice"]
-    want += [site + "?page=code-category&category=" + c.get("slug", "") for c in categories]
+    want += [site + "?page=code-practice&category=" + c.get("slug", "") for c in categories]
     address = lambda p: site + "?page=code-problem&problem=" + str(p.get("id", p.get("slug")))
     want += [address(p) for p in items if p.get("slug") not in pool]
     secret = {address(p): p.get("slug") for p in items if p.get("slug") in pool}
