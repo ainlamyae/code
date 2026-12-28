@@ -68,7 +68,7 @@ export function hideGate() {
   shownPage = "code-problem";
 }
 export function hideGatePages() { for (const k in PAGES) $(PAGES[k].box).hidden = true; }
-export function removeGate() { $("privacyLink").hidden = true; $("licenseLink").removeAttribute("href"); placeAccount($("editorBar")); $("gate").remove(); }
+export function removeGate() { $("privacyLink").hidden = true; for (const id of ["licenseLink", "homeLink"]) $(id).removeAttribute("href"); placeAccount($("editorBar")); $("gate").remove(); }
 
 // Every page's ‹ Back: a link to the page before, so it can also open in a new tab.
 document.querySelectorAll(".gatebox .back").forEach((a) => a.addEventListener("click", (e) => {

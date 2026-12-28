@@ -33,6 +33,7 @@ No server, no database, no API keys. Host it on GitHub Pages.
 - [Security and limitations](#security-and-limitations)
 - [Browser support](#browser-support)
 - [Contributing](#contributing)
+- [Versions](#versions)
 - [License](#license)
 
 ## Overview
@@ -369,6 +370,20 @@ Contributions are welcome, especially new challenges.
 3. For a new challenge, verify the expected answers with an independent reference solution, keep inputs within the stated constraints, and include edge cases and maximum-size inputs.
 4. Run the site locally and check the change with a correct solution and a wrong one. Then run `node tests/browser.mjs` (Node.js 22 or later, and Chrome or Edge): it opens the site in a hidden browser and checks navigation, the editor, runs, the menus, the marker and the assessment in under a minute.
 5. Open a pull request that describes the change and why.
+
+## Versions
+
+Every commit has a version, `MAJOR.MINOR.PATCH`, counted from the commit messages by `tools/version.cjs`. The site shows the latest at the bottom of each page, and [docs/changelog.md](docs/changelog.md) lists them all.
+
+| Commit message | Raises | Example |
+| --- | --- | --- |
+| `type!:`, or a `BREAKING CHANGE:` line | Major | 3.6.2 → 4.0.0 |
+| `feat:` | Minor | 3.6.2 → 3.7.0 |
+| Anything else (`fix:`, `docs:`, `test:`, ...) | Patch | 3.6.2 → 3.6.3 |
+
+Version 0 is the coding interview, 1 added code practice, and 2 added Google sign-in and progress tracking.
+
+A hook writes `assets/js/core/version.js` and the changelog into each commit. Turn it on once in every clone (it needs Node.js): `git config core.hooksPath tools/hooks`.
 
 ## License
 

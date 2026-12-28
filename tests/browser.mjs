@@ -171,6 +171,8 @@ const GROUPS = {
   async navigation(t) {
     await t.open("");
     await t.until(`shown("#modeBox")`);
+    const version = readFileSync(join(ROOT, "assets/js/core/version.js"), "utf8").match(/"(\d+\.\d+\.\d+)"/)[1];
+    t.check("the version is at the bottom, beside the name", await t.eval(`$(".site-footer").innerText.trim()`) === `© 2026 ALI — Code v${version} — Privacy`);
     t.check("the site opens on the mode dial, at its own address", await t.eval("location.search") === "" && await t.eval(`$("#modeBtn").disabled`));
     await t.eval(`($("#knob").focus(), true)`);
     await t.key("ArrowRight", 0, 39); await t.key("ArrowRight", 0, 39);
