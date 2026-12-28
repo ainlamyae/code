@@ -579,7 +579,7 @@ A timer start is ignored when older than 12 hours or in the future. All storage 
 - No build, no environment variables, no secrets.
 - Address: `https://ainlamyae.github.io/code/`.
 - The OAuth client of Google sign-in accepts the origins `https://ainlamyae.github.io` and `http://localhost:8000`; on any other local port Google refuses. Signing in on phones without a second window, and renewing silently after an hour, need the app's address in the client's **Authorized redirect URIs** and in `REDIRECT_URIS` in `assets/js/google/config.js`; `https://ainlamyae.github.io/code/` and `http://localhost:8000/` are in both.
-- `robots.txt` allows all crawlers and references `sitemap.xml`, which lists the home page and every practice page (roadmap, categories, problems) except the assessment challenges; each practice page sets its own canonical address and `og:url`, every other page the home page; an assessment challenge's practice page is marked `noindex`; `404.html` is served for unknown paths.
+- `robots.txt` allows all crawlers and references `sitemap.xml`, which lists the home, license and privacy pages and every practice page (roadmap, categories, problems) except the assessment challenges; each practice page sets its own canonical address and `og:url`, every other page the home page; an assessment challenge's practice page is marked `noindex`; `404.html` is served for unknown paths.
 
 ### 4.10 Quality attribute strategies
 
@@ -603,7 +603,7 @@ The scripts are standard ES modules in four folders: `core/` (used by every page
 | --- | --- | --- | --- |
 | M-01 Page | `index.html` | 217 | Structure, the gate's pages, metadata, script loading |
 | M-02 Styles | `assets/css/styles.css` | 264 | Theme, layout, phone layout, gate boxes, dial, roadmap, problem list, solutions menu, cheat sheet, marker board, wheel, footer, timer |
-| M-03 Controller | `assets/js/main.js`; `core/`: `state.js`, `utils.js`, `router.js`, `fullscreen.js`; `coding/`: `problem.js`, `editor.js`, `python-mode.js`, `typing.js`, `runner.js`, `results.js`, `solutions.js`, `ask-ai.js`, `timer.js`, `panes.js`; `modes/`: `gate.js`, `home.js`, `assessment.js`, `practice.js`, `cheat-watch.js` | 1028 in 18 files | Router and history, the two modes' pages, challenge loading, editor, solutions menu, execution control, results, timer, resizing |
+| M-03 Controller | `assets/js/main.js`; `core/`: `state.js`, `utils.js`, `router.js`, `fullscreen.js`, `version.js`; `coding/`: `problem.js`, `editor.js`, `python-mode.js`, `typing.js`, `runner.js`, `results.js`, `solutions.js`, `ask-ai.js`, `timer.js`, `panes.js`; `modes/`: `gate.js`, `home.js`, `assessment.js`, `practice.js`, `cheat-watch.js`, `license.js` | 1657 in 22 files | Router and history, the two modes' pages, challenge loading, editor, solutions menu, execution control, results, timer, resizing |
 | M-04 Wheel | `assets/js/modes/wheel.js` | 60 | Draw and animate the wheel, stop on a target |
 | M-05 Worker | `assets/js/workers/pyodide-worker.js` | 31 | Host Pyodide, relay messages |
 | M-06 Harness | `assets/python/harness.py` | 248 | Execute and judge candidate code per case; LeetCode data structures |
@@ -611,7 +611,7 @@ The scripts are standard ES modules in four folders: `core/` (used by every page
 | M-08 Site files | `robots.txt`, `sitemap.xml`, `site.webmanifest`, `404.html` | n/a | Discoverability and error page |
 | M-09 Dial | `assets/js/modes/dial.js` | 75 | Rotary mode selector: positions, click, drag, keys |
 | M-10 Roadmap | `assets/js/core/catalog.js`, `assets/js/modes/roadmap.js` | 58, 44 | Load the manifest; look up categories and problems; draw the roadmap |
-| M-11 Tools | `tools/validate.py`, `tools/offline.py`, `tests/browser.mjs` | 287, 356, 591 | Check challenge files and the lists before release; download the dependencies and serve the app offline; test the site in headless Chrome |
+| M-11 Tools | `tools/validate.py`, `tools/offline.py`, `tools/hints.py`, `tools/version.cjs`, `tests/browser.mjs` | 296, 356, 179, 142, 1092 | Check challenge files and the lists before release; add the hints; count the version; download the dependencies and serve the app offline; test the site in headless Chrome |
 | M-12 Board | `assets/js/coding/board.js` | 160 | Marker board: draw, erase, undo, clear, scroll with the text |
 | M-13 Cheat sheet | `assets/js/coding/cheat-sheet.js`, `data/cheatsheet.json` | 41, n/a | Python cheat sheet over the problem text, in practice only |
 | M-14 Search and lists | `assets/js/modes/search.js`, `assets/js/modes/problem-list.js` | 48, 41 | Search by name or number; problem tables; Type and Difficulty menus |

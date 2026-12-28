@@ -132,16 +132,25 @@ python -I tools/offline.py serve
 ## How it works
 
 ```
- Browser
+Browser
  ├── index.html ── assets/js/main.js       starts the app; imports:
- │                   core/                 shared state, data lists, addresses, full screen
- │                   modes/                dial, assessment, practice
- │                   coding/               problem, editor, runs, results, menus, marker
- │                 fetch ─► data/challenges/*.json   problem, starter code, tests, solutions
+ │                   core/                 shared state, data lists, addresses, full screen, version
+ │                   modes/                dial, assessment, practice, progress, report, license
+ │                   coding/               problem, editor, runs, results, menus, cheat sheet, marker
+ │                   google/               sign-in, solves, Works offline
+ │                 fetch ─► data/*.json                problems, categories, assessment, cheat sheet
+ │                 fetch ─► data/challenges/*.json     statement, starter code, tests, hints, solutions
+ │                 fetch ─► LICENSE                    the license page
  │
- └── Web Worker ── assets/js/workers/pyodide-worker.js
-                   └── Pyodide (from CDN, or offline/) + assets/python/harness.py
-                       runs the candidate's code once per test case
+ ├── Web Worker ── assets/js/workers/pyodide-worker.js
+ │                 └── Pyodide (from CDN, or offline/) + assets/python/harness.py
+ │                     runs the candidate's code once per test case
+ │
+ ├── localStorage                          code, timers, assessment reports
+ │
+ └── only after signing in
+     ├── Google Sheets and Drive           your solves, in your own spreadsheet
+     └── sw.js                             with Works offline on: opens the app without Internet
 ```
 
 1. The page loads a challenge JSON file.
@@ -149,6 +158,7 @@ python -I tools/offline.py serve
 3. `harness.py` executes the code, calls `Solution.<function>(*args)` for each case, and captures the return value and stdout.
 4. The page compares each result with the expected value and shows the verdict.
 5. If a test takes longer than `timeLimitMs`, the worker is stopped and replaced with a fresh one.
+6. In practice, when you are signed in, an accepted Submit of your own code is saved to your spreadsheet.
 
 Candidates write a `class Solution` with the method named in the challenge. A plain top-level function with the same name also works.
 
@@ -226,9 +236,25 @@ The solutions shown in practice are separate from those: 874 in all, stored in t
   "params": ["intervals"],              // parameter names, used to label inputs
   "starterCode": "class Solution:\n    def canAttendMeetings(self, intervals):\n        pass\n",
   "timeLimitMs": 5000,                  // limit per test case
-  "hints": ["Sort by `start` first."],  // optional: the practice page's hints
-  "solutions": [                        // optional: the practice page's solutions menu
-    { "name": "Sorting", "time": "O(n log n)", "space": "O(n)", "code": "class Solution:\n    ..." }
+  "hints": [                            // optional: the hints under the description, in practice
+    "Two intervals sorted by start overlap if the second starts before the first ends.",
+    "Checking every pair takes `O(n^2)`. Can you do better?",
+    "Sort by start, then compare each interval with the next one."
+  ],
+  "solutions": [                        // optional: the solutions menu, in practice
+    {
+      "name": "Brute Force",
+      "time": "O(n^2)",
+      "space": "O(1)",
+      "note": "may exceed the time limit",   // optional: shown after the name
+      "code": "class Solution:\n    def canAttendMeetings(self, intervals):\n        n = len(intervals)\n        for i in range(n):\n            for j in range(i + 1, n):\n                a, b = intervals[i], intervals[j]\n                if min(a[1], b[1]) > max(a[0], b[0]):\n                    return False\n        return True\n"
+    },
+    {
+      "name": "Sorting",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "code": "class Solution:\n    def canAttendMeetings(self, intervals):\n        intervals.sort()\n        for a, b in zip(intervals, intervals[1:]):\n            if a[1] > b[0]:\n                return False\n        return True\n"
+    }
   ],
   "testcases": [
     { "args": [[[7,10],[2,4]]], "expected": true, "hidden": false },
@@ -270,15 +296,19 @@ The harness has these in scope for the candidate's code: `typing`, `collections`
 ├── 404.html                    not-found page
 ├── favicon.ico                 favicon
 ├── site.webmanifest            web app manifest
+├── sw.js                       opens the app without Internet, when Works offline is on
 ├── robots.txt                  crawler rules
-├── sitemap.xml                 sitemap: the home page and every practice page but the assessment challenges
+├── sitemap.xml                 sitemap: the home, license and privacy pages and every practice page but the assessment challenges
 ├── LICENSE                     license and notices
 ├── README.md
 ├── .editorconfig
+├── .gitattributes              line endings of the hook
 ├── .gitignore
 ├── .nojekyll                   serve files as they are on GitHub Pages
 ├── assets/
-│   ├── css/styles.css          styles
+│   ├── css/
+│   │   ├── styles.css          styles
+│   │   └── google.css          styles of the account menu, forms and progress cards
 │   ├── js/
 │   │   ├── main.js             starts the app
 │   │   ├── core/               what every page needs
@@ -286,7 +316,8 @@ The harness has these in scope for the candidate's code: `typing`, `collections`
 │   │   │   ├── utils.js        small helpers, browser storage
 │   │   │   ├── catalog.js      practice data: manifest, categories, link buttons
 │   │   │   ├── router.js       pages, addresses, Back and Forward
-│   │   │   └── fullscreen.js   full screen
+│   │   │   ├── fullscreen.js   full screen
+│   │   │   └── version.js      the version, written by tools/version.cjs
 │   │   ├── coding/             the coding page
 │   │   │   ├── problem.js      loads and shows a problem
 │   │   │   ├── editor.js       code editor, indent guides
@@ -300,14 +331,25 @@ The harness has these in scope for the candidate's code: `typing`, `collections`
 │   │   │   ├── board.js        marker board
 │   │   │   ├── timer.js        timer
 │   │   │   └── panes.js        resizable panes, and one at a time on a phone
-│   │   ├── google/             signing in, the solves in the Ledger spreadsheet, working offline
+│   │   ├── google/             signing in and the solves in the Ledger spreadsheet
+│   │   │   ├── config.js       the Google Cloud project's public ids
+│   │   │   ├── auth.js         sign-in and its token
+│   │   │   ├── account.js      account icon and menu
+│   │   │   ├── drive.js        choosing and renaming the spreadsheet
+│   │   │   ├── sheets.js       reads and writes the spreadsheet
+│   │   │   ├── leetcode.js     the solves
+│   │   │   ├── leetcode-form.js            logs, edits and deletes a solve
+│   │   │   ├── offline.js      Works offline: the kept files and the solves to send
+│   │   │   └── ui.js           messages, dates and busy buttons
 │   │   ├── modes/              the pages before the coding page
 │   │   │   ├── gate.js         shows one page at a time, with its title and ‹ Back
-│   │   │   ├── home.js, dial.js            mode dial
+│   │   │   ├── home.js, dial.js            mode dial, privacy page
+│   │   │   ├── license.js                  license page, made from LICENSE
 │   │   │   ├── assessment.js, wheel.js     rules, challenge wheel, start
 │   │   │   ├── cheat-watch.js              cheat count: leaving the window, copy, cut and paste
 │   │   │   ├── report.js                   Finish and the assessment report
 │   │   │   ├── practice.js, roadmap.js     the practice page and its roadmap
+│   │   │   ├── progress.js                 progress cards and daily heatmap
 │   │   │   └── search.js, problem-list.js  search box, problem tables and filters
 │   │   └── workers/pyodide-worker.js       Python worker
 │   ├── python/harness.py       test harness, run inside Pyodide and by tools/validate.py
@@ -324,11 +366,17 @@ The harness has these in scope for the candidate's code: `typing`, `collections`
 │   ├── validate.py             checks a challenge file against reference and wrong solutions,
 │   │                           and with --data the lists, images, solutions and sitemap
 │   ├── hints.py                adds the hints to the challenge files
-│   └── offline.py              downloads the editor, Python and videos, and serves the app offline
-├── tests/browser.mjs           drives the site in headless Chrome
+│   ├── offline.py              downloads the editor, Python and videos, and serves the app offline
+│   ├── version.cjs             counts the version and writes the changelog
+│   └── hooks/post-commit       runs version.cjs after each commit
+├── tests/
+│   ├── browser.mjs             drives the site in headless Chrome
+│   ├── editor.json             typing and coloring cases for the editor
+│   └── google-stub.js          stands in for Google in the tests
 ├── offline/                    made by offline.py, ignored by git: videos/<slug>.mp4, vendor/, venv/
 └── docs/
-    └── V-MODEL.md              requirements, design and test plan
+    ├── V-MODEL.md              requirements, design and test plan
+    └── changelog.md            every commit with its version
 ```
 
 ## Deployment
