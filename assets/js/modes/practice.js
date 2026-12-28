@@ -38,7 +38,6 @@ onSolvesChange(() => {
   const before = view.scrollTop > 0 ? listTop() : null, untouched = view.scrollTop === openedAt;   // not scrolled since a list was opened
   drawPractice();
   shownList = null;
-  showLogButton();
   listSavedCodes();
   if (practising() && state.problem) renderSolutions();
   if (state.assessing || readAddress().page !== "code-practice") return;
@@ -47,10 +46,7 @@ onSolvesChange(() => {
   else if (before !== null) view.scrollTop += listTop() - before;
 });
 
-/* ---------- logging a solve from the coding page ---------- */
-const showLogButton = () => { $("logBtn").hidden = !tracking() || !practising(); };
-const logShown = () => openLeetcodeForm(null, state.practiceProblem);
-$("logBtn").onclick = logShown;
+/* ---------- saving a solve from the coding page ---------- */
 // Signed in, your own accepted code is saved as today's solve; a solution opened from the menu is not one.
 async function saveSubmitted(p, code) {
   try {
@@ -135,7 +131,6 @@ async function showPracticeProblem(p) {
   try { await loadProblem(p.slug); }
   catch (e) { if (state.practiceProblem !== p) return; if (e.notFound) loadStub(p); else showLoadError(e); }
   if (state.practiceProblem !== p) return;   // another problem was opened meanwhile
-  showLogButton();
   focusEditor();
 }
 

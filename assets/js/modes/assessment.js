@@ -72,7 +72,6 @@ async function beginAssessment() {
   $("problemBack").setAttribute("href", up);
   enterFullscreen();
   hideGatePages();
-  $("logBtn").hidden = true;
   try { await challengeReady; } catch (e) { showLoadError(e); }
   removeGate();
   pushAddress(href("code-assessment", { challenge: state.preloaded }));

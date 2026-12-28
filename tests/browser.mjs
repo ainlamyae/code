@@ -682,6 +682,17 @@ const GROUPS = {
   },
 
   async marker(t) {
+    // the bar holds the open marker's tools, whole and in at most two rows
+    const toolsFit = () => t.eval(`(() => {
+      const bar = $("#problemBar"), b = bar.getBoundingClientRect();
+      const all = [...bar.querySelectorAll("a, button")].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
+      return bar.scrollWidth <= bar.clientWidth + 1 && all.every((r) => r.left >= b.left && r.right <= b.right && r.width >= 18) && b.height < 80;
+    })()`);
+    await t.problem(217, "Contains Duplicate");
+    await t.click("#boardBtn");
+    t.check("the marker's tools fit the bar", await toolsFit());
+    await t.shot("marker-tools");
+    await t.click("#boardDone");
     await t.problem(1, "Two Sum");
     await t.click("#boardBtn");
     await t.until(`shown("#board")`);
@@ -701,6 +712,12 @@ const GROUPS = {
     t.check("Clear removes every mark", !await t.eval(ink));
     await t.click("#boardDone");
     t.check("Done returns to the page", await t.eval(`!shown("#board") && shown("#descTab") && !$("#right").inert`));
+    await t.problem(217, "Contains Duplicate");
+    await t.phone();
+    await t.click("#boardBtn");
+    t.check("and on a phone", await toolsFit());
+    await t.shot("marker-tools-phone");
+    await t.click("#boardDone");
   },
 
   async assessment(t) {
@@ -876,7 +893,7 @@ const GROUPS = {
 
     // log, edit, delete, undo
     await t.problem(217, "Contains Duplicate");
-    await t.until(`shown("#logBtn")`);
+    await t.until(`shown("#account-menu-btn")`);
     t.check("on the coding page the picture is right of My Code", await right("#editorBar") && await t.eval(`$("#header-actions").getBoundingClientRect().left >= $("#solutionSelect").getBoundingClientRect().right`));
     await t.shot("google-problem");
     await t.python();
@@ -906,12 +923,13 @@ const GROUPS = {
     t.check("a solution from the menu is not saved as a solve", (await sheet())[5][10] === mine + "# again\n" && (await sheet()).length === 6);
 
     // the form
-    await t.click("#logBtn");
+    await t.open("?page=code-practice&category=arrays-hashing");
+    await t.until(`!!$('[data-log="valid-anagram"]')`);
+    await t.eval(`($('[data-log="valid-anagram"]').click(), true)`);
     await t.until(`shown("#leetcode-modal")`);
-    t.check("the form is filled from the problem", await t.eval(`$("#leetcode-problem").value === "Contains Duplicate" && $("#leetcode-category").value === "Arrays & Hashing" && $("#leetcode-difficulty").value === "Easy" && $("#leetcode-link").value.endsWith("/contains-duplicate/") && +$("#leetcode-minutes").value > 0`));
+    t.check("the form is filled from the problem", await t.eval(`$("#leetcode-problem").value === "Valid Anagram" && $("#leetcode-category").value === "Arrays & Hashing" && $("#leetcode-difficulty").value === "Easy" && $("#leetcode-link").value.endsWith("/valid-anagram/") && +$("#leetcode-minutes").value > 0`));
     await t.shot("google-form");
     await t.click("#leetcode-cancel-btn");
-    await t.open("?page=code-practice&category=arrays-hashing");
     await t.until(`$$("#problemList [data-edit]").length === 2`);
     const button = (name, kind) => t.eval(`($$("#problemList tbody tr").find((r) => r.querySelector(".row-name").textContent === ${JSON.stringify(name)}).querySelector("[data-${kind}]").click(), true)`);
     await button("Contains Duplicate", "edit");
@@ -958,13 +976,13 @@ const GROUPS = {
     await t.until(`$$("#problemList [data-edit]").length === 1`);
     await t.shot("google-phone-list");
     await t.open("?page=code-problem&problem=1");
-    await t.until(`shown("#logBtn")`);
+    await t.until(`shown("#account-menu-btn")`);
     t.check("on a phone the coding page's bar has the picture", await t.eval(`((r) => r.width > 0 && r.right <= innerWidth)($("#account-menu-btn").getBoundingClientRect())`));
     await t.shot("google-phone-problem");
     await t.eval("(window.beforeClear = true)");
     await t.click("#account-menu-btn");
     await t.click("#clear-cache-btn");
-    await t.until(`!window.beforeClear && shown("#logBtn") && shown("#account-menu-btn")`);
+    await t.until(`!window.beforeClear && shown("#account-menu-btn")`);
     t.check("Clear cache loads the app again, still signed in", await t.eval(`shown("#account-menu-btn")`));
     // an assessment has no account icon
     await t.open("?page=code-rules&challenge=1");
@@ -975,7 +993,7 @@ const GROUPS = {
     await sleep(50);
     await t.click("#resetBtn"); await t.click("#resetBtn");
     t.check("Reset leaves an assessment's timer alone", !!start && await began() === start && await t.eval(`$("#resetBtn").textContent`) === "Reset");
-    t.check("an assessment has neither the icon nor Log", await t.eval(`!shown("#header-actions") && !shown("#logBtn")`));
+    t.check("an assessment has no account icon", await t.eval(`!shown("#header-actions")`));
   },
 
   // Works offline: on a server of its own, which is then stopped.
@@ -999,7 +1017,7 @@ const GROUPS = {
       await t.eval(`(localStorage.setItem("test-no-google", "1"), true)`);
 
       await open("?page=code-problem&problem=1");
-      await t.until(`$("#desc h1")?.textContent === "Two Sum" && !!cm && shown("#logBtn")`, 30000);
+      await t.until(`$("#desc h1")?.textContent === "Two Sum" && !!cm && shown("#account-menu-btn")`, 30000);
       await t.python();
       await t.choose("0");
       t.check("offline, a problem opens and its code runs", (await t.run("#submitBtn")).startsWith("Accepted"));

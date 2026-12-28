@@ -309,8 +309,9 @@ html:-webkit-full-screen main { padding-bottom: 8px; }
 
   .box-head { height: auto; min-height: 44px; padding: 4px 8px; }
   .btn, #searchBox { height: 36px; }   /* easier to tap */
-  #problemBar { padding: 0 8px; }
+  #problemBar { flex-wrap: wrap; height: auto; min-height: 40px; padding: 6px 8px; }
   #problemBar .btn { height: 28px; }   /* as its icons */
+  #problemBar:not(.drawing) #problemBack:not([hidden]) ~ .spacer { flex: 0 0 100%; height: 0; }   /* the second row starts here */
   .box-head h2 { line-height: 1.3; }
   .box-head .spacer { flex: 1 0 0; }
   #categoryFilter { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
