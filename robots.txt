@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ainlamyae.github.io/coding-interview-sandbox/sitemap.xml
+Sitemap: https://ainlamyae.github.io/code/sitemap.xml
