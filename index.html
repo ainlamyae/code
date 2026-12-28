@@ -212,6 +212,10 @@
       </div>
     </div>
   </div>
+  <div id="licenseBox" class="gatebox" hidden>
+    <div class="box-head"><a class="btn back" href="?page=mode">Back</a><h2 class="sign" id="licenseTab">License</h2><span class="spacer"></span></div>
+    <div class="box-body" id="licenseView"></div>   <!-- the LICENSE file; filled by license.js -->
+  </div>
   <div id="reportBox" class="gatebox" hidden>
     <div class="box-head"><a class="btn back" href="?page=mode">Back</a><h2>Assessment Report</h2><span class="spacer"></span><button class="btn primary" id="downloadBtn">Download report</button></div>
     <div class="box-body" id="report"></div>
@@ -366,7 +370,7 @@
   <button id="undo-toast-btn" class="btn" title="Undo" aria-label="Undo">↩️</button>
 </div>
 
-<footer class="site-footer"><span>© 2026 <a href="https://ainlamyae.github.io/" target="_blank" rel="noopener">ALI</a><span id="privacyLink"> — <a data-nav href="?page=privacy">Privacy</a></span></span></footer>
+<footer class="site-footer"><span><a data-nav id="licenseLink" href="?page=license" title="License" aria-label="License">©</a> 2026 <a href="https://ainlamyae.github.io/" target="_blank" rel="noopener">ALI</a><span id="privacyLink"> — <a data-nav href="?page=privacy">Privacy</a></span></span></footer>
 
 <noscript>
   <div class="gatebox" style="margin:40px auto">
@@ -409,6 +413,7 @@
   "./assets/js/modes/dial.js": "./assets/js/modes/dial.js?v=3.10",
   "./assets/js/modes/gate.js": "./assets/js/modes/gate.js?v=3.10",
   "./assets/js/modes/home.js": "./assets/js/modes/home.js?v=3.10",
+  "./assets/js/modes/license.js": "./assets/js/modes/license.js?v=3.10",
   "./assets/js/modes/practice.js": "./assets/js/modes/practice.js?v=3.10",
   "./assets/js/modes/problem-list.js": "./assets/js/modes/problem-list.js?v=3.10",
   "./assets/js/modes/progress.js": "./assets/js/modes/progress.js?v=3.10",

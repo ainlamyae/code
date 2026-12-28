@@ -10,6 +10,7 @@ import { render } from "./core/router.js";
 import { initAccount } from "./google/account.js";
 import "./modes/assessment.js";
 import "./modes/home.js";
+import "./modes/license.js";
 import { drawPractice } from "./modes/practice.js";
 
 // The manifest comes first, so an address naming a category or problem can be shown. If it does

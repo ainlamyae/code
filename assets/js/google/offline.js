@@ -131,7 +131,7 @@ async function keepAppFiles() {
     ...[...doc.querySelectorAll('script[src], link[rel="stylesheet"], link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')]
       .map((el) => el.getAttribute('src') || el.getAttribute('href')),
     ...Object.values(JSON.parse(doc.querySelector('script[type="importmap"]').textContent).imports),
-    worker, manifest, ...['data/categories.json', 'data/assessment.json', 'data/cheatsheet.json', 'assets/python/harness.py'].map(versioned),
+    worker, manifest, ...['data/categories.json', 'data/assessment.json', 'data/cheatsheet.json', 'assets/python/harness.py', 'LICENSE'].map(versioned),
     ...['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm', 'pyodide-lock.json', 'python_stdlib.zip'].map((name) => python + name),
   ].filter((url) => !url.startsWith('https://accounts.google.com/')).map(at));
 

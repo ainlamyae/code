@@ -190,6 +190,7 @@ Priority: M = must, S = should.
 | FR-38 | Signed in, an accepted Submit of the user's own code in practice shall save today's date and the code (column `My Code`, right of every other) as one solve a day per problem; the My Code menu shall open saved code without replacing the code in the editor. | SN-10 | S |
 | FR-37 | With Works offline on, practice shall open and run without Internet on that device, show the last read solves, and send solves logged meanwhile once, when there is a connection. | SN-10 | S |
 | FR-39 | Every page but an assessment's coding page shall link to a privacy page, `?page=privacy`, that says what is saved in the user's Google Sheet, what stays in the browser and which other sites are used; ‹ Back shall return to the page it was opened from. | SN-10 | S |
+| FR-40 | The © at the bottom of every page but an assessment's coding page shall open a license page, `?page=license`, that shows the `LICENSE` file; ‹ Back shall return to the page it was opened from. | SN-09 | S |
 
 ### 3.4 Non-functional requirements
 
@@ -912,6 +913,7 @@ Level: interaction between modules and with external services. Pairs with module
 | IT-48 | Account and solves | Sign in, show, log | With Google replaced by `tests/google-stub.js`: sign in, open the menu, filter, reload, submit, log, edit, delete, undo, sign out; no file chosen; the file chosen in Ledger; a phone; an assessment | Rows are written under their headers with other columns kept; lists, roadmap, meters and heatmap agree with the sheet; no icon in an assessment; accepted code is saved once a day and opens again; a solution from the menu is not saved | FR-35, FR-36, FR-38 | Verified (automated); a real Google sign-in and the file picker are checked by hand |
 | IT-49 | Works offline | No server | Turn it on, stop the server, open a problem, run it, log a solve, start the server, turn it off | Everything opens and runs; the solve is sent once; nothing is left on the device | FR-37 | Verified (automated) |
 | IT-50 | Privacy page | Link, look and Back | Open it from the roadmap and from a problem; ‹ Back; open its address on a phone | The page in the style of the others; Back returns to where it was opened | FR-39 | Verified (automated) |
+| IT-51 | License page | Link, text and Back | Click the © on the roadmap; compare with `LICENSE`; ‹ Back; open its address on a phone | Every word of the file is shown; Back returns to the roadmap | FR-40 | Verified (automated) |
 
 Exit criterion: all integration tests pass; every message type in section 4.7.1 has been exercised.
 
@@ -1092,6 +1094,7 @@ The following checks have been performed by static analysis of the files, by scr
 | FR-37 | DD-24 | M-16 | n/a | IT-49 | n/a | n/a |
 | FR-38 | DD-24 | M-16 `saveAccepted`, M-03 `renderSolutions` | n/a | IT-48 | n/a | n/a |
 | FR-39 | DD-11 | M-03 `showGate` | n/a | IT-50 | n/a | n/a |
+| FR-40 | DD-11 | M-03 `showGate` | n/a | IT-51 | n/a | n/a |
 | NFR-01 | DD-01, 4.9 | all | n/a | n/a | ST-30 | AT-08 |
 | NFR-02 | 4.10 | M-02, M-03 | n/a | n/a | ST-23 | AT-02 |
 | NFR-03 | 4.10 | M-05 | n/a | IT-01 | ST-20, ST-22 | AT-02 |
@@ -1204,7 +1207,7 @@ Defect severity: **High** (a requirement cannot be met or data is wrongly judged
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 2.5 | 2026-12-28 | The product is named Code |
+| 2.5 | 2026-12-28 | License page (FR-40, IT-51); the product is named Code |
 | 2.4 | 2026-12-28 | Privacy page (FR-39, IT-50) |
 | 2.3 | 2026-12-28 | Google account, solves and progress from the Ledger spreadsheet, accepted code saved there, Works offline (FR-35 to FR-38, DD-24, M-16, IT-48, IT-49) |
 | 2.2 | 2026-12-28 | The code editor's colors, font, spacing and typing, and the signs before the panes' names (FR-02, IT-47): own Python mode and theme in place of CodeMirror's, checked against `tests/editor.json` |

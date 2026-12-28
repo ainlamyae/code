@@ -29,10 +29,14 @@ body { background: var(--bg); color: var(--text); font: var(--text-m)/1.6 -apple
 .windows > .gatebox { min-width: 0; }
 /* practice: on the left the progress and the roadmap, each a card; on the right the problems */
 #problemsCard { flex: 0 0 min(66%, max(960px, 50%)); }   /* what the table needs; on a large screen the roadmap gets the rest */
-#roadmapView, #privacyView { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
-#roadmapView > *, #privacyView > * { flex: none; }
-#privacyView p { margin: 0; }
-#privacyView a { color: var(--accent); }
+#roadmapView, #privacyView, #licenseView { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+#roadmapView > *, #privacyView > *, #licenseView > * { flex: none; }
+#privacyView p, #licenseView p { margin: 0; }
+#licenseView p + p, #licenseView p + ul { margin-top: 12px; }
+#licenseView ul { margin: 0; padding-left: 20px; }
+#licenseView li:last-child { margin-bottom: 0; }
+#licenseView a { overflow-wrap: anywhere; }
+#privacyView a, #licenseView a { color: var(--accent); }
 #problemsView { padding: 12px; }
 /* the roadmap: its text sizes are in the map's own units and scale with it. */
 #roadmap { display: block; width: 100%; height: auto; }
@@ -122,6 +126,7 @@ main { flex: 1; min-height: 0; display: flex; padding: 8px 8px 32px; gap: 0; }
 #descTab::before, #rulesTab::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='.75' y='.75' width='10.5' height='14.5' rx='1.8'/%3E%3Cpath d='M3.5 5h5M3.5 8h5M3.5 11h2.5'/%3E%3C/svg%3E"); width: 10.5px; background: #007bff; }
 #practiceTab::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='1' width='6' height='4' rx='1'/%3E%3Crect x='1' y='11' width='5' height='4' rx='1'/%3E%3Crect x='10' y='11' width='5' height='4' rx='1'/%3E%3Cpath d='M8 5v3M3.5 11V8h9v3'/%3E%3C/svg%3E"); width: 14px; background: #007bff; }
 #privacyTab::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='7' width='11' height='8' rx='1.5'/%3E%3Cpath d='M5 7V4.5a3 3 0 0 1 6 0V7'/%3E%3C/svg%3E"); width: 14px; background: #007bff; }
+#licenseTab::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='7'/%3E%3Cpath d='M10.3 6.2a3 3 0 1 0 0 3.6'/%3E%3C/svg%3E"); width: 14px; background: #007bff; }
 #wheelTab::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='7'/%3E%3Cpath d='M8 1v14M1.9 4.5l12.2 7M1.9 11.5l12.2-7'/%3E%3C/svg%3E"); width: 14px; }
 #codeTab::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.2 3.8L1 8l4.2 4.2M14.8 3.8L19 8l-4.2 4.2M11.9 1.2L8.1 14.8'/%3E%3C/svg%3E"); width: 17.5px; }
 #resultPane .tab[data-tab="cases"]::before, #categoryTitle::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='.75' y='1.75' width='12.5' height='12.5' rx='1.8'/%3E%3Cpath d='M4 8.2l2.1 2.1L10 6'/%3E%3C/svg%3E"); width: 12.25px; }
@@ -320,7 +325,7 @@ html:-webkit-full-screen main { padding-bottom: 8px; }
   #rules { flex-direction: column; overflow: auto; }
   .box-head .sign { min-width: 0; white-space: normal; }
   #rules .gatebox:not(:has(+ [hidden])) { flex: none; }
-  #roadmapView, #privacyView { padding: 8px; }
+  #roadmapView, #privacyView, #licenseView { padding: 8px; }
   #practiceBox h2 { white-space: nowrap; }
   #roadmapList { display: block; }
   #roadmapList a { display: flex; justify-content: space-between; padding: 11px 12px; border-bottom: 1px solid var(--surface); color: var(--text); text-decoration: none; }

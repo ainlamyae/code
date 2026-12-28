@@ -444,6 +444,23 @@ const GROUPS = {
     await t.shot("privacy-phone");
   },
 
+  async license(t) {
+    await t.open("?page=code-practice"); await t.until(`shown("#practiceBox")`);
+    await t.click("#licenseLink"); await t.until(`shown("#licenseBox") && $$("#licenseView .card").length > 1`);
+    const words = (s) => s.replace(/^-{20,}\s+NOTICES$/m, "").replace(/^- /gm, "").replace(/\s+/g, "");
+    t.check("the © opens the license page, with every word of LICENSE", await t.page() === "license" && await t.eval(`$("#licenseView").textContent.replace(/\\s+/g, "")`) === words(readFileSync(join(ROOT, "LICENSE"), "utf8").replace(/\r/g, "")));
+    t.check("its cards look like the privacy page's", await t.eval(`(() => {
+      $("#privacyBox").hidden = false;
+      const same = (a, b, keys) => { const [x, y] = [a, b].map((e) => getComputedStyle($(e))); return keys.every((k) => x[k] === y[k]); };
+      const ok = same("#licenseBox", "#privacyBox", ["backgroundColor", "borderRadius"]) && same("#licenseView", "#privacyView", ["padding", "gap"]) && same("#licenseView .card", "#privacyView .card", ["backgroundColor", "borderRadius", "padding", "fontSize"]) && same("#licenseView a", "#privacyView a", ["color"]);
+      $("#privacyBox").hidden = true; return ok; })()`));
+    await t.shot("license");
+    await t.click("#licenseBox .back"); await t.until(`shown("#practiceBox")`);
+    await t.phone(); await t.open("?page=license"); await t.until(`$$("#licenseView .card").length > 1`);
+    t.check("it fits a phone", await t.eval(`document.documentElement.scrollWidth <= innerWidth && $("#licenseView").scrollWidth <= $("#licenseView").clientWidth`));
+    await t.shot("license-phone");
+  },
+
   async search(t) {
     await t.open("?page=code-practice&category=sliding-window");
     await t.until(`$("#categoryTitle").textContent === "Sliding Window"`);
