@@ -1,11 +1,12 @@
 /* Coding Interview Sandbox – styles */
 :root {
-  /* the only ten colors of the page */
+  /* the only ten colors of the page; the editor's own are at .cm-s-code */
   --bg: #1a1a1a; --panel: #262626; --surface: #303030; --control: #4a4a4a;
   --text: #eff1f6; --muted: #9a9a9a;
   --green: #2cbb5d; --red: #ef4743; --accent: #ffa116; --blue: #3b82f6;
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");   /* the only arrow sign: down; turned for Back and the hints */
-  --text-s: 12px; --text-m: 14px; --text-l: 16px;   /* the only three font sizes */
+  --text-s: 12px; --text-m: 14px; --text-l: 16px;   /* the only three font sizes, and the code's: */
+  --code: 13px/18px Consolas, "Courier New", monospace;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -16,12 +17,10 @@ body { background: var(--bg); color: var(--text); font: var(--text-m)/1.6 -apple
 #gate { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; padding: 8px 8px 32px; }
 #gate[hidden], #gate [hidden] { display: none; }
 .gatebox { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--panel); border-radius: 8px; overflow: hidden; }
-.box-head { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 12px; height: 40px; background: var(--surface); border-bottom: 1px solid var(--control); }
+.box-head, .tabs { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 12px; height: 40px; background: var(--surface); border-bottom: 1px solid var(--control); }
 .box-head h2 { margin: 0 0 0 6px; font-size: var(--text-m); font-weight: 600; }
 .box-head h2:focus { outline: none; }
-.box-head .spacer { flex: 1; }
-.box-head .hint { color: var(--muted); margin-right: 6px; }
-.box-body { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px; }
+.box-body, .scroll { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px; }
 .box-body.center { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .gatebox ul { margin: 12px 0 16px; }
 .gatebox li { margin-bottom: 8px; }
@@ -95,11 +94,20 @@ main { flex: 1; min-height: 0; display: flex; padding: 8px 8px 32px; gap: 0; }
 .gutter.v { width: 8px; cursor: col-resize; }
 .gutter.h { height: 8px; cursor: row-resize; }
 .gutter:hover, .gutter.drag { background: var(--control); }
-.tabs { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 12px; height: 40px; background: var(--surface); border-bottom: 1px solid var(--control); }
 .tab { background: none; border: 0; color: var(--muted); font: inherit; padding: 4px 10px; cursor: pointer; border-radius: 6px; }
 .tab.active { color: var(--text); font-weight: 600; }
-.tabs .spacer { flex: 1; }
-.scroll { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px; }
+/* the signs before the names of the panes */
+#descTab, #codeTab, #resultPane .tab, .sign { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#descTab[hidden] { display: none; }
+#descTab::before, #codeTab::before, #resultPane .tab::before, .sign::before { content: ""; flex: none; height: 14px; background: #02b128; -webkit-mask: var(--sign) center / contain no-repeat; mask: var(--sign) center / contain no-repeat; }
+#descTab::before, #rulesTab::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='.75' y='.75' width='10.5' height='14.5' rx='1.8'/%3E%3Cpath d='M3.5 5h5M3.5 8h5M3.5 11h2.5'/%3E%3C/svg%3E"); width: 10.5px; background: #007bff; }
+#practiceTab::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='1' width='6' height='4' rx='1'/%3E%3Crect x='1' y='11' width='5' height='4' rx='1'/%3E%3Crect x='10' y='11' width='5' height='4' rx='1'/%3E%3Cpath d='M8 5v3M3.5 11V8h9v3'/%3E%3C/svg%3E"); width: 14px; background: #007bff; }
+#wheelTab::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='7'/%3E%3Cpath d='M8 1v14M1.9 4.5l12.2 7M1.9 11.5l12.2-7'/%3E%3C/svg%3E"); width: 14px; }
+#codeTab::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.2 3.8L1 8l4.2 4.2M14.8 3.8L19 8l-4.2 4.2M11.9 1.2L8.1 14.8'/%3E%3C/svg%3E"); width: 17.5px; }
+#resultPane .tab[data-tab="cases"]::before, #categoryTitle::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='.75' y='1.75' width='12.5' height='12.5' rx='1.8'/%3E%3Cpath d='M4 8.2l2.1 2.1L10 6'/%3E%3C/svg%3E"); width: 12.25px; }
+#resultPane .tab[data-tab="result"]::before { --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 2.5L6.5 8 1 13.5M8 14h9'/%3E%3C/svg%3E"); width: 15.75px; }
+#descTab:not(.active)::before, #resultPane .tab:not(.active)::before { opacity: .4; }
+.spacer { flex: 1; }
 #desc.locked { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #desc[hidden], #cheatSheet[hidden], #cheatBtn[hidden] { display: none; }
 #cheatSheet h3 { margin: 18px 0 6px; }
@@ -131,12 +139,30 @@ ul { padding-left: 20px; margin: 0; }
 li { margin-bottom: 4px; }
 /* editor */
 #editorHost { flex: 1; min-height: 0; }
-.CodeMirror { height: 100%; font: var(--text-m)/1.5 monospace; background: var(--panel); }
+.CodeMirror { height: 100%; font: var(--code); font-variant-ligatures: none; }
+/* the editor's colors, line numbers and spacing. What each style name stands for is in python-mode.js. */
+.cm-s-code.CodeMirror { background: var(--panel); color: #d4d4d4; }
+.cm-s-code .cm-keyword { color: #c586c0; }  .cm-s-code .cm-atom { color: #569cd6; }
+.cm-s-code .cm-def { color: #dcdcaa; }      .cm-s-code .cm-type { color: #4ec9b0; }
+.cm-s-code .cm-variable-2 { color: #9cdcfe; } .cm-s-code .cm-number { color: #b5cea8; }
+.cm-s-code .cm-string { color: #ce9178; }   .cm-s-code .cm-string-2 { color: #d7ba7d; }
+.cm-s-code .cm-regexp { color: #d16969; }   .cm-s-code .cm-comment { color: #6a9955; }
+.cm-s-code .cm-error { color: #f44747; }
+.cm-s-code .bracket-match { background: rgba(0, 100, 0, .1); box-shadow: inset 0 0 0 1px #888; }
+.cm-s-code .CodeMirror-gutters { background: var(--panel); border: 0; }
+.cm-s-code .CodeMirror-linenumber { min-width: 14px; padding: 0 17px; color: #858585; }
+.cm-s-code .current-line .CodeMirror-linenumber { color: #c6c6c6; }
+.cm-s-code .CodeMirror-lines { padding: 8px 0 80px; }
+.cm-s-code pre.CodeMirror-line, .cm-s-code pre.CodeMirror-line-like { padding: 0; }
+.cm-s-code .CodeMirror-cursor { border-left: 2px solid #aeafad; }
+.cm-s-code .CodeMirror-selected { background: #3a3d41; }
+.cm-s-code.CodeMirror-focused .CodeMirror-selected { background: #264f78; }
+.cm-s-code .CodeMirror-line::selection, .cm-s-code .CodeMirror-line > span::selection, .cm-s-code .CodeMirror-line > span > span::selection { background: #264f78; }
 /* indent guides: one 1px line every 4 characters, as many as the line's indent levels.
    The ".CodeMirror pre" prefix is needed to beat CodeMirror's own "background: transparent" on lines. */
 .CodeMirror pre.CodeMirror-line[class*="ig-"] {
-  background-image: repeating-linear-gradient(to right, var(--control) 0 1px, transparent 1px 4ch);
-  background-repeat: no-repeat; background-origin: content-box; background-position: 0 0;
+  background-image: repeating-linear-gradient(to right, #404040 0 1px, transparent 1px 4ch);
+  background-repeat: no-repeat; background-origin: padding-box; background-position: 0 0;
 }
 .CodeMirror pre.CodeMirror-line.ig-1 { background-size: 4ch 100%; }   .CodeMirror pre.CodeMirror-line.ig-2 { background-size: 8ch 100%; }
 .CodeMirror pre.CodeMirror-line.ig-3 { background-size: 12ch 100%; }  .CodeMirror pre.CodeMirror-line.ig-4 { background-size: 16ch 100%; }
@@ -144,7 +170,7 @@ li { margin-bottom: 4px; }
 .CodeMirror pre.CodeMirror-line.ig-7 { background-size: 28ch 100%; }  .CodeMirror pre.CodeMirror-line.ig-8 { background-size: 32ch 100%; }
 .CodeMirror pre.CodeMirror-line.ig-9 { background-size: 36ch 100%; }  .CodeMirror pre.CodeMirror-line.ig-10 { background-size: 40ch 100%; }
 .CodeMirror pre.CodeMirror-line.ig-11 { background-size: 44ch 100%; } .CodeMirror pre.CodeMirror-line.ig-12 { background-size: 48ch 100%; }
-textarea#fallback { width: 100%; height: 100%; background: var(--panel); color: var(--text); border: 0; padding: 12px; font: var(--text-m)/1.5 monospace; resize: none; outline: none; }
+textarea#fallback { width: 100%; height: 100%; background: var(--panel); color: var(--text); border: 0; padding: 12px; font: var(--code); resize: none; outline: none; }
 /* Every action in a bar is a filled box of one height, the main one green; tabs, the timer and notes have no box. */
 .btn { display: inline-flex; align-items: center; justify-content: center; flex: none; height: 28px; padding: 0 12px;
   border: 0; border-radius: 6px; font: inherit; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; color: var(--text); background: var(--control); }
@@ -239,7 +265,8 @@ html:-webkit-full-screen main { padding-bottom: 8px; }
   #editorBar .spacer ~ .btn:not(#resetBtn) { order: 2; }
   #editorBar #runBtn, #editorBar #submitBtn, #editorBar #finishBtn { flex: 1 0 auto; }
   #solutionSelect { flex: 1 1 104px; }
-  .CodeMirror, textarea#fallback, .field, .filter .btn, #editorBar .btn { font-size: var(--text-l); }
+  .CodeMirror, textarea#fallback { font-size: var(--text-l); line-height: 1.4; }
+  .field, .filter .btn, #editorBar .btn { font-size: var(--text-l); }
 
   .box-head { height: auto; min-height: 44px; padding: 4px 8px; }
   .btn, .box-head .field { height: 36px; }   /* easier to tap */

@@ -1,6 +1,8 @@
 /* The code editor: CodeMirror, or a plain text area when it did not load. */
 import { state } from "../core/state.js";
 import { $, store } from "../core/utils.js";
+import { definePython } from "./python-mode.js";
+import { setUpTyping, typingKeys } from "./typing.js";
 
 let editor = null;       // CodeMirror instance (or null → textarea fallback)
 export function initEditor(onRun) {
@@ -11,12 +13,12 @@ export function initEditor(onRun) {
   if (editor) { editor.setValue(start); editor.clearHistory(); return; }
   if ($("fallback")) { $("fallback").value = start; return; }
   if (window.CodeMirror) {
+    definePython(CodeMirror);
     editor = CodeMirror(host, {
-      value: start, mode: "python", theme: "material-darker", lineNumbers: true,
-      indentUnit: 4, matchBrackets: true,
+      value: start, mode: "python", theme: "code", lineNumbers: true,
+      indentUnit: 4, lineWrapping: true,
       extraKeys: {
-        Tab: (cm) => cm.somethingSelected() ? cm.indentSelection("add") : cm.replaceSelection("    ", "end"),
-        "Shift-Tab": (cm) => cm.indentSelection("subtract"),
+        ...typingKeys(),
         "Ctrl-Enter": onRun,
         "Cmd-Enter": onRun,
       },
@@ -24,6 +26,7 @@ export function initEditor(onRun) {
     editor.on("change", () => saveCode(editor.getValue()));
     editor.on("changes", updateIndentGuides);
     updateIndentGuides(editor);
+    setUpTyping(editor);
   } else {
     host.innerHTML = '<textarea id="fallback" spellcheck="false"></textarea>';
     const ta = $("fallback"); ta.value = start;
