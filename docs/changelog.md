@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versions](../READ
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 2.7.1 | docs: complete the overview, file list and challenge sample |
+| (this commit) | 2.7.2 | chore: make the version hook executable |
+| `ed303be` | 2.7.1 | docs: complete the overview, file list and challenge sample |
 | `22371fa` | **2.7.0** | feat: show a version for every commit |
 | `afba208` | **2.6.0** | feat: label the cheat sheet and marker buttons with words |
 | `9190a0e` | **2.5.0** | feat: open the first page at the site's own address |
