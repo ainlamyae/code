@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versions](develop
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | 2.9.1 | docs: describe the essential and extra lists |
+| (this commit) | **2.10.0** | feat: play the tutorial video on the practice problem page |
+| `0a6cbf3` | 2.9.1 | docs: describe the essential and extra lists |
 | `cc1cb1d` | **2.9.0** | feat: show essential and extra problems side by side |
 | `c8bc875` | **2.8.0** | feat: add 518 extra problems |
 | `58ac548` | 2.7.3 | docs: split the README into guide, reference and development pages |

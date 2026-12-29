@@ -271,6 +271,41 @@ const GROUPS = {
     t.check("the editor allows paste in practice", await t.eval(`cm.getWrapperElement().dispatchEvent(new Event("contextmenu", { bubbles: false, cancelable: true }))`));
   },
 
+  async tutorial(t) {
+    const video = (id) => t.eval(`$("#tutorial iframe")?.src.startsWith("https://www.youtube-nocookie.com/embed/${id}?")`);
+    await t.problem(242, "Valid Anagram");
+    t.check("the problem's video is in the page", await video("9UtInBqnCgA") && await t.eval(`$("#tutorialTab").textContent`) === "Tutorial");
+    t.check("it is under the description and left of the test cases", await t.eval(`(() => { const [d, v, r] = ["#problemPane", "#tutorialPane", "#resultPane"].map((s) => $(s).getBoundingClientRect());
+      return v.top - d.bottom === 8 && v.left === d.left && v.width === d.width && r.left - v.right === 8 && Math.abs(v.height / r.height - 0.63) < 0.02 && Math.abs(v.bottom - r.bottom) < 1; })()`));
+    await sleep(3000);
+    await t.shot("tutorial");
+    const height = await t.eval(`$("#problemPane").offsetHeight`);
+    const [x, y] = await t.eval(`((r) => [r.x + 200, r.y + r.height / 2])($("#gt").getBoundingClientRect())`);
+    await t.mouse(x, y, [x, y + 30], [x, y + 60]);
+    t.check("dragging down over the video resizes it", Math.abs(await t.eval(`$("#problemPane").offsetHeight`) - height - 60) < 12);
+    t.check("the player fills its box at its own size", await t.eval(`(() => { const f = $("#tutorial iframe"), a = f.getBoundingClientRect(), b = $("#tutorial").getBoundingClientRect();
+      return f.offsetWidth === Math.round(a.width) && Math.abs(a.width - b.width) < 2 && Math.abs(a.height - b.height) < 2; })()`));
+    for (const [gap, pane, name, upper] of [["#gt", "#tutorialPane", "Tutorial", "#problemPane"], ["#gh", "#resultPane", "Testcase", "#editorPane"]]) {
+      const at = () => t.eval(`((r) => [r.x + 200, r.y + r.height / 2])($("${gap}").getBoundingClientRect())`);
+      let [px, py] = await at();
+      await t.mouse(px, py, [px, py + 50], [px, 760]);
+      t.check(name + " closes down to its bar", await t.eval(`$("${pane}").offsetHeight`) === 40);
+      if (name === "Testcase") await t.shot("closed");
+      [px, py] = await at();
+      await t.mouse(px, py, [px, py - 100], [px, py - 200]);
+      t.check(name + " opens again", Math.abs(await t.eval(`$("${pane}").offsetHeight`) - 240) < 12);
+      [px, py] = await at();
+      await t.mouse(px, py, [px, py - 100], [px, 12]);
+      t.check("the pane above " + name + " closes to its bar too", await t.eval(`$("${upper}").offsetHeight`) === 40);
+    }
+    await t.click("#problemBack");
+    await t.until(`shown("#problemsCard")`);
+    await t.eval(`($('#problemList a[href*="problem=217"]').click(), true)`);
+    await t.until(`$("#desc h1")?.textContent === "Contains Duplicate"`);
+    t.check("another problem has its own video", await video("3OamzN90kPg"));
+    t.check("every problem has a video", await t.eval(`(await (await fetch("data/manifest.json")).json()).problems.every((p) => /^[\\w-]{11}$/.test(p.youtube))`));
+  },
+
   async typing(t) {   // the editor's colors, font and typing (editor.json)
     const { colors, typing } = JSON.parse(readFileSync(join(ROOT, "tests/editor.json"), "utf8"));
     const HEX = { k: "c586c0", a: "569cd6", f: "dcdcaa", t: "4ec9b0", v: "9cdcfe", n: "b5cea8", s: "ce9178", e: "d7ba7d", r: "d16969", c: "6a9955", "!": "f44747", ".": "d4d4d4" };
@@ -577,10 +612,13 @@ const GROUPS = {
     await t.open("?page=code-rules"); await t.until(`shown("#rules")`); await fits("the rules", "rules");
     t.check("the rules' button is clear of the window's edge", await t.eval(`$("#rulesCard").getBoundingClientRect().right - $("#confirmBtn").getBoundingClientRect().right >= 8`));
 
-    const p = challenge("sum-of-all-subset-xor-totals"), only = (id) => t.eval(`["left", "editorHost", "resultPane"].filter((i) => shown("#" + i)).join() === ${JSON.stringify(id)}`);
+    const p = challenge("sum-of-all-subset-xor-totals"), only = (id) => t.eval(`["problemPane", "tutorialPane", "editorHost", "resultPane"].filter((i) => shown("#" + i)).join() === ${JSON.stringify(id)}`);
     await t.problem(1863, p.title); await fits("the problem", "problem");
     const reachable = () => t.eval(`["runBtn", "submitBtn", "aiBtn", "solutionSelect", "resetBtn"].every((id) => { const r = $("#" + id).getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === $("#" + id); })`);
-    t.check("it opens on the problem, with every button in reach", await only("left") && await reachable());
+    t.check("it opens on the problem, with every button in reach", await only("problemPane") && await reachable());
+    await t.click(`#phoneTabs [data-pane="tutorial"]`);
+    t.check("Tutorial shows the video, with every button in reach", await only("tutorialPane") && await reachable() && await t.eval(`$("#tutorial iframe").getBoundingClientRect().width > 300`));
+    await t.shot("phone-tutorial");
     await t.click(`#phoneTabs [data-pane="code"]`);
     t.check("Code shows the editor, with every button in reach", await only("editorHost") && await reachable() && await t.eval(`$(".CodeMirror-line").getBoundingClientRect().height > 0`));
     await t.shot("phone-code");
@@ -596,7 +634,7 @@ const GROUPS = {
     await t.shot("phone-result");
     await t.cdp("Emulation.setTouchEmulationEnabled", { enabled: false });
     await t.cdp("Emulation.setDeviceMetricsOverride", { width: 901, height: 700, deviceScaleFactor: 1, mobile: false });
-    t.check("just wide enough for three panes, every button is in reach", await reachable() && await t.eval(`shown("#left") && shown("#editorHost") && shown("#resultPane") && !shown("#phoneTabs")`));
+    t.check("just wide enough for every pane, every button is in reach", await reachable() && await t.eval(`shown("#left") && shown("#editorHost") && shown("#resultPane") && !shown("#phoneTabs")`));
     await t.phone(844, 390);
     t.check("held sideways it still shows one pane", await only("resultPane") && await reachable());
     await t.phone(360, 640);
@@ -746,7 +784,7 @@ const GROUPS = {
     await t.click("#confirmBtn");
     await t.until(`!$("#gate") && $("#desc h1")?.textContent === "Task Scheduler" && !!cm`);
     t.check("a named challenge opens after the rules, with no wheel", await t.page() === "code-assessment");
-    t.check("it shows no links, solutions, hints, Ask AI or cheat sheet", await t.eval(`!$(".hints") && !shown("#cheatBtn") && !$$("#problemLinks a").length && !shown("#solutionSelect") && !shown("#aiBtn")`));
+    t.check("it shows no links, tutorial, solutions, hints, Ask AI or cheat sheet", await t.eval(`!shown("#tutorialPane") && !$("#tutorial iframe") && $("#problemPane").offsetHeight === $("#left").offsetHeight && !$(".hints") && !shown("#cheatBtn") && !$$("#problemLinks a").length && !shown("#solutionSelect") && !shown("#aiBtn")`));
     t.check("it starts with the starter code", await t.code() === challenge("task-scheduler").starterCode);
     t.check("paste is blocked", await t.eval(`!cm.getWrapperElement().dispatchEvent(new Event("paste", { bubbles: true, cancelable: true }))`));
     t.check("its timer runs", await t.eval(`!!localStorage.getItem("start:task-scheduler")`));

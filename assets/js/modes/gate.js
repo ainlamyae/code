@@ -1,5 +1,6 @@
 /* The gate: the layer with every page before the coding page, one shown at a time. */
 import { Board } from "../coding/board.js";
+import { pauseTutorial } from "../coding/tutorial.js";
 import { backTo, href, plainClick, replaceAddress } from "../core/router.js";
 import { $ } from "../core/utils.js";
 import { placeAccount } from "../google/account.js";
@@ -45,6 +46,7 @@ let shownPage = null;
 // Shows one screen of the gate, with its address, title and ‹ Back, and moves the focus to its title.
 export function showGate(page, params, titleArg) {
   Board.close();
+  pauseTutorial();
   replaceAddress(href(page, params));
   const box = $(PAGES[page].box);
   $("gate").hidden = false;

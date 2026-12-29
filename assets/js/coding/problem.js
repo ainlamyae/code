@@ -10,6 +10,7 @@ import { showPane } from "./panes.js";
 import { clearResults, showTab } from "./results.js";
 import { run } from "./runner.js";
 import { renderSolutions } from "./solutions.js";
+import { renderTutorial } from "./tutorial.js";
 
 export async function loadProblem(name) {
   if (!/^[A-Za-z0-9_-]+$/.test(name || "")) throw new Error("invalid challenge name");
@@ -39,6 +40,7 @@ export function renderMenus() {
   renderSolutions();
   renderAskAi();
   renderCheatSheet();
+  renderTutorial();
 }
 // A practice problem with no challenge file: its name and links, an editor, and no tests.
 export function loadStub(p) {

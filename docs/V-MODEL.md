@@ -3,7 +3,7 @@
 | Item | Value |
 | --- | --- |
 | Document ID | CIS-VM-001 |
-| Version | 2.3 |
+| Version | 2.7 |
 | Date | 2026-12-28 |
 | Status | Draft for review |
 | Product | Code |
@@ -192,6 +192,7 @@ Priority: M = must, S = should.
 | FR-39 | Every page but an assessment's coding page shall link to a privacy page, `?page=privacy`, that says what is saved in the user's Google Sheet, what stays in the browser and which other sites are used; ‹ Back shall return to the page it was opened from. | SN-10 | S |
 | FR-40 | The © at the bottom of every page but an assessment's coding page shall open a license page, `?page=license`, that shows the `LICENSE` file; ‹ Back shall return to the page it was opened from. | SN-09 | S |
 | FR-41 | Every page shall show the version at its bottom, except in full screen; every commit shall have a version, listed in `docs/changelog.md`. | SN-09 | S |
+| FR-42 | The practice coding page shall play the problem's video in a resizable Tutorial pane under the description, and stop it when the page is left. An assessment shall not show it. | SN-10 | S |
 
 ### 3.4 Non-functional requirements
 
@@ -557,7 +558,7 @@ A timer start is ignored when older than 12 hours or in the future. All storage 
 | Fullscreen API | browser | Standard and `webkit`-prefixed forms |
 | Web Storage API | browser | `localStorage`, `sessionStorage` |
 | History API | browser | `pushState`, `replaceState`, `back`, `popstate` |
-| YouTube, NeetCode, LeetCode | outbound links | Practice buttons only; opened in a new tab with `rel="noopener"`; URLs from the manifest |
+| YouTube, NeetCode, LeetCode | outbound links | Practice only; opened in a new tab with `rel="noopener"`; URLs from the manifest. The Tutorial pane also embeds the video from `youtube-nocookie.com` |
 
 ### 4.8 Security design
 
@@ -618,6 +619,7 @@ The scripts are standard ES modules in four folders: `core/` (used by every page
 | M-14 Search and lists | `assets/js/modes/search.js`, `assets/js/modes/problem-list.js` | 48, 41 | Search by name or number; problem tables; Type, Difficulty and List menus |
 | M-15 Report | `assets/js/modes/report.js` | 101 | Finish, the log of submissions, the report page and its file |
 | M-16 Google | `assets/js/google/*.js`, `assets/js/modes/progress.js`, `assets/css/google.css`, `sw.js` | 9 modules, 1 page part | Sign-in, menu, Sheets and Drive requests, solves, log form, Works offline; progress meters and heatmap |
+| M-17 Tutorial | `assets/js/coding/tutorial.js` | 51 | The problem's video in YouTube's player, in practice only |
 
 #### Module dependencies
 
@@ -890,6 +892,7 @@ Level: interaction between modules and with external services. Pairs with module
 | IT-50 | Privacy page | Link, look and Back | Open it from the roadmap and from a problem; ‹ Back; open its address on a phone | The page in the style of the others; Back returns to where it was opened | FR-39 | Verified (automated) |
 | IT-51 | License page | Link, text and Back | Click the © on the roadmap; compare with `LICENSE`; ‹ Back; open its address on a phone | Every word of the file is shown; Back returns to the roadmap | FR-40 | Verified (automated) |
 | IT-52 | Version | Footer | Open the site | The version in `assets/js/core/version.js` is beside the name | FR-41 | Verified (automated) |
+| IT-53 | Tutorial | Place, video, size | Open a practice problem; drag the gap above the video; open another problem; open an assessment; a phone | The problem's own video, under the description and left of the test cases; none in the assessment; a tab of its own on a phone | FR-42 | Verified (automated); that YouTube plays it is checked by hand |
 
 Exit criterion: all integration tests pass; every message type in section 4.7.1 has been exercised.
 
@@ -1073,6 +1076,7 @@ The following checks have been performed by static analysis of the files, by scr
 | FR-39 | DD-11 | M-03 `showGate` | n/a | IT-50 | n/a | n/a |
 | FR-40 | DD-11 | M-03 `showGate` | n/a | IT-51 | n/a | n/a |
 | FR-41 | n/a | M-11 `tools/version.cjs` | n/a | IT-52 | n/a | n/a |
+| FR-42 | n/a | M-17 `renderTutorial`, `pauseTutorial` | n/a | IT-53 | n/a | n/a |
 | NFR-01 | DD-01, 4.9 | all | n/a | n/a | ST-30 | AT-08 |
 | NFR-02 | 4.10 | M-02, M-03 | n/a | n/a | ST-23 | AT-02 |
 | NFR-03 | 4.10 | M-05 | n/a | IT-01 | ST-20, ST-22 | AT-02 |
@@ -1185,6 +1189,7 @@ Defect severity: **High** (a requirement cannot be met or data is wrongly judged
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 2.7 | 2026-12-28 | Tutorial pane: the problem's video on the practice coding page (FR-42, M-17, IT-53) |
 | 2.6 | 2026-12-28 | Extra problems: a second list beside the Essential one, with a List column and menu (FR-21, FR-30, IT-42) |
 | 2.5 | 2026-12-28 | License page (FR-40, IT-51); a version for every commit, shown at the bottom (FR-41, IT-52); the product is named Code |
 | 2.4 | 2026-12-28 | Privacy page (FR-39, IT-50) |

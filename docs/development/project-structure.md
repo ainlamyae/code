@@ -40,6 +40,7 @@
 │   │   │   ├── solutions.js    solutions menu, Reset
 │   │   │   ├── ask-ai.js       Ask AI menu
 │   │   │   ├── cheat-sheet.js  Python cheat sheet
+│   │   │   ├── tutorial.js     the problem's video
 │   │   │   ├── board.js        marker board
 │   │   │   ├── timer.js        timer
 │   │   │   └── panes.js        resizable panes, and one at a time on a phone

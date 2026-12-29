@@ -6,7 +6,7 @@ import { $ } from "../core/utils.js";
 import { closeCheatSheet } from "./cheat-sheet.js";
 
 const canvas = $("board"), tools = $("boardTools"), button = $("boardBtn"), desc = $("desc");
-const under = [$("phoneTabs"), desc, $("gv"), $("right")];   // what the board covers: all but the bar with its tools
+const under = [$("phoneTabs"), desc, $("gt"), $("tutorialPane"), $("gv"), $("right")];   // what the board covers: all but the bar with its tools
 const ctx = canvas.getContext("2d");
 const sheets = new Map();   // problem name → { marks, past }; past holds the earlier lists of marks
 let sheet = { marks: [], past: [] };

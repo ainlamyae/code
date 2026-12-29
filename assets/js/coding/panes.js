@@ -14,13 +14,14 @@ drag($("gv"), (e) => {
   const r = $("main").getBoundingClientRect();
   $("left").style.width = Math.max(240, Math.min(r.width - 340, e.clientX - r.left - 8)) + "px";
 });
-drag($("gh"), (e) => {
-  const r = $("right").getBoundingClientRect();
-  $("editorPane").style.height = Math.max(120, Math.min(r.height - 120, e.clientY - r.top)) + "px";
+for (const [handle, column, upper] of [["gh", "right", "editorPane"], ["gt", "left", "problemPane"]]) drag($(handle), (e) => {
+  // either pane can be closed to its bar, which it snaps to
+  const r = $(column).getBoundingClientRect(), most = r.height - 48, y = e.clientY - r.top;
+  $(upper).style.height = (y > most - 40 ? most : y < 80 ? 40 : y) + "px";
 });
 
-// A phone shows one pane, "problem", "code" or "result", which the tabs at its top choose; a wide
-// screen shows all three and ignores this (see "phone" in styles.css).
+// A phone shows one pane, "problem", "tutorial", "code" or "result", which the tabs at its top choose; a wide
+// screen shows them all and ignores this (see "phone" in styles.css).
 export function showPane(name) {
   $("main").dataset.pane = name;
   document.querySelectorAll("#phoneTabs .tab").forEach((b) => {
