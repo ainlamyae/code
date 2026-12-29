@@ -13,9 +13,9 @@ It can be stopped and run again at any time: files already there are skipped. It
 and Node.js or Deno, which yt-dlp uses to read YouTube's pages.
 
 serve changes no file of the site. It replaces the CDN addresses with the local copies while
-sending index.html and the Python worker, and points the video buttons at the local videos. The
+sending index.html and the Python worker, and points the Tutorial box and the video buttons at the local videos. The
 NeetCode and LeetCode buttons and the Ask AI menu are left out, as they need Internet. A video that is not
-downloaded yet opens on YouTube instead.
+downloaded yet plays from YouTube instead.
 """
 import argparse
 import concurrent.futures
@@ -203,6 +203,7 @@ def offline_manifest():
     data = json.loads(read(ROOT / "data" / "manifest.json"))
     data["links"] = [{**link, "url": "/offline/videos/{slug}.mp4"}
                      for link in data["links"] if link["key"] == "youtube"]
+    data["videos"] = "/offline/videos/{slug}.mp4"   # what the Tutorial box plays
     data["ai"] = []   # the Ask AI sites need Internet
     return json.dumps(data, ensure_ascii=False)
 
@@ -316,7 +317,7 @@ def serve(args):
         sys.exit("The editor and Python are not downloaded yet. With Internet, run:\n"
                  "    python -I tools/offline.py download")
     if videos:
-        print(f"{len(videos)} videos are not downloaded; their buttons open YouTube.")
+        print(f"{len(videos)} videos are not downloaded; they play from YouTube, with Internet.")
     handler = functools.partial(Handler, directory=str(ROOT))
     try:   # this computer only, not the network
         server = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), handler)

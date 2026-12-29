@@ -35,5 +35,6 @@ python -I tools/offline.py serve
 | `--cookies-from-browser <browser>` | Uses that browser's YouTube sign-in, for when YouTube asks to confirm you are not a bot |
 
 - **Video names:** each video is named like its challenge file: `offline/videos/two-sum.mp4` for `data/challenges/two-sum.json`.
-- **Differences offline:** 🎥 plays the local video, or opens YouTube if it is not downloaded yet. The NeetCode and LeetCode buttons and the Ask AI menu are left out because they need Internet. Code saved at another address, such as the live site or port 8000, does not appear here. If port 8765 is taken, use `serve --port <number>`.
+- **Tutorial box:** it plays the downloaded video, with no ads, at 1.25× speed. A video that is not downloaded yet plays from YouTube, or the box says that it needs Internet.
+- **Differences offline:** 🎥 opens the local video, or YouTube if it is not downloaded yet. The NeetCode and LeetCode buttons and the Ask AI menu are left out because they need Internet. Code saved at another address, such as the live site or port 8000, does not appear here. If port 8765 is taken, use `serve --port <number>`.
 - **Keep `offline/` out of the repository:** git ignores it.

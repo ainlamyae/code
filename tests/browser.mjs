@@ -306,6 +306,31 @@ const GROUPS = {
     t.check("every problem has a video", await t.eval(`(await (await fetch("data/manifest.json")).json()).problems.every((p) => /^[\\w-]{11}$/.test(p.youtube))`));
   },
 
+  async tutorialOffline(t) {   // the manifest as tools/offline.py sends it, with no video downloaded
+    await t.cdp("Page.addScriptToEvaluateOnNewDocument", { source: `{
+      const real = fetch;
+      window.fetch = async (url, ...rest) => {
+        const res = await real(url, ...rest);
+        return String(url).startsWith("data/manifest.json") ? Response.json({ ...await res.json(), videos: "/offline/none/{slug}.mp4" }) : res;
+      };
+      window.tried = [];
+      addEventListener("error", (e) => { if (e.target.tagName === "VIDEO") tried.push(new URL(e.target.src).pathname + " x" + e.target.defaultPlaybackRate); }, true);
+    }` });
+    await t.problem(242, "Valid Anagram");
+    await t.until(`!!$("#tutorial iframe")`);
+    t.check("the downloaded video is tried first, then YouTube", await t.eval("tried.join()") === "/offline/none/valid-anagram.mp4 x1.25");
+    const network = (offline) => t.cdp("Network.emulateNetworkConditions", { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await t.click("#problemBack");
+    await t.until(`!!$('#problemList a[href*="problem=217"]')`);
+    await t.eval(`(fetch("data/challenges/contains-duplicate.json").then((r) => r.text()).then((text) => { const f = fetch; window.fetch = (url, ...rest) => String(url).includes("contains-duplicate") ? Promise.resolve(new Response(text)) : f(url, ...rest); }))`);
+    await network(true);
+    await t.eval(`($('#problemList a[href*="problem=217"]').click(), true)`);
+    await t.until(`$("#tutorial .hint")?.textContent === "This video needs Internet."`);
+    await network(false);
+    await t.until(`$("#tutorial iframe")?.src.includes("3OamzN90kPg")`);
+    t.check("with no Internet the box says so, and plays once it is back", true);
+  },
+
   async typing(t) {   // the editor's colors, font and typing (editor.json)
     const { colors, typing } = JSON.parse(readFileSync(join(ROOT, "tests/editor.json"), "utf8"));
     const HEX = { k: "c586c0", a: "569cd6", f: "dcdcaa", t: "4ec9b0", v: "9cdcfe", n: "b5cea8", s: "ce9178", e: "d7ba7d", r: "d16969", c: "6a9955", "!": "f44747", ".": "d4d4d4" };

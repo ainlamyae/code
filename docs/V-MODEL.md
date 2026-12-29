@@ -3,7 +3,7 @@
 | Item | Value |
 | --- | --- |
 | Document ID | CIS-VM-001 |
-| Version | 2.7 |
+| Version | 2.8 |
 | Date | 2026-12-28 |
 | Status | Draft for review |
 | Product | Code |
@@ -192,7 +192,7 @@ Priority: M = must, S = should.
 | FR-39 | Every page but an assessment's coding page shall link to a privacy page, `?page=privacy`, that says what is saved in the user's Google Sheet, what stays in the browser and which other sites are used; ‹ Back shall return to the page it was opened from. | SN-10 | S |
 | FR-40 | The © at the bottom of every page but an assessment's coding page shall open a license page, `?page=license`, that shows the `LICENSE` file; ‹ Back shall return to the page it was opened from. | SN-09 | S |
 | FR-41 | Every page shall show the version at its bottom, except in full screen; every commit shall have a version, listed in `docs/changelog.md`. | SN-09 | S |
-| FR-42 | The practice coding page shall play the problem's video in a resizable Tutorial pane under the description, and stop it when the page is left. An assessment shall not show it. | SN-10 | S |
+| FR-42 | The practice coding page shall play the problem's video in a resizable Tutorial pane under the description, and stop it when the page is left. Served offline, it shall play the downloaded video. An assessment shall not show it. | SN-10 | S |
 
 ### 3.4 Non-functional requirements
 
@@ -619,7 +619,7 @@ The scripts are standard ES modules in four folders: `core/` (used by every page
 | M-14 Search and lists | `assets/js/modes/search.js`, `assets/js/modes/problem-list.js` | 48, 41 | Search by name or number; problem tables; Type, Difficulty and List menus |
 | M-15 Report | `assets/js/modes/report.js` | 101 | Finish, the log of submissions, the report page and its file |
 | M-16 Google | `assets/js/google/*.js`, `assets/js/modes/progress.js`, `assets/css/google.css`, `sw.js` | 9 modules, 1 page part | Sign-in, menu, Sheets and Drive requests, solves, log form, Works offline; progress meters and heatmap |
-| M-17 Tutorial | `assets/js/coding/tutorial.js` | 51 | The problem's video in YouTube's player, in practice only |
+| M-17 Tutorial | `assets/js/coding/tutorial.js` | 71 | The problem's video in YouTube's player, in practice only |
 
 #### Module dependencies
 
@@ -723,7 +723,7 @@ flowchart LR
 - **Roadmap.** `loadPractice()` fetches the manifest and the categories into `PRACTICE`. `problemsIn`, `categoryBySlug`, `categoryOf` and `problemBySlug` are lookups. `drawRoadmap(svg, hrefOf)` sets the SVG's view box to fit every category, draws a Bézier curve from each category in `after` to the category, then for each category a link containing a rounded box (wider for names over 21 characters), its name and its problem count. Vertical positions are scaled by 0.55 to fit the screen.
 - **`tools/validate.py <file> <reference.py> [wrong.py …]`.** Checks the file's shape (section 4.6.1 and the rules above), then runs every case through the harness with the reference (each case within a fifth of the time limit), the starter code and each wrong solution. Prints `OK` or each problem found, and exits with an error status on failure.
 - **`tools/validate.py --data`.** Checks the manifest, categories and pool against each other and the challenge files (section 4.6.3), including that each problem's `id`, `title` and `difficulty` match its file, that every image exists and that every solution is complete and compiles; it does not run the solutions. It reads only and prints one `FAIL` line per problem found.
-- **`tools/offline.py`.** `download` fetches CodeMirror, Pyodide and the problems' videos into `offline/`, continuing where it stopped; `serve` serves the site from local copies, replacing the CDN addresses and video links as it sends the files; `status` lists what is missing.
+- **`tools/offline.py`.** `download` fetches CodeMirror, Pyodide and the problems' videos into `offline/`, continuing where it stopped; `serve` serves the site from local copies, replacing the CDN addresses and video links as it sends the files and naming the downloaded videos for the Tutorial pane (`videos` in the manifest); `status` lists what is missing.
 
 ### 5.8 Challenge bank
 
@@ -1189,6 +1189,7 @@ Defect severity: **High** (a requirement cannot be met or data is wrongly judged
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 2.8 | 2026-12-28 | Offline, the Tutorial pane plays the downloaded video (FR-42, IT-53) |
 | 2.7 | 2026-12-28 | Tutorial pane: the problem's video on the practice coding page (FR-42, M-17, IT-53) |
 | 2.6 | 2026-12-28 | Extra problems: a second list beside the Essential one, with a List column and menu (FR-21, FR-30, IT-42) |
 | 2.5 | 2026-12-28 | License page (FR-40, IT-51); a version for every commit, shown at the bottom (FR-41, IT-52); the product is named Code |

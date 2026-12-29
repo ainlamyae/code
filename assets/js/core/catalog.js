@@ -9,6 +9,7 @@
                      that takes the question as {prompt}, left out when the site has none
        problems:     [{ id, slug, title, category, list, difficulty, minutes, youtube }], in list order;
                      id is the LeetCode number, which names the problem in its page's address
+       videos:       only from tools/offline.py: the address of a problem's downloaded video, with {slug}
      data/categories.json  [{ name, slug, x, y, after }]: the roadmap's boxes, x and y their
                      place on the map, after the slugs of the categories they follow */
 import { esc, versioned } from "./utils.js";
