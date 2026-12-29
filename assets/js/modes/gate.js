@@ -7,10 +7,10 @@ import { placeAccount } from "../google/account.js";
 
 export const TITLE = "Code";
 const HOME_TITLE = document.title;
-// page -> its screen in the gate, its title, and the page its ‹ Back opens
+// page -> its screen in the gate, its title, the page its ‹ Back opens, and whether it has no account icon
 const PAGES = {
-  mode:     { box: "modeBox",     title: () => HOME_TITLE },
-  "code-rules":     { box: "rules",       title: () => "Code Assessment Rules – " + TITLE,     up: () => href("mode") },
+  mode:     { box: "modeBox",     title: () => HOME_TITLE, noAccount: true },
+  "code-rules":     { box: "rules",       title: () => "Code Assessment Rules – " + TITLE,     up: () => href("mode"), noAccount: true },
   "code-report":    { box: "reportBox",   title: () => "Assessment Report – " + TITLE,         up: () => href("mode") },
   license:  { box: "licenseBox",  title: () => "License – " + TITLE, up: () => (history.state && history.state.prev) || href("mode") },
   privacy:  { box: "privacyBox",  title: () => "Privacy – " + TITLE, up: () => (history.state && history.state.prev) || href("mode") },
@@ -37,9 +37,12 @@ function topRightBar(box) {
   const bars = [...box.querySelectorAll(".box-head")].map((bar) => [bar, bar.getBoundingClientRect()]).filter(([, r]) => r.height);
   return bars.sort(([, a], [, b]) => a.top - b.top || b.right - a.right)[0][0];
 }
+// The coding page's: on a phone the tabs at its top, as the editor's bar is at the bottom there.
+const codingBar = () => $(getComputedStyle($("phoneTabs")).display === "none" ? "editorBar" : "phoneTabs");
 addEventListener("resize", () => {
-  const box = $("gate") && !$("gate").hidden && Object.values(PAGES).map((p) => $(p.box)).find((b) => !b.hidden);
-  if (box) placeAccount(topRightBar(box));
+  if (!$("gate") || $("gate").hidden) return placeAccount(codingBar());
+  const page = Object.values(PAGES).find((p) => !$(p.box).hidden);
+  if (page) placeAccount(topRightBar($(page.box)), page.noAccount);
 });
 
 let shownPage = null;
@@ -51,7 +54,7 @@ export function showGate(page, params, titleArg) {
   const box = $(PAGES[page].box);
   $("gate").hidden = false;
   for (const k in PAGES) $(PAGES[k].box).hidden = k !== page;
-  placeAccount(topRightBar(box));
+  placeAccount(topRightBar(box), PAGES[page].noAccount);
   document.title = PAGES[page].title(titleArg);
   setCanonical(page === "code-practice" || page === "privacy" || page === "license");
   const back = box.querySelector(".back");
@@ -66,11 +69,11 @@ export function showGate(page, params, titleArg) {
 // The coding page takes over: in practice the gate is kept for ‹ Back, in an assessment it is removed.
 export function hideGate() {
   $("gate").hidden = true;
-  placeAccount($("editorBar"));
+  placeAccount(codingBar());
   shownPage = "code-problem";
 }
 export function hideGatePages() { for (const k in PAGES) $(PAGES[k].box).hidden = true; }
-export function removeGate() { $("privacyLink").hidden = true; for (const id of ["licenseLink", "homeLink"]) $(id).removeAttribute("href"); placeAccount($("editorBar")); $("gate").remove(); }
+export function removeGate() { $("privacyLink").hidden = true; for (const id of ["licenseLink", "homeLink"]) $(id).removeAttribute("href"); placeAccount(codingBar()); $("gate").remove(); }
 
 // Every page's ‹ Back: a link to the page before, so it can also open in a new tab.
 document.querySelectorAll(".gatebox .back").forEach((a) => a.addEventListener("click", (e) => {

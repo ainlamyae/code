@@ -1036,7 +1036,13 @@ const GROUPS = {
   async account(t) {
     // no file chosen yet
     await t.google(false);
-    await t.open("");
+    for (const [address, box] of [["", "#modeBox"], ["?page=code-rules", "#rules"]]) {
+      await t.open(address);
+      await t.until(`shown("${box}") && !$("#signin-btn").hidden`);   // it is ready, in a bar that hides it
+      await t.eval(`(dispatchEvent(new Event("resize")), true)`);
+      t.check(`${box} has no key`, await t.eval(`!shown("#header-actions")`));
+    }
+    await t.open("?page=code-practice");
     await t.until(`shown("#signin-btn")`);
     await t.click("#signin-btn");
     await t.until(`shown("#file-gate")`);
@@ -1057,7 +1063,10 @@ const GROUPS = {
     await t.shot("google-phone-list");
     await t.open("?page=code-problem&problem=1");
     await t.until(`shown("#account-menu-btn")`);
-    t.check("on a phone the coding page's bar has the picture", await t.eval(`((r) => r.width > 0 && r.right <= innerWidth)($("#account-menu-btn").getBoundingClientRect())`));
+    t.check("on a phone the picture is at the top right of the coding page", await t.eval(`((r) => r.width > 0 && r.top < 50 && r.right <= innerWidth && innerWidth - r.right < 30)($("#account-menu-btn").getBoundingClientRect())`));
+    await t.click("#account-menu-btn");
+    t.check("and its menu opens on the screen", await t.eval(`((r) => r.height > 100 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth)($("#account-menu-dropdown").getBoundingClientRect())`));
+    await t.click("#account-menu-btn");
     await t.shot("google-phone-problem");
     await t.eval("(window.beforeClear = true)");
     await t.click("#account-menu-btn");
@@ -1067,6 +1076,7 @@ const GROUPS = {
     // an assessment has no account icon
     await t.open("?page=code-rules&challenge=1");
     await t.until(`shown("#confirmBtn")`);
+    t.check("the rules have no account icon", await t.eval(`!shown("#header-actions")`));
     await t.click("#confirmBtn");
     await t.until(`!$("#gate") && !!$("#desc h1")`);
     const began = () => t.eval(`localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith("start:")))`), start = await began();

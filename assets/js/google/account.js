@@ -17,14 +17,14 @@ import { localTimestamp, showToast } from './ui.js';
 const mayLeave = () => !state.assessing && !!$('gate') && !$('gate').hidden;
 
 // The one icon, at the right end of the bar now on the page; an assessment has none, as
-// signing in opens another window.
-export function placeAccount(bar) {
+// signing in opens another window, nor has a page that asks for none.
+export function placeAccount(bar, none = false) {
   // Redrawn in place, as when the solves arrive, it stays as it is, its menu open.
   if ($('header-actions').parentElement !== bar) {
     closeMenu();
     bar.append($('header-actions'));
   }
-  $('header-actions').hidden = state.assessing;
+  $('header-actions').hidden = none || state.assessing;
 }
 
 function setUIState(uiState) {
