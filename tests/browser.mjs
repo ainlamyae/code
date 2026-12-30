@@ -365,6 +365,23 @@ const GROUPS = {
     t.check("the bracket at the cursor and its partner are marked", await t.eval(`$$(".bracket-match").map((e) => e.textContent).join("")`) === "()");
     await t.eval("(cm.setCursor(1, 0), true)");
     t.check("the current line's number is brighter", await t.eval(`$$(".current-line .CodeMirror-linenumber").map((e) => e.textContent).join()`) === "2");
+    // The word at the cursor, as measured on LeetCode: line:from-to of each mark.
+    await t.type(["num = 1.5", "nums = [num, Num, NUM]", "for num in nums: # num here", "    s = \"num\" + str(num)", "    num2 = num_a + num", "x = a.num + (num)", "y == x", "  "].join("\n"));
+    const NUM = "0:0-3 1:8-11 2:4-7 2:19-22 3:9-12 3:20-23 4:19-22 5:6-9 5:13-16";
+    const shown = `cm.getAllMarks().filter((m) => m.className === "word-match").map((m) => m.find()).map(({ from, to }) => from.line + ":" + from.ch + "-" + to.ch).join(" ")`;
+    const marked = (a, b = a) => t.eval(`(async () => { cm.focus(); cm.setSelection({ line: 7, ch: 1 }); cm.setSelection(...${JSON.stringify([a, b].map(([line, ch]) => ({ line, ch })))}); await new Promise((r) => setTimeout(r, 150)); return ${shown}; })()`);
+    const missed = [];
+    for (const [name, a, b, want] of [["cursor in it", [0, 1], , NUM], ["cursor at its end", [0, 3], , NUM], ["selected", [0, 0], [0, 3], NUM], ["part selected", [0, 0], [0, 2], NUM], ["in a string", [3, 10], , NUM],
+      ["longer word", [1, 0], [1, 3], "1:0-4 2:11-15"], ["other case", [1, 13], , "1:13-16"], ["with _", [4, 12], , "4:11-16"], ["one letter", [5, 0], , "5:0-1 6:5-6"], ["decimal", [0, 7], , "0:6-9"],
+      ["past the word", [0, 0], [0, 4], ""], ["an operator", [6, 3], , ""], ["spaces", [7, 0], , ""], ["two lines", [0, 0], [1, 3], ""]]) {
+      const got = await marked(a, b);
+      if (got !== want) missed.push(`${name}: ${got}`);
+    }
+    t.check("the word at the cursor is marked everywhere, as LeetCode does", !missed.length || console.log(missed));
+    await marked([0, 3]);
+    t.check("in LeetCode's color, as tall as the line", await t.eval(`((e) => getComputedStyle(e).backgroundColor === "rgba(87, 87, 87, 0.72)" && Math.abs(e.offsetHeight - 18) <= 1)($(".word-match"))`));
+    await t.shot("words");
+    t.check("an edit clears the marks until the cursor moves", await t.eval(`(async () => { const wait = () => new Promise((r) => setTimeout(r, 150)); cm.replaceSelection("b"); await wait(); const typed = ${shown}; cm.execCommand("goCharLeft"); await wait(); return typed === "" && ${shown} === "0:0-4"; })()`));
     await t.type("    " + "word ".repeat(80));
     t.check("a long line wraps at its indentation", await t.eval(`((p) => p.offsetHeight > 18 && p.style.paddingLeft === -parseFloat(p.style.textIndent) + "px")($("pre.CodeMirror-line")) && cm.getScrollInfo().width <= cm.getScrollInfo().clientWidth`));
     t.check("each pane's name has its sign", await t.eval(`["#descTab", "#codeTab", '[data-tab="cases"]', '[data-tab="result"]'].every((q) => ((s) => s.maskImage.startsWith("url(") && s.height === "14px" && parseFloat(s.width) > 10)(getComputedStyle($(q), "::before")))`));

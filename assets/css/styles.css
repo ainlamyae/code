@@ -185,6 +185,7 @@ li { margin-bottom: 4px; }
 .cm-s-code .cm-regexp { color: #d16969; }   .cm-s-code .cm-comment { color: #6a9955; }
 .cm-s-code .cm-error { color: #f44747; }
 .cm-s-code .bracket-match { background: rgba(0, 100, 0, .1); box-shadow: inset 0 0 0 1px #888; }
+.cm-s-code .word-match { background: rgba(87, 87, 87, .72); padding: calc((1lh - 1.17em) / 2) 0; }   /* as tall as the line */
 .cm-s-code .CodeMirror-gutters { background: var(--panel); border: 0; }
 .cm-s-code .CodeMirror-linenumber { min-width: 14px; padding: 0 17px; color: #858585; }
 .cm-s-code .current-line .CodeMirror-linenumber { color: #c6c6c6; }

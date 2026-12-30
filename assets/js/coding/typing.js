@@ -186,6 +186,46 @@ function showBrackets(cm) {
   }
 }
 
+/* ---------- every other place of the word at the cursor ---------- */
+// As LeetCode: the word the cursor touches, or that holds the whole selection, is marked wherever
+// it stands as a whole word in the same case, comments and strings too. An edit clears the marks
+// until the cursor next moves.
+const WORD = /-?\d*\.\d\w*|[^`~!@#$%^&*()\-=+[{\]}\\|;:'",.<>/?\s]+/g;
+const EDGE = /^$|[`~!@#$%^&*()\-=+[{\]}\\|;:'",.<>/?\s]/;
+const WORD_DELAY_MS = 70;
+const words = new WeakMap();             // { marks, timer, edited }
+function wordAtCursor(cm) {
+  const from = cm.getCursor("from"), to = cm.getCursor("to");
+  if (from.line !== to.line) return "";
+  const hit = [...cm.getLine(from.line).matchAll(WORD)].find((m) => m.index <= from.ch && m.index + m[0].length >= to.ch);
+  return hit ? hit[0] : "";
+}
+function clearWords(cm) {
+  const w = words.get(cm);
+  clearTimeout(w.timer);
+  if (w.marks.length) cm.operation(() => w.marks.splice(0).forEach((m) => m.clear()));
+}
+function markWords(cm) {
+  clearWords(cm);
+  const word = wordAtCursor(cm), { marks } = words.get(cm);
+  if (!word || !cm.hasFocus()) return;
+  cm.operation(() => cm.eachLine((handle) => {
+    const { text } = handle;
+    for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + word.length)) {
+      const end = at + word.length;
+      if (!(EDGE.test(text.charAt(at - 1)) || EDGE.test(word[0])) || !EDGE.test(text.charAt(end))) continue;
+      const line = cm.getLineNumber(handle);
+      marks.push(cm.markText(Pos(line, at), Pos(line, end), { className: "word-match" }));
+    }
+  }));
+}
+function showWords(cm) {
+  const w = words.get(cm);
+  if (w.edited || !wordAtCursor(cm)) return clearWords(cm);
+  clearTimeout(w.timer);
+  w.timer = setTimeout(() => markWords(cm), WORD_DELAY_MS);
+}
+
 /* ---------- the current line's number ---------- */
 const current = new WeakMap();
 function showLine(cm) {
@@ -203,7 +243,13 @@ function hangLine(cm, line, el) {
 }
 
 export function setUpTyping(cm) {
-  const follow = () => { forgetLeftPairs(cm); cm.operation(() => { showBrackets(cm); showLine(cm); }); };
+  words.set(cm, { marks: [], timer: 0, edited: false });
+  const follow = () => { forgetLeftPairs(cm); cm.operation(() => { showBrackets(cm); showLine(cm); }); showWords(cm); };
+  // "change" comes before the edit's own cursorActivity, "changes" after it
+  cm.on("change", () => { words.get(cm).edited = true; clearWords(cm); });
+  cm.on("changes", () => { words.get(cm).edited = false; });
+  cm.on("focus", () => showWords(cm));
+  cm.on("blur", () => clearWords(cm));
   cm.on("cursorActivity", follow);
   cm.on("renderLine", hangLine);
   follow();

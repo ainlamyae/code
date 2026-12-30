@@ -6,7 +6,8 @@ Every commit, newest first, with the version it produced (see [Versions](develop
 
 | Commit | Version | Changes |
 |---|---|---|
-| (this commit) | **2.11.0** | feat: play downloaded videos in the offline Tutorial pane |
+| (this commit) | **2.12.0** | feat: highlight every place of the word at the cursor in the editor |
+| `0fb88dd` | **2.11.0** | feat: play downloaded videos in the offline Tutorial pane |
 | `290ac38` | 2.10.1 | fix: correct where the Google sign-in icon is shown |
 | `366d248` | **2.10.0** | feat: play the tutorial video on the practice problem page |
 | `0a6cbf3` | 2.9.1 | docs: describe the essential and extra lists |

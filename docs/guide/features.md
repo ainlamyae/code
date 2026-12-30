@@ -5,7 +5,7 @@
 What the site does, for candidates, interviewers and anyone practicing.
 
 - **Familiar layout:** problem, editor and results in resizable panes (40% description and 60% code by default).
-- **Python editor:** the editor colors each kind of word, closes brackets and quotes, and goes back one indent level on Backspace.
+- **Python editor:** the editor colors each kind of word, marks every other place of the word at the cursor or selected (whole words, same case, as LeetCode does), closes brackets and quotes, and goes back one indent level on Backspace.
 - **Indent guides:** the editor draws a thin vertical line at each indent level (every four spaces or one Tab). The lines continue through blank lines inside a block, so Python's indentation is easy to see.
 - **Real Python 3:** the candidate's code runs in a Web Worker, so an endless loop is stopped and reported as Time Limit Exceeded.
 - **Run and Submit:** Run tests the sample cases. Submit also runs the hidden cases.
